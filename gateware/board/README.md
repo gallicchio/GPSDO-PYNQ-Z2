@@ -20,8 +20,14 @@ Three things about PYNQ 3.0 that will otherwise cost an afternoon:
    `RuntimeError: No Devices Found` -- which names neither XRT nor the
    environment. `pynq-run` sets `XILINX_XRT=/usr` and `BOARD=Pynq-Z2`.
 3. **Loading an overlay needs root**, for `/dev/mem`.
+4. **Don't load an overlay in the first minute or two after boot.**
+   `bootpy.service` runs `/boot/boot.py`, which loads `base.bit` and blinks the
+   LEDs. On the rev B bring-up (2026-11-23) an overlay loaded 50 s after power-on,
+   while that was still running, hung the Zynq solid. The power cycle that followed
+   left pynq's `global_pl_state.json` empty, so the next boot's `boot.py` failed with
+   `JSONDecodeError`.
 
-`pynq-run` handles all three.
+`pynq-run` handles all four: it waits while `bootpy.service` is still running.
 
 ## The one API difference from the documented idiom
 

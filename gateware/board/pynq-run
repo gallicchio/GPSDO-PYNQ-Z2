@@ -10,5 +10,16 @@
 #     non-login shell do NOT source.  Without it pynq's ctypes loader leaves
 #     its XRT handle as None and every overlay load dies with
 #     "RuntimeError: No Devices Found" -- which says nothing about the cause.
+#
+# And a third (rev B bring-up, 2026-11-23): at every boot bootpy.service runs
+# /boot/boot.py, which loads base.bit and blinks the LEDs for ~30 s.  An overlay
+# loaded while it runs is a second PL configuration at the same moment: the
+# Zynq hung solid (no console, no network) and the power cut that followed
+# emptied pynq's global_pl_state.json.  So wait for it to finish first.
+for i in $(seq 1 180); do
+    [ "$(systemctl is-active bootpy.service 2>/dev/null)" = activating ] || break
+    [ "$i" = 1 ] && echo "pynq-run: waiting for bootpy.service (boot.py loads base.bit)" >&2
+    sleep 1
+done
 echo "${SUDO_PW:-xilinx}" | exec sudo -S env XILINX_XRT=/usr BOARD=Pynq-Z2 \
      /usr/local/share/pynq-venv/bin/python3 "$@"
