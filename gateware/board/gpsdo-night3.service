@@ -1,0 +1,14 @@
+[Unit]
+Description=GPSDO-PYNQ-Z2 rev B long run recorder (gateware/board/night3_revb.sh)
+After=network-online.target
+
+[Service]
+Type=simple
+User=xilinx
+WorkingDirectory=/home/xilinx/gpsdo-dmtd
+ExecStart=/home/xilinx/gpsdo-dmtd/night3_revb.sh
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target
