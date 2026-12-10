@@ -15,8 +15,9 @@ files and `gen/design.py`, so the result is a diff rather than a screenshot.
 
 | path | what it is |
 |---|---|
-| `rtl/dmtd_capture.v` | the measurement core: AXI4-Lite, 13 beats + 12 pps, v1.1 |
-| `sim/tb_dmtd_capture.v` | self-checking testbench, 57 checks |
+| `rtl/dmtd_capture.v` | the measurement core: AXI4-Lite, 13 beats + 12 pps, and the event FIFO, v1.2 |
+| `sim/tb_dmtd_capture.v` | self-checking testbench, 69 checks |
+| `capture_lock.tcl` | extracts a build's capture path (`xdc/capture_locks_v1.1.xdc`) and compares two builds' |
 | `build.tcl` | project, block design, synth, impl, bitstream, handoff |
 | `sim.tcl` | runs the testbench, non-zero exit unless it passes |
 | `bringup.tcl` | talks to the core over JTAG with no PS and no network |
@@ -32,6 +33,61 @@ schematic and the PCB come from: the pin constraints and the driver's
 constants. The board, the gateware and the driver therefore cannot disagree
 about which GPSDO is on which pin, or what a helper cycle is worth in
 picoseconds.
+
+## What v1.2 added (2026-12-10): the event FIFO
+
+**What was being lost.** The per-channel registers keep only each channel's last rising
+edge. Software polling them has to look again within one beat period (810 µs), or that
+beat's timestamp is gone; the edge count still says how many edges happened.
+
+On the PYNQ, a 13-unit Python poll stalled for 2-10 ms dozens of times a minute, from
+kernel threads and the scheduler tick, and lost ~2-5 % of all timestamps. A chattering
+channel also toggles twice inside the register CDC, which that CDC's comment says it must
+not.
+
+**The FIFO.** v1.2 also writes every rising edge on every slot into a FIFO, alongside the
+registers, which are unchanged. Nothing is lost while the FIFO has room.
+
+- **Events.** One event per helper cycle in which anything happened: `counter[31:0]` and a
+  mask of the slots that rose in that cycle. Simultaneous edges on several channels (common:
+  sources share edges) are one event, so nothing needs arbitrating.
+- **A heartbeat** event every 2²⁰ helper cycles (0.1 s), so the 32-bit timestamps unwrap
+  even with every source off.
+- **A 6-bit sequence number** counts every event the core tries to write, so a drop is a gap
+  in it. Drops are also counted in `FIFO_DROPS`.
+- **Storage:** `xpm_fifo_async`, 32768 × 64 bits (64 of the 140 RAMB36): ~1.7 s of events
+  at ~19 k/s. It is first-word-fall-through, written in the helper domain and read in the PS
+  domain: a proper CDC at any edge rate.
+- **Same timestamps.** A FIFO event's timestamp is the one the channel register gets for the
+  same edge: the same `counter`, the same cycle.
+
+**Reading it.** Read `FIFO_COUNT`, then that many (`FIFO_LO`, `FIFO_HI`) pairs. `FIFO_LO`
+does not pop; `FIFO_HI` pops. `board/week_record.py` drains it in bulk, gathering a block of
+pairs in one numpy indexing call.
+
+**The capture path is unchanged, physically.** The beat inputs are `set_false_path`, so a
+rebuild is free to move each first synchroniser flop (`g_cap[n].s0`, in a fabric slice) and
+re-route its input. That would shift where a beat is sampled, and a channel with little
+margin could start to dither by one count (12.3 ps).
+
+- `capture_lock.tcl extract` took the v1.1 bitstream's placement: the site and BEL of every
+  synchroniser flop (beats, pps, PS-domain pps), and the route from each input pad to its
+  first flop.
+- `build.tcl` applies them (`xdc/capture_locks_v1.1.xdc`, implementation only).
+- `capture_lock.tcl report` on the v1.2 build gives all 44 capture flops' pad-to-D data
+  delays, clock-to-C delays, sites and BELs identical to v1.1's (`xdc/capture_delays_v1.1.txt`).
+- Timing closed with WNS 1.340 ns and WHS 0.059 ns (v1.1: 1.258 and 0.042).
+
+**Checked on the hardware** (`board/fifo_check.py`, 20 s, 13 real sources):
+
+- 368 084 events with no sequence gap and no drop, and heartbeats exactly 2²⁰ cycles apart.
+- Every latched register timestamp (12 506 reads) appears in the FIFO's stream at the same
+  64-bit value.
+- Between any two register reads, the FIFO has exactly as many edges as the count advanced:
+  nothing lost, nothing extra.
+
+**The edges polling missed.** Clean channels give 1230-1242 edges/s, the beat itself. The
+HP 10811B's channel gives 3114/s (2.5 per beat), against ~1500 rows/s when polled.
 
 ## What v1.1 added (round 28)
 
@@ -171,6 +227,12 @@ AXI4-Lite, 32-bit, 4 kB, at `0x43C0_0000`.
 | `0x010` | R | `LIVE_LO` — free-running helper counter, refreshed every ~102 µs |
 | `0x014` | R | `LIVE_HI` |
 | `0x018` | R | `ALIVE`: bit 0 = the helper clock is running |
+| `0x01C`, `0x020` | R | `LIVE_PS_LO/HI`: the PS counter when `LIVE` was last refreshed (v1.1) |
+| `0x024` | R | `FIFO_COUNT` (v1.2): events waiting `[15:0]` (a lower bound); bit 30 = empty; bit 31 = the FIFO is still in reset |
+| `0x028` | R | `FIFO_LO`: the head event's `counter[31:0]`; does not pop |
+| `0x02C` | R | `FIFO_HI`: the head event's `{seq[5:0], pps[11:0], heartbeat, beat[12:0]}`; **reading it pops**; `0xFFFFFFFF` when empty |
+| `0x030` | R | `FIFO_DROPS`: events not written because the FIFO was full (refreshed with `LIVE`) |
+| `0x034` | R | `FIFO_MAX`: the most events ever waiting since the last `CONTROL` clear |
 | `0x200 + 16n + 0` | R | channel *n* timestamp, low word |
 | `0x200 + 16n + 4` | R | channel *n* timestamp, high word |
 | `0x200 + 16n + 8` | R | channel *n* edge count, free-running, wraps at 2³² |

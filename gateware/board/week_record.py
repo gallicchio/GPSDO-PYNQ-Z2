@@ -41,7 +41,7 @@ The result is in the chunk's log line ("verified" / "VERIFY FAILED").  On a fail
 writer also saves the recorded rows as they are (rawchunk_NNNNN.npz.bz2: unit<n> as int64
 rows of host ns, count, timestamp, plus the rest; a plain np.savez, bzip2'd), so a bug in
 the encoding cannot lose data.  The same raw file is kept as a witness for the first two
-chunks of every start and then every WITNESS_EVERY chunks (hourly), so the encoding can be
+chunk of every start and then every WITNESS_EVERY chunks (6 h), so the encoding can be
 re-checked independently afterwards, and the per-row host times compared with chunkio's.
 
 What the encoding drops, by design: the host (poll) time of each row other than the first
@@ -49,6 +49,23 @@ of each unit.  It is when the PYNQ noticed the edge, not when it happened (that 
 core's timestamp, kept exactly); chunkio interpolates it from live.  What it might have
 told, when polling stalled, is kept in `stalls`: (host ns, gap ns) of every gap of 2 ms or
 more between polls.
+
+THE EVENT FIFO (gateware 1.2, chosen automatically when the bitstream has it).  Polling the
+per-channel registers loses a beat's timestamp whenever the poll loop is away for longer
+than a beat period (a scheduler tick, a kernel thread: ~2 % of the time on the PYNQ).  From
+v1.2 the core also writes every rising edge on every slot into a 32768-event FIFO (block
+RAM, ~1.7 s of events), and this drains it in bulk: FIFO_COUNT, then that many (LO, HI)
+pairs gathered in one numpy indexing call (each a single 32-bit load, in order; a 0xFFFFFFFF
+HI word means the read ran past the end and is cut off there: it popped nothing).  Each
+event is (counter[31:0], {seq[5:0], pps[11:0], heartbeat, beat[12:0]}); the 32-bit
+timestamps are unwrapped through the heartbeats (one per 2^20 helper cycles), and the 6-bit
+sequence number is checked across every event of the run: a gap is a lost event, and so is
+any rise of FIFO_DROPS.  The events become the same per-unit rows as polling gave -- but with
+EVERY rising edge, chatter included -- and go through the same encoding, writing and
+verification.  Extra keys in FIFO chunks: f_pps<n> (every pps edge's helper timestamp),
+fifo_stats (events, heartbeats, sequence gaps, events lost by the sequence, FIFO_DROPS,
+FIFO_MAX, the largest block read).  `stalls` are then gaps in draining, which lose nothing
+unless one approaches the FIFO's 1.7 s.
 
 pps: every 4th poll, each of the twelve pps slots' edge counts in both domains; on a change,
 a row (host ns, core count, core timestamp, PS count, PS timestamp) in p<n> (n = 1..12, the
@@ -73,8 +90,15 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 LOW_DISK = 1.0e9                       # bytes: below this a chunk is dropped, not written
-WITNESS_EVERY = 60                     # chunks: a raw witness copy this often (and chunks 0, 1)
+WITNESS_EVERY = 360                    # chunks: a raw witness copy this often (6 h), and chunk 0
+                                       # (a FIFO-mode witness is ~12 MB: every edge, with host times)
 STALL_NS = 2_000_000                   # a gap between polls this long goes into `stalls`
+AB_FLAG = os.path.join(HERE, 'drain_ab')   # if it exists, even chunks drain busily (no sleep):
+                                       # an A/B test of whether the readout pattern couples into
+                                       # the measurement (2026-12-10).  Logged as busy=0/1.
+FIFO_GAP_NS = 100_000_000              # FIFO mode: only drain gaps this long are worth noting
+                                       # (the loop sleeps 2 ms when little is waiting, and the
+                                       # FIFO holds ~1.7 s)
 
 
 def small(a):
@@ -180,7 +204,7 @@ def write_chunk(out, units, n, raw, extras, line):
         except Exception as e:                 # never lose a chunk to a bug in the above
             ok, txt, size = False, 'VERIFY FAILED: %r' % (e,), 0
         line += '; %.0f kB, %s (%.1f s)' % (size / 1e3, txt, time.monotonic() - t)
-        if not ok or n < 2 or n % WITNESS_EVERY == 0:
+        if not ok or n % WITNESS_EVERY == 0:
             rz = {'unit%d' % u: raw[i] for i, u in enumerate(units)}
             rz.update(extras)
             tag = 'rawchunk' if not ok else 'witness'
@@ -208,6 +232,258 @@ def reap(children, block=False):
                 continue
             return
         children.discard(pid)
+
+
+class FifoStream:
+    """The FIFO's events, unwrapped and checked block by block AS THEY ARE DRAINED, so that a
+    chunk's end costs only a concatenation (collect) and a fork.  Done all at once at the
+    chunk's end it took ~2.5 s on the A9 -- longer than the FIFO's 1.7 s -- and the FIFO
+    overflowed (2026-12-10 06:58Z, ~12 k events a chunk).
+
+    take(w): w is LO,HI,LO,HI... uint32 as drained.  The 32-bit timestamps are unwrapped
+    against the previous event (successive events are < 2^20 cycles apart: the heartbeat),
+    the first one against `anchor` (the 64-bit LIVE counter read before it).  The 6-bit
+    sequence must step by 1 from event to event, across blocks and chunks: `gaps` counts the
+    places it did not, `lost` the events those gaps skipped.  `bits` counts set bits per
+    position (beat n -> n, heartbeat 13, pps n -> 14+n)."""
+    M32 = 1 << 32
+
+    def __init__(self, anchor):
+        self.anchor = anchor
+        self.prev64 = self.prev_lo = self.prev_seq = None
+        self.reset()
+
+    def reset(self):
+        self.ts, self.hi = [], []
+        self.bits = np.zeros(32, dtype=np.int64)
+        self.gaps = self.lost = self.nev = self.maxblk = 0
+
+    def take(self, w):
+        lo = w[0::2].astype(np.int64)
+        hi = np.ascontiguousarray(w[1::2], dtype=np.uint32)
+        k = len(lo)
+        if k == 0:
+            return
+        d = np.empty(k, dtype=np.int64)
+        if self.prev64 is None:
+            a = self.anchor
+            base = a + (((int(lo[0]) - (a & 0xFFFFFFFF) + (1 << 31)) % self.M32) - (1 << 31))
+            d[0] = 0
+        else:
+            base = self.prev64
+            d[0] = (int(lo[0]) - self.prev_lo) % self.M32
+        d[1:] = (lo[1:] - lo[:-1]) % self.M32
+        ts = base + np.cumsum(d)
+        seq = (hi >> 26).astype(np.int64)
+        sd = np.diff(seq if self.prev_seq is None else np.concatenate(([self.prev_seq], seq))) % 64
+        self.gaps += int(np.count_nonzero(sd != 1))
+        self.lost += int(np.sum((sd - 1) % 64))
+        self.prev64, self.prev_lo, self.prev_seq = int(ts[-1]), int(lo[-1]), int(seq[-1])
+        self.bits += np.unpackbits(hi.view(np.uint8).reshape(-1, 4), axis=1,
+                                   bitorder='little').sum(axis=0, dtype=np.int64)
+        self.ts.append(ts)
+        self.hi.append(hi)
+        self.nev += k
+        self.maxblk = max(self.maxblk, k)
+
+    def collect(self):
+        """(events, ts int64, hi uint32) of everything taken since reset()."""
+        if not self.nev:
+            return 0, np.zeros(0, dtype=np.int64), np.zeros(0, dtype=np.uint32)
+        return self.nev, np.concatenate(self.ts), np.concatenate(self.hi)
+
+
+def fifo_loop(core, A, units, chunk, out, log, children, stop_file, stopping, pk,
+              wall0, mono0, helper0):
+    """Record from the v1.2 event FIFO.  Returns (chunks written, exit code)."""
+    from driver.dmtd_constants import (REG_FIFO_COUNT, REG_FIFO_LO, REG_FIFO_HI,
+                                       REG_FIFO_DROPS, REG_FIFO_MAX, REG_LIVE_LO, REG_LIVE_HI)
+    KCNT, KLO, KHI = REG_FIFO_COUNT >> 2, REG_FIFO_LO >> 2, REG_FIFO_HI >> 2
+    KDROP, KMAX = REG_FIFO_DROPS >> 2, REG_FIFO_MAX >> 2
+    KLL, KLH = REG_LIVE_LO >> 2, REG_LIVE_HI >> 2
+    NMAX = 8192
+    IDX = np.empty(2 * NMAX, dtype=np.intp)
+    IDX[0::2] = KLO
+    IDX[1::2] = KHI
+    EMPTY, BUSY, M32 = 1 << 30, 1 << 31, 1 << 32
+
+    def drain_once():
+        """The events waiting, as LO,HI,LO,HI... uint32; None while the FIFO is in reset."""
+        c = int(A[KCNT])
+        if c & BUSY:
+            return None
+        k = c & 0xFFFF
+        if k == 0:
+            if c & EMPTY:
+                return np.zeros(0, dtype=np.uint32)
+            k = 1                              # the count lags: the head is there
+        w = A[IDX[:2 * min(k, NMAX)]]
+        bad = np.flatnonzero(w[1::2] == 0xFFFFFFFF)
+        if len(bad):                           # read past the end: those popped nothing
+            w = w[:2 * int(bad[0])]
+        return w
+
+    def live64():
+        for _ in range(20):
+            lo0, hi, lo1 = int(A[KLL]), int(A[KLH]), int(A[KLL])
+            if lo0 == lo1:
+                return (hi << 32) | lo0
+        return None
+
+    # The FIFO has filled since the bitstream was loaded (and then dropped): throw the
+    # backlog away, so every event kept is newer than the LIVE read that anchors them.
+    t_wait = time.monotonic()
+    discarded = 0
+    while True:
+        w = drain_once()
+        if w is None:
+            if time.monotonic() - t_wait > 30:
+                log.write('FIFO still in reset after 30 s: the helper is not running?\n')
+                log.flush()
+                return 0, 3
+            time.sleep(0.01)
+            continue
+        if len(w) == 0:
+            break
+        discarded += len(w) // 2
+    drops0 = int(A[KDROP])
+    anchor = None
+    while anchor is None:                      # LO, HI, LO agreeing: not torn by a refresh
+        anchor = live64()
+    log.write('%s FIFO mode: %d stale events discarded, FIFO_DROPS %d at the start, LIVE %d\n'
+              % (time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), discarded, drops0, anchor))
+    log.flush()
+
+    a_ns = 1e9 / helper0
+    stream = FifoStream(anchor)
+    drops_prev = drops0
+    cnt = np.zeros(len(units), dtype=np.int64)
+    pprev = {p: (int(A[kcore + 2]), int(A[kps + 2])) for p, kcore, kps in pk}
+    off_last = None
+    n = code = 0
+    t_prev_end = time.monotonic_ns()
+
+    while True:
+        stream.reset()
+        busy = os.path.exists(AB_FLAG) and n % 2 == 0
+        prow = {p: [] for p, _, _ in pk}
+        live = []
+        t0 = time.monotonic_ns()
+        t_end = t0 + int(chunk * 1e9)
+        t_live = t0
+        loops = 0
+        stalls = []
+        last = t_prev_end
+        while True:
+            now = time.monotonic_ns()
+            if now > t_end:
+                break
+            if now - last >= FIFO_GAP_NS:
+                stalls.append((last, now - last))
+            last = now
+            loops += 1
+            t_prev_end = now
+            w = drain_once()
+            if w is not None and len(w):
+                stream.take(w)
+            for p, kcore, kps in pk:                   # the pps, PS domain: as polling did
+                cc, pc = int(A[kcore + 2]), int(A[kps + 2])
+                if (cc, pc) == pprev[p]:
+                    continue
+                lo, hi = int(A[kcore]), int(A[kcore + 1])
+                ok = int(A[kcore + 2]) == cc
+                plo, phi = int(A[kps]), int(A[kps + 1])
+                ok &= int(A[kps + 2]) == pc
+                if not ok:
+                    continue
+                pprev[p] = (cc, pc)
+                prow[p].append((now, cc, (hi << 32) | lo, pc, (phi << 32) | plo))
+            if now - t_live >= 1_000_000_000:
+                t_live = now
+                try:
+                    hc, pc = core.counter_pair()
+                    live.append((now, hc, pc))
+                except Exception:
+                    pass
+            if not busy and (w is None or len(w) < 1024):   # little waiting: let it fill
+                time.sleep(0.002)
+        # ---- the chunk's end: cheap, everything per event was done block by block ----
+        nev = stream.nev
+        ts_list, hi_list = stream.ts, stream.hi       # concatenated in the child, not here:
+        bits = stream.bits                            # the drain must be back within 1.7 s
+        seq_gaps, seq_lost, maxblk = stream.gaps, stream.lost, stream.maxblk
+        drops = int(A[KDROP])
+        fmax = int(A[KMAX])
+        nhb = int(bits[13])
+        L = np.array(live, dtype=np.int64).reshape(-1, 3)
+        if len(L):
+            off_last = float(np.median(L[:, 0].astype(np.float64) - L[:, 1].astype(np.float64) * a_ns))
+        cnt0 = cnt.copy()
+        upd = [int(bits[u - 1]) for u in units]
+        cnt += np.array(upd, dtype=np.int64)
+        reap(children)
+        if len(children) >= MAX_WRITERS:
+            log.write('%s %d writers busy: the drain waits\n' % (time.strftime('%FT%TZ', time.gmtime()), len(children)))
+            log.flush()
+            reap(children, block=True)
+        extras = {'p%d' % p: np.array(rows, dtype=np.int64).reshape(-1, 5) for p, rows in prow.items()}
+        extras['live'] = L
+        extras['stalls'] = np.array(stalls, dtype=np.int64).reshape(-1, 2)
+        extras['wall0'] = np.array([wall0])
+        extras['mono0'] = np.array([mono0], dtype=np.int64)
+        extras['helper_hz'] = np.array([helper0])
+        extras['loops'] = np.array([loops])
+        extras['t_chunk'] = np.array([time.time()])
+        extras['fifo_stats'] = np.array([nev, nhb, seq_gaps, seq_lost, drops, fmax, maxblk],
+                                        dtype=np.int64)
+        extras['drain_busy'] = np.array([int(busy)])
+        loss = seq_gaps or drops != drops_prev
+        line = ('%s chunk %d: FIFO %d events (%d heartbeats), largest read %d, FIFO_MAX %d, '
+                'drops %d, sequence gaps %d%s; edges %s; pps rows %d; drain gaps %d (%.0f ms); busy=%d'
+                % (time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), n, nev, nhb, maxblk, fmax,
+                   drops - drops_prev, seq_gaps, ' -- EVENTS LOST (%d by sequence)' % seq_lost if loss else '',
+                   upd, sum(len(r) for r in prow.values()), len(stalls), sum(g for _, g in stalls) / 1e6,
+                   int(busy)))
+        drops_prev = drops
+        dead = False
+        if nev == 0:                                   # no heartbeat either: no helper clock
+            dead = True
+            line += '; HELPER DEAD (not even a heartbeat)'
+        elif max(upd) == 0:
+            line += '; NO BEATS (heartbeats only: every source off?)'
+        with open(os.path.join(out, 'alive'), 'w') as f:
+            f.write('%s chunk %d\n' % (time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), n))
+        pid = os.fork()
+        if pid == 0:                                   # the child: rows, write, verify, go
+            try:
+                ts = np.concatenate(ts_list) if nev else np.zeros(0, dtype=np.int64)
+                hi = np.concatenate(hi_list) if nev else np.zeros(0, dtype=np.uint32)
+                raw = []
+                for i, u in enumerate(units):
+                    sel = ((hi >> (u - 1)) & 1).astype(bool) if nev else np.zeros(0, dtype=bool)
+                    t_u = ts[sel]
+                    if len(t_u) == 0:
+                        raw.append(np.zeros((0, 3), dtype=np.int64))
+                        continue
+                    h_u = np.round(off_last + t_u.astype(np.float64) * a_ns).astype(np.int64) \
+                        if off_last is not None else np.zeros(len(t_u), dtype=np.int64)
+                    c_u = cnt0[i] + np.arange(1, len(t_u) + 1, dtype=np.int64)
+                    raw.append(np.stack([h_u, c_u, t_u], axis=1))
+                for j in range(12):
+                    sel = ((hi >> (14 + j)) & 1).astype(bool) if nev else np.zeros(0, dtype=bool)
+                    extras['f_pps%d' % (j + 1)] = ts[sel]
+                write_chunk(out, units, n, raw, extras, line)
+            finally:
+                os._exit(0)
+        children.add(pid)
+        del ts_list, hi_list, extras
+        n += 1
+        if dead:
+            code = 3
+            break
+        if stopping or os.path.exists(stop_file):
+            break
+    return n, code
 
 
 def main(run, chunk, units):
@@ -244,12 +520,21 @@ def main(run, chunk, units):
     own_core(1, -20)                       # before the writer starts: it sets its own
     helper0 = core.settle_helper()
     wall0, mono0 = time.time(), time.monotonic_ns()
+    ver = int(A[word(0x004)])
+    gw = ((ver >> 24) & 0xFF, (ver >> 16) & 0xFF)
+    mode = 'fifo' if gw >= (1, 2) else 'poll'
     meta = dict(units=units, chunk_s=chunk, wall0=wall0, mono0=mono0, helper0=helper0,
-                enc='delta2', pps_slots=dict(pp), recorder='week_record.py')
+                enc='delta2', pps_slots=dict(pp), recorder='week_record.py',
+                gateware='%d.%d' % gw, mode=mode)
     json.dump(meta, open(os.path.join(out, 'meta.json'), 'w'), indent=1)
     log = open(os.path.join(out, 'log.txt'), 'a')
-    print('recording from %.3f into %s, helper %.3f Hz' % (wall0, out, helper0), flush=True)
+    print('recording from %.3f into %s, helper %.3f Hz, gateware %d.%d: %s mode'
+          % (wall0, out, helper0, gw[0], gw[1], mode), flush=True)
     children = set()                       # writer children, one per chunk being written
+    if mode == 'fifo':
+        n, code = fifo_loop(core, A, units, chunk, out, log, children, stop_file, stopping, pk,
+                            wall0, mono0, helper0)
+        return finish(core, out, meta, children, n, code)
 
     prev = [None] * len(units)
     pprev = {n: (int(A[kcore + 2]), int(A[kps + 2])) for n, kcore, kps in pk}
@@ -351,6 +636,10 @@ def main(run, chunk, units):
             break
         if stopping or os.path.exists(stop_file):
             break
+    return finish(core, out, meta, children, n, code)
+
+
+def finish(core, out, meta, children, n, code):
     deadline = time.time() + 600
     while children and time.time() < deadline:      # let the last chunks finish writing
         reap(children)

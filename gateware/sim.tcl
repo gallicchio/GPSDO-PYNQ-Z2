@@ -19,6 +19,8 @@ create_project sim $sim_dir -part xc7z020clg400-1 -force
 set_property target_language Verilog [current_project]
 
 add_files -norecurse [glob $script_dir/rtl/*.v]
+# v1.2: the event FIFO is an xpm_fifo_async
+set_property XPM_LIBRARIES {XPM_CDC XPM_MEMORY XPM_FIFO} [current_project]
 add_files -fileset sim_1 -norecurse [glob $script_dir/sim/*.v]
 set_property top tb_dmtd_capture [get_filesets sim_1]
 set_property top_lib xil_defaultlib [get_filesets sim_1]

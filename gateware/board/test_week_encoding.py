@@ -170,10 +170,51 @@ def damage(tmp):
     check('a truncated file is caught on loading (%d of 4)' % caught, caught == 4)
 
 
+def fifo_stream():
+    """week_record.FifoStream against a synthetic event stream with known answers: 64-bit
+    timestamps crossing several 2^32 wraps, gaps up to the heartbeat's 2^20 cycles, random
+    masks, two deliberate sequence gaps, split into random blocks across three chunks."""
+    rng = np.random.default_rng(42)
+    n = 300000
+    gaps = rng.integers(1, 1 << 20, n)
+    ts = (5 << 32) - 123456789 + np.cumsum(gaps)               # crosses several wraps
+    mask = rng.integers(0, 1 << 26, n).astype(np.uint32)       # beats, heartbeat, pps
+    seq = np.arange(n) % 64
+    drop = [1000, 250000]                                      # events never written
+    keep = np.ones(n, dtype=bool)
+    keep[drop] = False
+    lo = (ts % (1 << 32)).astype(np.uint32)
+    hi = (mask | (seq.astype(np.uint32) << 26)).astype(np.uint32)
+    w = np.empty(2 * keep.sum(), dtype=np.uint32)
+    w[0::2], w[1::2] = lo[keep], hi[keep]
+    anchor = int(ts[0]) - 5000                                 # LIVE read just before
+    S = W.FifoStream(anchor)
+    got_ts, got_hi, bits, g, l = [], [], np.zeros(32, dtype=np.int64), 0, 0
+    pos = 0
+    for chunk_end in (2 * 100000, 2 * 210000, len(w)):
+        S.reset()
+        while pos < chunk_end:
+            k = 2 * int(rng.integers(1, 9000))
+            S.take(w[pos:min(pos + k, chunk_end)])
+            pos = min(pos + k, chunk_end)
+        nev, t, h = S.collect()
+        got_ts.append(t); got_hi.append(h)
+        bits += S.bits; g += S.gaps; l += S.lost
+    got_ts, got_hi = np.concatenate(got_ts), np.concatenate(got_hi)
+    want_bits = np.array([np.count_nonzero((hi[keep] >> b) & 1) for b in range(32)])
+    check('FifoStream: 64-bit timestamps unwrapped exactly across 2^32 wraps',
+          np.array_equal(got_ts, ts[keep]))
+    check('FifoStream: masks kept, per-bit counts exact',
+          np.array_equal(got_hi, hi[keep]) and np.array_equal(bits, want_bits))
+    check('FifoStream: two dropped events = two sequence gaps, two lost', g == 2 and l == 2,
+          '(gaps %d, lost %d)' % (g, l))
+
+
 def main():
     fns = sys.argv[1:]
     with tempfile.TemporaryDirectory() as tmp:
         base, units, rng = synthetic(tmp)
+        fifo_stream()
         real(fns, tmp)
         checker_checks(base, units, rng, tmp)
         damage(tmp)
