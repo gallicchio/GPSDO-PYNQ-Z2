@@ -249,10 +249,12 @@ def fig_psd():
             p = np.r_[pl[lo], np.nan, ps[fs >= 0.1]]
             ax.plot(f, p, color=COLOR[u], lw=1.3, zorder=3,
                     label=label(u) + ("" if long_ok(u) else "  (above 0.1 Hz only)"))
-        fk = np.array([2e-4, 2e-3])
+        # The slope guides: three-quarters of a decade long, in the empty lower left, so that neither
+        # they nor their labels touch a curve or an axis
+        fk = np.array([1.2e-4, 1.2e-4 * 10 ** 0.75])
         for alpha, txt in ((2, "f^2  white PM"), (0, "f^0  white FM"), (-1, "f^-1  flicker FM"),
                            (-2, "f^-2  random-walk FM")):
-            g = 1e-25 * (fk / fk[0]) ** alpha
+            g = 1.6e-25 * (fk / fk[0]) ** alpha
             ax.plot(fk, g, color=MUTED, lw=0.9, zorder=0)
             ax.text(fk[1] * 1.15, g[1], txt, fontsize=6.5, color=MUTED, ha="left", va="center")
         ax.axvline(0.1, color=MUTED, lw=0.6, ls=":")

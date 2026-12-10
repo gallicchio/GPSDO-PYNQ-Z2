@@ -15,7 +15,9 @@ the discipline absent.
 |---|---|---|
 | primary (cron moves them here from the PYNQ) | `bell:~/pcbs/GPSDO-PYNQ-Z2/gateware/board/gpsdo_units_20261209/baseline_20261210/` | md0 (`~/mnt/local4TB`) |
 | second copy | `bell:~/gpsdo_data_mirror/gpsdo_units_20261209/baseline_20261210/` | nvme (root) |
-| not yet moved (if any) | `pynq:/home/xilinx/gpsdo-dmtd/baseline_20261210/` | the PYNQ's SD card |
+
+Nothing is left on the PYNQ: the last chunks were moved off at 21:35Z, before it was shut down
+for the move to the roof.
 
 `MANIFEST_baseline_20261210.sha256` (this directory, in git) holds the SHA-256 of every
 file in the run, as of its date. To check a copy, run it from `gpsdo_units_20261209/`:
@@ -105,7 +107,7 @@ short by work on the recorder and the gateware that night. All times below are U
 | `cont_20261210T071154Z` | 07:11-07:16 | 5 | 1.2, event FIFO | v1.2, reader fixed |
 | `cont_20261210T071859Z` | 07:18-07:23 | 4 | 1.2, event FIFO |  |
 | `cont_20261210T072446Z` | 07:24-07:48 | 24 | 1.2, event FIFO | A/B test: busy and bursty draining in alternate chunks (drain_busy) |
-| `cont_20261210T075014Z` | 07:50- | 714 to 19:53Z | 1.2, event FIFO | **main session**: busy draining, drops 0, sequence gaps 0. The board's network was down 13:30-19:23Z; the recorder ran on, and the chunks came across afterwards (chunks 0-713 continuous, `verify_run.py` 0 failures). Still recording until the move to the roof |
+| `cont_20261210T075014Z` | 07:50-21:34 | 816 | 1.2, event FIFO | **main session**: busy draining, drops 0, sequence gaps 0. The board's network was down 13:30-19:23Z; the recorder ran on, and the chunks came across afterwards (chunks 0-815 continuous, `verify_run.py` 0 failures). Ended by `touch RUN/stop` at 21:33Z for the move to the roof |
 
 **Use for stability analysis:** `cont_20261210T075014Z`, the main session. It runs on gateware
 1.2, with no event lost (FIFO drops 0 and sequence gaps 0 in every chunk's log line). The
@@ -139,7 +141,7 @@ The 10 ms floor showed no step at the v1.1 to v1.2 switch.
 
 ## How the figures are made
 
-    python3 baseline.py > baseline_summary.txt   # every chunk -> baseline.json (pairs, hats, series); ~18 min on bell
+    python3 baseline.py > baseline_summary.txt   # every chunk -> baseline.json (pairs, hats, series); ~20 min on bell
     python3 plot_baseline.py   # -> fig1_freq_wander.png ... fig5_time_error.png
 
 What the data show so far is in `FINDINGS.md`. The method is in the docstrings: pairs timed by the core's timestamps, 10 ms bins with
