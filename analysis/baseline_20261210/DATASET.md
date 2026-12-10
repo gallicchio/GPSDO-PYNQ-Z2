@@ -72,6 +72,12 @@ In the basement they see no satellites.
   `meta.json` has `helper0`), so the beat is about 1.26 kHz. One helper cycle is 12.3 ps
   referred to the input. The board's own floor (one channel, 10 ms bins) is the grey
   curve in fig2 and fig3. The board heater stayed off all night (`heater.txt`).
+- **A visit, 19:10-19:45Z.** Jason was at the bench, with a laptop on the PYNQ's serial console. The
+  room probe warmed 0.4 °C and the Vectron cans 1.2 °C, and the drone candidates (2-5) moved
+  by 10-70 ppb. The lab units did not move. See `FINDINGS.md`.
+- **The network outage, 13:30-19:23Z.** It touched no data. During it the WiFi watchdog was
+  replaced, and at 19:41Z the supervisor was restarted (the recorder kept running, the same
+  process).
 - **Temperatures.** `temps.txt` holds the board's eight sensors and five probes (ambient on
   the table, the ZYT's top, the Vectron cans of units 2 and 4, the LBE-1421s, the Rb's
   case), every 60 s.
@@ -99,7 +105,7 @@ short by work on the recorder and the gateware that night. All times below are U
 | `cont_20261210T071154Z` | 07:11-07:16 | 5 | 1.2, event FIFO | v1.2, reader fixed |
 | `cont_20261210T071859Z` | 07:18-07:23 | 4 | 1.2, event FIFO |  |
 | `cont_20261210T072446Z` | 07:24-07:48 | 24 | 1.2, event FIFO | A/B test: busy and bursty draining in alternate chunks (drain_busy) |
-| `cont_20261210T075014Z` | 07:50-13:13 | 320 | 1.2, event FIFO | **main session**: busy draining, drops 0, sequence gaps 0; on bell to 13:14Z (the tunnel dropped at 13:45Z) |
+| `cont_20261210T075014Z` | 07:50- | 714 to 19:53Z | 1.2, event FIFO | **main session**: busy draining, drops 0, sequence gaps 0. The board's network was down 13:30-19:23Z; the recorder ran on, and the chunks came across afterwards (chunks 0-713 continuous, `verify_run.py` 0 failures). Still recording until the move to the roof |
 
 **Use for stability analysis:** `cont_20261210T075014Z`, the main session. It runs on gateware
 1.2, with no event lost (FIFO drops 0 and sequence gaps 0 in every chunk's log line). The
@@ -133,9 +139,9 @@ The 10 ms floor showed no step at the v1.1 to v1.2 switch.
 
 ## How the figures are made
 
-    python3 baseline.py        # every chunk -> baseline.json (pairs, hats, series) + baseline_summary.txt
+    python3 baseline.py > baseline_summary.txt   # every chunk -> baseline.json (pairs, hats, series); ~18 min on bell
     python3 plot_baseline.py   # -> fig1_freq_wander.png ... fig5_time_error.png
 
-The method is in the docstrings: pairs timed by the core's timestamps, 10 ms bins with
+What the data show so far is in `FINDINGS.md`. The method is in the docstrings: pairs timed by the core's timestamps, 10 ms bins with
 centroids, and the three-cornered hat with, at each tau, the quietest pair of the four
 references (13, 8, 11, 12).
