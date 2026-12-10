@@ -166,6 +166,12 @@ Every unit is free-running or in holdover. This gives:
 The 2026-12-09 recordings (`analysis/gpsdo_units_20261209/`) are the first 1.4 h, recorded
 before this recorder.
 
+**The baseline as recorded:** `analysis/baseline_20261210/`.
+- `DATASET.md` describes the data set for the paper: units, conditions and caveats, every
+  session with its gateware and problems, where each copy is, and the SHA-256 manifest.
+- `baseline.py` and `plot_baseline.py` make the summary figures, fig1-fig5.
+- The main session is `cont_20261210T075014Z`: gateware 1.2, unbroken, with no lost event.
+
 ## 5. On the roof: procedure
 
 **Before moving**
