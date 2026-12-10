@@ -1,5 +1,9 @@
 # Running on the PYNQ
 
+Setting up a board from a blank SD card, including the services that record unattended, the
+WiFi and the reverse tunnel, is in [`../../PYNQ_SETUP.md`](../../PYNQ_SETUP.md). This file
+covers the Python environment and the bench tools.
+
 Copy this directory and the overlay onto the board:
 
 ```sh

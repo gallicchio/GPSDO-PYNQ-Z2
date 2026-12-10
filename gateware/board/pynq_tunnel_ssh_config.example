@@ -1,0 +1,23 @@
+# ~/.ssh/config of xilinx on the PYNQ (EXAMPLE: replace the names and addresses with your own):
+# the hops pynq-tunnel uses.  One key for all of them.  The addresses are from the documentation
+# ranges; HostKeyAlias keeps one known_hosts entry per machine whichever address is used.
+Host parkinson-lan
+    HostName 192.168.8.207
+    HostKeyAlias parkinson
+Host easton
+    HostName 198.51.100.23
+    HostKeyAlias easton
+Host parkinson-via-easton
+    HostName 198.51.100.40
+    HostKeyAlias parkinson
+    ProxyJump easton
+Host parkinson-lan easton parkinson-via-easton
+    User labuser
+    IdentityFile ~/.ssh/pynq_tunnel
+    IdentitiesOnly yes
+    BatchMode yes
+    StrictHostKeyChecking yes
+    ConnectTimeout 15
+    ServerAliveInterval 20
+    ServerAliveCountMax 3
+    ExitOnForwardFailure yes

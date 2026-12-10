@@ -117,6 +117,8 @@ Jason Gallicchio, with Claude (Anthropic's Opus 5, Fable 5.1 and Opus 5.5, in Cl
 | [`HANDBOOK.md`](HANDBOOK.md) | every connector, jumper and test point, and how to bring a board up |
 | [`mfg/release/`](mfg/release/) | what was uploaded to JLCPCB: Gerbers, BOM, placement |
 | [`gateware/`](gateware/README.md) | the Verilog, the Vivado build, the Python driver, the bench programs |
+| [`PYNQ_SETUP.md`](PYNQ_SETUP.md) | from a blank SD card to a board that records unattended: system, services, network, data |
+| [`CAMPAIGN_202612.md`](CAMPAIGN_202612.md) | the December 2026 campaign: a basement baseline, then a week on a roof |
 | `gen/`, `pcb/`, `mfg/` | the scripts that generate the design (`python3 build.py`) |
 | [`analysis/`](analysis/floor_compare/README.md) | the floor, and how it compares |
 | [`docs/DESIGN_LOG.md`](docs/DESIGN_LOG.md) | the design log: every prompt and answer |
