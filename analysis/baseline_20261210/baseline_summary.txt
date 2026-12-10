@@ -1,5 +1,5 @@
-524 chunks in 662 s; unreadable: none
-main session cont_20261210T075014Z: 5.36 h
+918 chunks in 1054 s; unreadable: none
+main session cont_20261210T075014Z: 11.99 h
   cont_20261210T034151Z    6 chunks  poll 1.1  03:41 - 03:47 UTC
   cont_20261210T035049Z   45 chunks  poll 1.1  03:50 - 04:36 UTC
   cont_20261210T043702Z    6 chunks  poll 1.1  04:37 - 04:43 UTC
@@ -13,33 +13,33 @@ main session cont_20261210T075014Z: 5.36 h
   cont_20261210T071154Z    5 chunks  fifo 1.2  07:11 - 07:16 UTC
   cont_20261210T071859Z    4 chunks  fifo 1.2  07:18 - 07:23 UTC
   cont_20261210T072446Z   24 chunks  fifo 1.2  07:24 - 07:48 UTC
-  cont_20261210T075014Z  320 chunks  fifo 1.2  07:50 - 13:13 UTC
+  cont_20261210T075014Z  714 chunks  fifo 1.2  07:50 - 19:50 UTC
 
 unit alone (hat): ADEV at 10 ms / 1 s (short); 10 s / 100 s / 1000 s / 3000 s (long)
-   1 TM4313                              2.5e-10  5.4e-12 |  3.1e-12  3.8e-12  7.8e-12  2.1e-11
-   2 PLL-GPSDO BG7TBL tape               4.2e-10  1.3e-11 |  8.2e-11  5.0e-10  1.9e-09  1.9e-09
-   3 LBE-1421 drone                      4.7e-10  3.7e-11 |  7.6e-11  5.0e-10  1.3e-09  9.2e-10
-   4 PLL-GPSDO BG7TBL no tape            4.6e-10  2.2e-11 |  1.7e-10  9.7e-10  3.1e-09  2.4e-09
-   5 LBE-1421 cart                       4.4e-10  3.9e-11 |  8.1e-11  5.1e-10  1.3e-09  1.2e-09
-   6 Amazon knob screen                  2.8e-10  9.8e-12 |  1.3e-11  6.0e-12  1.3e-11  3.6e-11
-   7 BG7TBL GPSDO green+silver 2019      5.4e-10  7.7e-12 |  4.7e-12  9.2e-12  8.2e-11  2.6e-10
-   8 Spectrum Instruments TM-4           4.7e-10  6.3e-12 |  6.0e-13  1.5e-12  1.3e-11  4.2e-11
+   1 TM4313                              2.5e-10  5.4e-12 |  3.2e-12  3.9e-12  9.0e-12  1.6e-11
+   2 PLL-GPSDO BG7TBL tape               4.2e-10  1.4e-11 |  9.0e-11  5.8e-10  3.0e-09  3.0e-09
+   3 LBE-1421 drone                      4.6e-10  3.7e-11 |  8.6e-11  6.0e-10  1.6e-09  2.3e-09
+   4 PLL-GPSDO BG7TBL no tape            4.6e-10  2.3e-11 |  1.8e-10  1.1e-09  5.7e-09  5.4e-09
+   5 LBE-1421 cart                       4.4e-10  3.9e-11 |  8.4e-11  5.5e-10  1.8e-09  2.6e-09
+   6 Amazon knob screen                  2.8e-10  1.1e-11 |  1.7e-11  7.4e-12  1.1e-11  2.6e-11
+   7 BG7TBL GPSDO green+silver 2019      5.5e-10  7.7e-12 |  4.7e-12  8.0e-12  6.8e-11  2.1e-10
+   8 Spectrum Instruments TM-4           4.5e-10  6.2e-12 |  5.9e-13  1.3e-12  1.1e-11  3.5e-11
    9 PLL-GPSDO BG7TBL black box          1.3e-09  1.8e-09 |  1.9e-08  1.6e-07  2.8e-07  2.8e-09
-  10 HP 10811B                           4.4e-09  4.1e-11 |  3.7e-12  6.5e-12  4.0e-11  1.2e-10
-  11 TF-GNSSDO-10 IRIG-B                 2.6e-10  4.8e-12 |  2.5e-12  4.5e-12  1.8e-11  5.6e-11
-  12 ZYT GPSDO 2019 (Samsung) BNC        3.1e-10  4.9e-12 |  8.7e-13  4.1e-13        -  3.0e-11
-  13 FE-5680A Rb                         9.6e-10  1.2e-11 |  1.6e-12  1.0e-12  8.7e-12  2.7e-11
+  10 HP 10811B                           4.8e-09  4.3e-11 |  3.6e-12  6.2e-12  3.4e-11  1.1e-10
+  11 TF-GNSSDO-10 IRIG-B                 2.6e-10  4.8e-12 |  2.5e-12  4.5e-12  1.4e-11  4.0e-11
+  12 ZYT GPSDO 2019 (Samsung) BNC        3.1e-10  4.9e-12 |  8.7e-13  5.0e-13  7.5e-12  2.3e-11
+  13 FE-5680A Rb                         9.5e-10  1.2e-11 |  1.6e-12  9.2e-13  6.9e-12  2.2e-11
 
 against 13 (Rb), main session: mean y, drift /day, worst chunk-join misfit ps
-   1 TM4313                             -9.717e-09  -1.10e-09  169.7
-   2 PLL-GPSDO BG7TBL tape              +7.387e-07  +5.01e-08  2329.0
-   3 LBE-1421 drone                     -4.966e-07  -9.88e-10  2481.3
-   4 PLL-GPSDO BG7TBL no tape           +5.684e-07  +1.91e-08  3523.2
-   5 LBE-1421 cart                      +2.624e-07  -1.12e-09  1979.5
-   6 Amazon knob screen                 +8.073e-08  +1.09e-09  101.3
-   7 BG7TBL GPSDO green+silver 2019     +2.834e-09  +9.64e-09  131.0
-   8 Spectrum Instruments TM-4          -3.428e-09  -1.91e-09  53.8
-   9 PLL-GPSDO BG7TBL black box         +6.466e-07  -1.45e-08  49831.5
-  10 HP 10811B                          +2.001e-09  +4.29e-09  99.8
-  11 TF-GNSSDO-10 IRIG-B                +5.109e-09  +1.85e-09  98.3
-  12 ZYT GPSDO 2019 (Samsung) BNC       -1.943e-07  -5.61e-10  59.3
+   1 TM4313                             -9.834e-09  -7.69e-10  169.7
+   2 PLL-GPSDO BG7TBL tape              +7.409e-07  +1.23e-09  2329.0
+   3 LBE-1421 drone                     -4.985e-07  -1.67e-08  2497.9
+   4 PLL-GPSDO BG7TBL no tape           +5.718e-07  +1.59e-08  4766.4
+   5 LBE-1421 cart                      +2.615e-07  -8.69e-09  1979.5
+   6 Amazon knob screen                 +8.082e-08  +6.72e-10  8121.5
+   7 BG7TBL GPSDO green+silver 2019     +3.936e-09  +7.55e-09  159.7
+   8 Spectrum Instruments TM-4          -3.648e-09  -1.53e-09  53.8
+   9 PLL-GPSDO BG7TBL black box         +6.449e-07  -8.17e-09  49971.3
+  10 HP 10811B                          +2.528e-09  +3.69e-09  106.2
+  11 TF-GNSSDO-10 IRIG-B                +5.291e-09  +1.19e-09  113.9
+  12 ZYT GPSDO 2019 (Samsung) BNC       -1.943e-07  -4.15e-10  59.9

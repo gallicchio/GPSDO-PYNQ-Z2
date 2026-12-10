@@ -78,7 +78,19 @@ def pair_y(u, r):
     return np.array(d["t"]), s * np.array(d["y"])
 
 
+# Times someone was at the bench (UTC): the drone candidates follow the warming (FINDINGS.md).
+VISITS = [(dt.datetime(2026, 12, 10, 19, 10, tzinfo=dt.timezone.utc).timestamp(),
+           dt.datetime(2026, 12, 10, 19, 45, tzinfo=dt.timezone.utc).timestamp())]
+VISITC = "#f6dfa4"
+
+
+def shade_visits(ax):
+    for a, b in VISITS:
+        ax.axvspan(when(a)[0], when(b)[0], color=VISITC, lw=0, zorder=0)
+
+
 def shade_gaps(ax):
+    shade_visits(ax)
     ss = sorted(R["sessions"], key=lambda s: s["first"])
     for a, b in zip(ss[:-1], ss[1:]):
         if b["first"] - a["last"] > 90:
@@ -152,7 +164,7 @@ def fig_wander():
     fig.suptitle("Undisciplined baseline (basement, no GPS signal), %s: each unit's fractional "
                  "frequency against the FE-5680A Rb, one point per 60 s chunk, each panel on its own "
                  "scale (1 ppb = 1e-9).\nShaded: not recorded (recorder restarts during work on it; "
-                 "gateware 1.2 from the dotted line).  %d chunks where the whole recording jumped are "
+                 "gateware 1.2 from the dotted line).  Yellow: someone at the bench.  %d chunks where the whole recording jumped are "
                  "left out.  Unit 9's swings are not yet understood (its channel also chatters)."
                  % (SPAN, len(bad)), x=0.06, y=0.955, ha="left", fontsize=10, color=INK)
     fig.savefig(os.path.join(HERE, "fig1_freq_wander.png"), bbox_inches="tight")
@@ -278,6 +290,7 @@ def fig_time_error():
             ax.plot(when(c["t10"]), s * np.array(c["x10_resid_ps"]) / 1e3, color=COLOR[u], lw=1.0,
                     label="%s  (rms %.2g ns)" % (lab, np.std(c["x10_resid_ps"]) / 1e3))
         grid(ax)
+        shade_visits(ax)
         ax.set_title(gname)
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=PST))
         ax.set_xlabel("PST")
@@ -285,7 +298,8 @@ def fig_time_error():
     axs[0].set_ylabel("time error against the Rb, offset + drift removed (ns)")
     fig.suptitle("Phase (time error) over the main session %s, each unit against the Rb with its "
                  "mean frequency and linear drift fitted out; 10 s means.\n1 ns is 108 deg of "
-                 "phase at 300 MHz and 540 deg at 1.5 GHz (CHORD's band)." % MSPAN,
+                 "phase at 300 MHz and 540 deg at 1.5 GHz (CHORD's band).  Yellow: someone at the bench "
+                 "(the drone candidates follow the room's warming)." % MSPAN,
                  x=0.06, y=1.03, ha="left", fontsize=9.5, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(os.path.join(HERE, "fig5_time_error.png"), bbox_inches="tight")
