@@ -90,8 +90,15 @@ tonight, `roof_<date>` on the roof.
     (`gpsdo-cpu.conf`, the services' CPUAffinity, the interrupts). Each chunk is written by
     a child forked for it, which inherits the data copy-on-write: no copy, and no shared
     interpreter lock.
-  - What is left is ~1-1.5 s a minute of short stalls, from kernel threads on CPU 1. Only a
-    boot-time `isolcpus` would remove them.
+  - What is left is ~1.3 s a minute of short stalls (~2 %, kernel threads on CPU 1; only a
+    boot-time `isolcpus` would remove them), including a ~48 ms gap at each chunk's start
+    (the fork; it was ~300 ms with the rows stacked in the poll loop).
+- **Checked again on bell.** `gateware/board/verify_run.py RUN_DIR` checks that:
+  - every chunk that arrived decodes, and the chunk numbers run without a hole;
+  - counts and timestamps continue across every chunk boundary;
+  - every witness matches its chunk exactly.
+  It also reports the PYNQ's own `verified` lines and the stall share. Run on the baseline's
+  first two hours (2026-12-10 05:57Z): 0 failures.
   - (Along the way: `haveged` crash-looped under the CPU pinning, ~3 s a restart, each one
     a core dump for `apport`. Both are disabled on the PYNQ.)
 - **Data volume.**
