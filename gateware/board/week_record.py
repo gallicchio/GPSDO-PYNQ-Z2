@@ -264,7 +264,7 @@ def main(run, chunk, units):
         t_live = t0
         loops = 0
         stalls = []
-        last = t0
+        last = t0 if n == 0 else t_prev_end       # the gap between chunks counts as a stall
         while True:
             now = time.monotonic_ns()
             if now > t_end:
@@ -273,6 +273,7 @@ def main(run, chunk, units):
                 stalls.append((last, now - last))
             last = now
             loops += 1
+            t_prev_end = now
             for i in range(len(kc)):
                 k = kc[i]
                 c0 = int(A[k])
@@ -313,8 +314,6 @@ def main(run, chunk, units):
             log.write('%s %d writers busy: the poll loop waits\n' % (time.strftime('%FT%TZ', time.gmtime()), len(children)))
             log.flush()
             reap(children, block=True)
-        raw = [np.stack([np.frombuffer(a, dtype=np.int64) for a in c], axis=1) if len(c[0])
-               else np.zeros((0, 3), dtype=np.int64) for c in cols]
         extras = {'p%d' % p: np.array(rows, dtype=np.int64).reshape(-1, 5) for p, rows in prow.items()}
         extras['live'] = np.array(live, dtype=np.int64).reshape(-1, 3)
         extras['stalls'] = np.array(stalls, dtype=np.int64).reshape(-1, 2)
@@ -323,7 +322,7 @@ def main(run, chunk, units):
         extras['helper_hz'] = np.array([helper0])
         extras['loops'] = np.array([loops])
         extras['t_chunk'] = np.array([time.time()])
-        upd = [len(r) for r in raw]
+        upd = [len(c[0]) for c in cols]
         npps = sum(len(r) for r in prow.values())
         line = '%s chunk %d: %d polls (%.0f us); updates %s; pps rows %d; stalls %d (%.0f ms)' % (
             time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), n, loops,
@@ -338,12 +337,14 @@ def main(run, chunk, units):
             f.write('%s chunk %d\n' % (time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), n))
         pid = os.fork()
         if pid == 0:                                   # the child: write this chunk, and go
-            try:
+            try:                                       # (the rows are stacked here, not in
+                raw = [np.stack([np.frombuffer(a, dtype=np.int64) for a in c], axis=1)   # the
+                       if len(c[0]) else np.zeros((0, 3), dtype=np.int64) for c in cols]  # poll loop)
                 write_chunk(out, units, n, raw, extras, line)
             finally:
                 os._exit(0)
         children.add(pid)
-        del raw, extras
+        del cols, extras
         n += 1
         if dead:
             code = 3
