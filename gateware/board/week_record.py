@@ -93,9 +93,13 @@ LOW_DISK = 1.0e9                       # bytes: below this a chunk is dropped, n
 WITNESS_EVERY = 360                    # chunks: a raw witness copy this often (6 h), and chunk 0
                                        # (a FIFO-mode witness is ~12 MB: every edge, with host times)
 STALL_NS = 2_000_000                   # a gap between polls this long goes into `stalls`
-AB_FLAG = os.path.join(HERE, 'drain_ab')   # if it exists, even chunks drain busily (no sleep):
-                                       # an A/B test of whether the readout pattern couples into
-                                       # the measurement (2026-12-10).  Logged as busy=0/1.
+AB_FLAG = os.path.join(HERE, 'drain_ab')   # the FIFO is drained busily (no sleep: constant AXI
+                                       # reads, as v1.1's polling was).  If this file exists, odd
+                                       # chunks drain in bursts instead (2 ms sleeps), for an A/B
+                                       # test.  The 2026-12-10 A/B (analysis/.../drain_ab.py, 20
+                                       # chunks): bursts raised the 10 ms ADEV of pairs with
+                                       # channel 13 by ~1.3 % (8-13 higher 9 times of 9), and
+                                       # nothing else; so busy it is.  Logged as busy=0/1.
 FIFO_GAP_NS = 100_000_000              # FIFO mode: only drain gaps this long are worth noting
                                        # (the loop sleeps 2 ms when little is waiting, and the
                                        # FIFO holds ~1.7 s)
@@ -365,7 +369,7 @@ def fifo_loop(core, A, units, chunk, out, log, children, stop_file, stopping, pk
 
     while True:
         stream.reset()
-        busy = os.path.exists(AB_FLAG) and n % 2 == 0
+        busy = not os.path.exists(AB_FLAG) or n % 2 == 0
         prow = {p: [] for p, _, _ in pk}
         live = []
         t0 = time.monotonic_ns()

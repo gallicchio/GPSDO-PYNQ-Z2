@@ -45,7 +45,8 @@ def one(fn):
 
 def main():
     fs = sorted(glob.glob(os.path.join(sys.argv[1], 'chunk_*.npz.bz2')))[1:]
-    with Pool(min(16, os.cpu_count() or 4)) as p:
+    import multiprocessing
+    with multiprocessing.get_context("fork").Pool(min(16, os.cpu_count() or 4)) as p:
         rows = sorted(r for r in p.map(one, fs) if r)
     by = {n: (busy, d) for n, busy, d in rows}
     print('%d chunks: %d busy, %d bursty' % (len(rows), sum(b for _, b, _ in rows),

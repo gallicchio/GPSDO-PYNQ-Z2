@@ -49,8 +49,9 @@ tonight, `roof_<date>` on the roof.
 
 | What | How often | Where in RUN |
 |---|---|---|
-| Every 10 MHz beat transition of all 13 units, without a break (~1200/s each), on the core's counter (`week_record.py`) | always | `cont_<UTC>/chunk_*.npz.bz2`, 60 s each |
-| Poll stalls of 2 ms or more (host time, length) | always | the same chunks (`stalls`) |
+| Every rising edge of every unit's beat, chatter included, without a break, on the core's counter: from gateware 1.2's event FIFO (`week_record.py`, FIFO mode) | always | `cont_<UTC>/chunk_*.npz.bz2`, 60 s each |
+| Every pps edge, on the core's counter (FIFO) and the PS clock (registers) | always | the same chunks (`f_pps<n>`, `p<n>`) |
+| FIFO health: events, heartbeats, sequence gaps, `FIFO_DROPS`, largest read; drain gaps over 100 ms | always | the same chunks (`fifo_stats`, `stalls`); the log line |
 | Every pps edge on P1-P12, on the beats' own counter and the PS clock | always | the same chunks (`p<n>`) |
 | Helper counter against PS counter | 1 s | the same chunks (`live`) |
 | Every unit's serial output, timestamped (NMEA incl. GSV/C/N0; TM-4 broadcast #80/#61/#64/#65/#59/#76/#69...; the ZYT box's 4 s poll of its UCCM: EFC %, TINT, TFOM/FFOM, alarms, survey, tracking table) | as sent | `serial_<UTC>/<unit>_<hour>.log(.bz2)` |
@@ -82,17 +83,25 @@ tonight, `roof_<date>` on the roof.
   - **Dropped by design:** each row's host (poll) time other than the first. It is when the
     PYNQ noticed an edge, not when the edge happened (the core's timestamp, kept). chunkio
     rebuilds it from `live` to within ~0.5 ms, and when polling stalled is kept in `stalls`.
-- **What polling itself cannot keep**, as with every recorder before it:
-  - between two polls, the core latches only the last edge's time (the count still counts
-    every edge);
-  - in a stall, the intermediate transitions are lost, but the phase stays continuous.
+- **Nothing is lost to polling any more (gateware 1.2, from 2026-12-10 06:51Z).**
+  - Until then, polling the per-channel registers lost the timestamps of edges that came
+    during a stall (~2 %, at best), because between polls the core keeps only the last edge.
+  - From v1.2 the core also writes every edge into a 1.7 s FIFO, and the recorder drains it.
+    A drain gap shorter than that loses nothing; one at a chunk's end is ~0.3 s.
+  - Every event carries a sequence number, and the core counts what it could not write. Any
+    loss would show as `EVENTS LOST` in the log line; there has been none since 07:12Z.
+  - The capture path (where each beat is sampled) is physically the v1.1 one: see
+    `gateware/README.md`, "What v1.2 added".
+  - Measured before and after: the 10 ms floor did not move, and the FIFO is drained busily,
+    because 2 ms bursts measurably (~1.3 %) raised channel 13's 10 ms noise. Same section.
+  - The chunks are now ~0.4 MB a minute (~0.6 GB/day), since every chatter edge is kept: the
+    HP's channel alone gives 2.5 edges a beat.
   - The poll loop has CPU 1 to itself at nice -20. Everything else is on CPU 0
     (`gpsdo-cpu.conf`, the services' CPUAffinity, the interrupts). Each chunk is written by
     a child forked for it, which inherits the data copy-on-write: no copy, and no shared
     interpreter lock.
-  - What is left is ~1.3 s a minute of short stalls (~2 %, kernel threads on CPU 1; only a
-    boot-time `isolcpus` would remove them), including a ~48 ms gap at each chunk's start
-    (the fork; it was ~300 ms with the rows stacked in the poll loop).
+  - (In polling mode, ~1.3 s a minute of short stalls remained, from kernel threads on CPU 1;
+    with the FIFO they no longer matter.)
 - **Checked again on bell.** `gateware/board/verify_run.py RUN_DIR` checks that:
   - every chunk that arrived decodes, and the chunk numbers run without a hole;
   - counts and timestamps continue across every chunk boundary;
