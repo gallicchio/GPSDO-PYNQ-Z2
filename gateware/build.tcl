@@ -81,8 +81,18 @@ set_property board_part tul.com.tw:pynq-z2:part0:1.0 [current_project]
 set_property target_language Verilog [current_project]
 
 add_files -norecurse [glob $script_dir/rtl/*.v]
+# v1.2: the event FIFO is an xpm_fifo_async
+set_property XPM_LIBRARIES {XPM_CDC XPM_MEMORY XPM_FIFO} [current_project]
 add_files -fileset constrs_1 -norecurse $xdc
 if {$plclk} { add_files -fileset constrs_1 -norecurse $script_dir/xdc/bench_plclk.xdc }
+# v1.2: the capture path -- every synchroniser flop's site, the helper BUFG, and the routes
+# from each input pad to its first flop -- exactly as in the v1.1 bitstream that measured
+# the floor (capture_lock.tcl extract; xdc/capture_delays_v1.1.txt has its delays).  A
+# rebuild for the event FIFO must not move where a beat is sampled.
+set locks $script_dir/xdc/capture_locks_v1.1.xdc
+add_files -fileset constrs_1 -norecurse $locks
+set_property USED_IN_SYNTHESIS false [get_files $locks]
+set_property USED_IN_IMPLEMENTATION true [get_files $locks]
 update_compile_order -fileset sources_1
 
 # ---------------------------------------------------------------------------

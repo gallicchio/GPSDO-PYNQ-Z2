@@ -20,6 +20,12 @@
 //     the first write silently.  That is what this test is here for.
 //   * a write to an address that is not CONTROL clears nothing
 //   * when the helper stops, ALIVE goes away
+//   * v1.2, the event FIFO: simultaneous edges on three slots are ONE event;
+//     timestamp deltas equal helper cycles; a FIFO timestamp equals the
+//     channel register's for the same edge; sequence numbers run on; nothing
+//     is dropped while it is drained, and an overflow is counted and shows as
+//     a sequence gap; FIFO_MAX; reading it empty returns 0xFFFFFFFF.  The
+//     FIFO is 16 deep here (32768 in the bitstream) so it can be overflowed.
 //
 // The slow dividers are parameters so that liveness and the frequency
 // estimator are reachable in microseconds of simulation instead of 105 ms of
@@ -58,7 +64,8 @@ module tb_dmtd_capture;
   wire [1:0]  rresp;
 
   dmtd_capture #(
-      .N_BEAT (N_BEAT), .N_PPS (N_PPS), .DIV_W (DIV_W), .LIVE_W (LIVE_W)
+      .N_BEAT (N_BEAT), .N_PPS (N_PPS), .DIV_W (DIV_W), .LIVE_W (LIVE_W),
+      .FIFO_DEPTH (16)
   ) dut (
       .helper_clk (helper_clk), .beat (beat), .pps (pps),
       .s_axi_aclk (aclk), .s_axi_aresetn (aresetn),
@@ -157,6 +164,10 @@ module tb_dmtd_capture;
       @(posedge helper_clk); #1; pps[ch] = 1'b1;
       @(posedge helper_clk); #1; pps[ch] = 1'b0;
   end endtask
+  task pulse_multi; begin              // beats 1 and 2 and pps 4 in one cycle
+      @(posedge helper_clk); #1; beat[1] = 1'b1; beat[2] = 1'b1; pps[4] = 1'b1;
+      @(posedge helper_clk); #1; beat[1] = 1'b0; beat[2] = 1'b0; pps[4] = 1'b0;
+  end endtask
   task helper_cycles; input integer n; integer i; begin
       for (i = 0; i < n; i = i + 1) @(posedge helper_clk);
   end endtask
@@ -171,6 +182,23 @@ module tb_dmtd_capture;
   function [11:0] ps_count; input integer n; ps_count = 12'h400 + n*16 + 8; endfunction
 
   reg [31:0] v, lo1, lo2, hi1, hi2, before, after;
+  reg [31:0] fc, flo, fhi, d0, d1;
+  reg [31:0] ev_lo [0:63];
+  reg [31:0] ev_hi [0:63];
+  integer    nev, j, b3a, b3b, mul, seqerr, G1, G2;
+
+  // v1.2: read the event FIFO until it says empty; the first 64 events kept
+  task fifo_drain; begin
+      nev = 0;
+      axi_read(12'h024, fc);
+      while (!fc[30]) begin
+        axi_read(12'h028, flo);
+        axi_read(12'h02C, fhi);           // pops
+        if (nev < 64) begin ev_lo[nev] = flo; ev_hi[nev] = fhi; end
+        nev = nev + 1;
+        axi_read(12'h024, fc);
+      end
+  end endtask
   reg [31:0] pl1, pl2, hl1, hl2, pp1, pp2, hp;
   integer    gap, i, dps, dh, pred, err;
 
@@ -182,7 +210,7 @@ module tb_dmtd_capture;
 
     // ---- identity ---------------------------------------------------------
     axi_read(12'h000, v); check(v, 32'h444D5444, "ID");
-    axi_read(12'h004, v); check(v, {8'd1, 8'd1, N_BEAT[7:0], N_PPS[7:0]}, "VERSION 1.1");
+    axi_read(12'h004, v); check(v, {8'd1, 8'd2, N_BEAT[7:0], N_PPS[7:0]}, "VERSION 1.2");
 
     // ---- CONTROL clear must work on the FIRST write -----------------------
     helper_cycles(4 << LIVE_W);           // get the counter well away from 0
@@ -296,6 +324,62 @@ module tb_dmtd_capture;
       if (v !== i + 1) $display("      pps %0d: got %0d want %0d", i, v, i + 1);
     end
 
+    // ---- v1.2: the event FIFO --------------------------------------------
+    // Earlier tests ran with nobody draining it, so it overflowed on heartbeats.
+    fifo_drain;
+    helper_cycles(2 << LIVE_W); settle;
+    axi_read(12'h030, d0);
+    $display("      FIFO: %0d drops so far (heartbeats while undrained: expected)", d0);
+    fifo_drain;
+    G1 = 41; G2 = 17;
+    pulse_beat(3);                        // eats 2 helper edges
+    helper_cycles(G1 - 2);
+    pulse_multi;                          // beats 1, 2 and pps 4 together
+    helper_cycles(G2 - 2);
+    pulse_beat(3);
+    settle;
+    fifo_drain;
+    b3a = -1; b3b = -1; mul = -1; seqerr = 0;
+    for (j = 0; j < nev && j < 64; j = j + 1) begin
+      if (ev_hi[j][3]) begin if (b3a < 0) b3a = j; else b3b = j; end
+      if (ev_hi[j][1] || ev_hi[j][2] || ev_hi[j][14 + 4]) mul = j;
+      if (j > 0 && ev_hi[j][31:26] !== ev_hi[j-1][31:26] + 6'd1) seqerr = seqerr + 1;
+    end
+    $display("      FIFO: %0d events drained after the pattern", nev);
+    note(b3a >= 0 && b3b > b3a, "FIFO: beat 3's two edges are two events");
+    note(mul >= 0 && ev_hi[mul][1] && ev_hi[mul][2] && ev_hi[mul][14 + 4],
+         "FIFO: beats 1, 2 and pps 4 in one cycle are ONE event");
+    check(ev_lo[mul] - ev_lo[b3a], G1, "FIFO: delta to the simultaneous edges");
+    check(ev_lo[b3b] - ev_lo[mul], G2, "FIFO: delta to beat 3's second edge");
+    axi_read(ch_ts_lo(3), lo1);
+    check(ev_lo[b3b], lo1, "FIFO timestamp equals beat 3's register");
+    check(seqerr, 0, "FIFO: sequence numbers consecutive");
+    helper_cycles(2 << LIVE_W); settle;
+    axi_read(12'h030, d1);
+    check(d1, d0, "FIFO: no drops while it is drained");
+    // overflow: 24 heartbeats into 16 places, nobody reading
+    helper_cycles(24 << DIV_W);
+    helper_cycles(2 << LIVE_W); settle;
+    axi_read(12'h030, d1);
+    note(d1 > d0, "FIFO: an overflow is counted in FIFO_DROPS");
+    $display("      FIFO: drops %0d -> %0d", d0, d1);
+    axi_read(12'h034, v);
+    note(v >= 15, "FIFO_MAX saw it full");
+    // A full FIFO keeps its OLDEST events, so the drained ones run on; the gap is
+    // between the last of them and the first event written once there is room.
+    fifo_drain;
+    hi1 = ev_hi[(nev < 64 ? nev : 64) - 1];
+    pulse_beat(6);
+    settle;
+    fifo_drain;
+    note(nev >= 1 && ev_hi[0][31:26] !== hi1[31:26] + 6'd1,
+         "FIFO: the overflow shows as a sequence gap");
+    $display("      FIFO: seq %0d before the gap, %0d after", hi1[31:26], ev_hi[0][31:26]);
+    axi_read(12'h02C, fhi);
+    check(fhi, 32'hFFFF_FFFF, "FIFO_HI reads 0xFFFFFFFF when empty");
+    axi_read(12'h024, fc);
+    note(fc[30], "FIFO_COUNT says empty after the empty read");
+
     // ---- liveness and the helper frequency estimate ----------------------
     // HELPER is PS clocks per 2^DIV_W helper cycles; 100 / 10.0012344 = 9.9988.
     helper_cycles(3 << DIV_W);
@@ -324,7 +408,7 @@ module tb_dmtd_capture;
 
   // A test that hangs tells you nothing about why.
   initial begin
-    #1500000000;                      // 1.5 ms
+    repeat (4) #1000000000;           // 4 ms (one #4e9 overflows a 32-bit literal)
     $display("FAIL  testbench timeout");
     $display("TB FAIL");
     $finish;

@@ -85,11 +85,24 @@ def main(out=sys.stdout):
                       ("REG_LIVE_LO", 0x010), ("REG_LIVE_HI", 0x014),
                       ("REG_ALIVE", 0x018),
                       ("REG_LIVE_PS_LO", 0x01C), ("REG_LIVE_PS_HI", 0x020),
+                      ("REG_FIFO_COUNT", 0x024), ("REG_FIFO_LO", 0x028),
+                      ("REG_FIFO_HI", 0x02C), ("REG_FIFO_DROPS", 0x030),
+                      ("REG_FIFO_MAX", 0x034),
                       ("REG_CHAN0", 0x200), ("REG_PSCHAN0", 0x400)):
         w("%-14s = 0x%03X\n" % (name, off))
     w("# REG_LIVE_PS_*, REG_PSCHAN0: gateware 1.1 (round 28) -- the PS-domain\n"
       "# 10 ns timestamps of every pps and the (helper, PS) counter pair.\n")
     w("GATEWARE_MIN_MINOR_FOR_PS = 1\n")
+    w("# REG_FIFO_*: gateware 1.2 (2026-12-10) -- the event FIFO.  Read FIFO_COUNT, then that\n"
+      "# many (FIFO_LO, FIFO_HI) pairs; reading FIFO_HI pops.  FIFO_HI's fields:\n")
+    w("GATEWARE_MIN_MINOR_FOR_FIFO = 2\n")
+    w("FIFO_COUNT_MASK  = 0xFFFF       # events waiting (a lower bound)\n")
+    w("FIFO_EMPTY_BIT   = 30\n")
+    w("FIFO_RSTBUSY_BIT = 31\n")
+    w("FIFO_BEAT_MASK   = 0x1FFF       # bits 12:0, beat n -> bit n\n")
+    w("FIFO_HB_BIT      = 13           # the heartbeat, every 2^20 helper cycles\n")
+    w("FIFO_PPS_SHIFT   = 14           # bits 25:14, pps n -> bit 14+n\n")
+    w("FIFO_SEQ_SHIFT   = 26           # bits 31:26, the 6-bit sequence number\n")
     w("CHAN_STRIDE  = 0x010\n")
     w("OFF_TS_LO    = 0x000\n")
     w("OFF_TS_HI    = 0x004\n")
