@@ -1,0 +1,15 @@
+[Unit]
+Description=Reverse SSH tunnel to bell (bell reaches this board at its localhost:22022)
+Documentation=file:///home/xilinx/gpsdo-dmtd/README_NETWORK.md
+# network.target, not network-online: the script retries until a route to bell exists, and
+# should not wait on an unplugged ethernet port.
+After=network.target
+
+[Service]
+User=xilinx
+ExecStart=/usr/local/sbin/pynq-tunnel
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

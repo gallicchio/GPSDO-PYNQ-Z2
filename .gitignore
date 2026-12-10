@@ -68,3 +68,18 @@ design_review/*/filled.kicad_p*
 # KiCad writes the schematic's ABSOLUTE path into it, and nothing committed may
 # name /home (2026-10-09: it had been tracked since rev A).
 mfg/_netlist.net
+
+# ---- Raw measurements: GBs, kept on the bench PC (bell) and backed up there, not in git ------
+# Every recording directory the board's scripts write is named <kind>_<UTC date...>:
+# night*_2026..., cont_2026..., hpcheck_*_2026..., gpsdo_units_2026..., recable_2026..., ...
+/gateware/board/*_2026*/
+/gateware/board/night*_host.csv
+# Per-recording caches the analyses rebuild from those recordings.
+/analysis/*/*_cache.json
+
+# ---- The campus network's map: on the bench PC only ------------------------------------------
+# Addresses, which hosts answer SSH from where, the WiFi's name and where its password is kept.
+# The scripts that use them (pynq_ssh.sh, gpsdo_sync.sh, the services) are committed.
+/gateware/board/README_NETWORK.md
+/gateware/board/pynq_tunnel.sh
+/gateware/board/pynq_tunnel_ssh_config

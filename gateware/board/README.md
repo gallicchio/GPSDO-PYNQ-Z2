@@ -203,3 +203,25 @@ holds:
 
 It changes no setting. Each step's failure is logged in the row and the run
 goes on. Over password SSH, set `PYNQ_SSH` and `PYNQ_SCP` as for `xcheck.py`.
+
+## Rev B's long run (2026-11-25) -- `night3_revb.sh` on the board, `night3_sync.sh` and `hpcheck.py` on bell
+
+```sh
+sudo systemctl enable --now gpsdo-night3.service  # on the PYNQ: gpsdo-night3.service runs night3_revb.sh
+setsid nohup ./night3_sync.sh night3_<UTC> &      # on bell: moves the recordings off every 30 min
+python3 hpcheck.py amp 9                          # on bell: AM-to-PM on unit 9's locked 33120A
+python3 hpcheck.py offset 4 5 60                  # on bell: unit 4's 33120A at +5 Hz, crosstalk
+touch ~/gpsdo-dmtd/night3/stop                    # on the PYNQ: end the run (heater off, service off)
+```
+
+- **The recorder.** `night3_revb.sh` keeps night 2's schedule with no end: every 5 min,
+  20 s of every unit; hourly, 300 s on 1, 2, 10, 11. It re-programs the Si5351 after a
+  reset, and whenever a recording finds the helper dead.
+- **Tests borrow the board.** A test writes `night3/pause`, holding the epoch until which
+  it wants the board. The recorder finishes its recording, writes `night3/paused`, and
+  waits. A pause past its time is dropped, so a test that dies cannot stop the run.
+- **`hpcheck.py`** checks the bench claims, snapshots the generator, records, and puts the
+  generator back. It changes only `VOLTage` (by default -1 to +0.4 dB of 1.47 Vpp into
+  50 ohm, between the 33120A's range boundaries at 1.24-1.31 and 1.56-1.65 Vpp) or
+  `FREQuency` (within 10 Hz of 10 MHz).
+- **The analysis** is in `analysis/revb_longrun/` and `analysis/revb_tests/`.
