@@ -154,6 +154,10 @@ while not os.path.exists(os.path.join(OUT, 'stop')):
         if len(bufs[fd]) > 4096:          # no newlines: flush anyway
             logs[s].write('%s\t%s\n' % (stamp(), clean(bufs[fd])))
             bufs[fd] = b''
+    # Batch: at 57600 baud the FTDI delivers a few bytes per USB packet, and waking for each
+    # cost ~29 % of a CPU (2026-12-10).  20 ms between reads is ~115 bytes of the fastest
+    # port, far inside the kernel's 4 kB buffer; lines are stamped to ~20 ms.
+    time.sleep(0.02)
 for fd in open_fds:
     os.close(fd)
 print('stopped', flush=True)

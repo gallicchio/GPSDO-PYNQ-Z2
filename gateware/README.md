@@ -89,6 +89,21 @@ margin could start to dither by one count (12.3 ps).
 **The edges polling missed.** Clean channels give 1230-1242 edges/s, the beat itself. The
 HP 10811B's channel gives 3114/s (2.5 per beat), against ~1500 rows/s when polled.
 
+**The measurement before and after**, on the same 13 sources the same night:
+
+- **The 10 ms floor did not move** (`analysis/gpsdo_units_20261209/floor_timeline.py`).
+  Clean pairs' OADEV at 10 ms, in 10 ms bins, from 03:43Z (v1.1, polling) to 07:42Z (v1.2,
+  FIFO) shows no step at the 06:51Z switch. 12-11 is 3.7-4.2e-10 before and 3.6-4.2e-10
+  after; 1-11, 6-11 and 12-1 are likewise unchanged.
+  - Pairs with the TM-4 (unit 8) wander between 3.6e-10 and 6.7e-10, before and after
+    alike: an intermittent excess of that unit's own.
+  - Per-unit edge scatter is unchanged (5.1-5.5 ps on the clean channels).
+- **The drain pattern, A/B** (`drain_ab.py`, 20 interleaved minutes): busy draining
+  (constant reads, as polling was) against bursts (2 ms sleeps between reads).
+  - Bursts raised the 10 ms ADEV of pairs with channel 13 by ~1.3 % (8-13 higher in 9 of 9
+    adjacent chunks), and changed nothing else at 10 ms, 100 ms or 1 s.
+  - So `week_record.py` drains busily, on its own CPU core.
+
 ## What v1.1 added (round 28)
 
 A beat timestamp is modulo one 10 MHz cycle (100 ns).  The 1 pps was meant to
