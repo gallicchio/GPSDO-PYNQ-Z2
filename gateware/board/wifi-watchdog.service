@@ -1,5 +1,5 @@
 [Unit]
-Description=Re-join WiFi if wlan0 has been down for 3 minutes (run by wifi-watchdog.timer)
+Description=Re-join WiFi if the network has been unusable for 3 minutes (run by wifi-watchdog.timer)
 
 [Service]
 Type=oneshot

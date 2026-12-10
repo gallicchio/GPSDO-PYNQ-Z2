@@ -223,6 +223,21 @@ before this recorder.
 **Network:** check the campus WiFi on the roof with a phone first. Without it, the SD card
 holds the week and nothing is lost, but nobody can watch it.
 
+- **2026-12-10, basement: the board lost the network for 6 h** (13:30-19:23Z).
+  - The recorder never stopped: 0 drops, and the data waited on the SD card.
+  - The campus WiFi kept dropping the board, and its old DHCP lease no longer passed traffic.
+    A re-join with a fresh DHCP exchange fixed it at once.
+  - The WiFi watchdog now does that by itself, after 3 minutes with no gateway
+    (`PYNQ_SETUP.md` section 6.3).
+- **The set-up moves as one piece.** Everything is on a magnetic board, which the puck antennas
+  hold to as a ground plane. No cable moves, so `cabling.py` stays as it is.
+  - Tape the coax runs and the WiFi adapter's extension cable down before carrying it.
+- **All the antennas are within a metre of each other.** They see the same sky, the same
+  atmosphere and much of the same multipath. Those errors are common to every unit and cancel
+  in every pair, so the pairs measure each unit's receiver, oscillator and discipline, not its
+  absolute time against UTC. That matches what a drone and a nearby ground station share, but
+  the paper should say it.
+
 **Weather for Dec 10-16** (NWS, Time and Date, Weather Underground on 2026-12-09): dry, highs
 63-76 F, lows 44-54 F. The Farmer's Almanac's showers on the 11th-14th are the only
 dissent. Check the wind before leaving the tent.

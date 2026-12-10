@@ -1,0 +1,18 @@
+# /etc/network/interfaces.d/wlan0 on the PYNQ (EXAMPLE).  ifupdown + wpa_supplicant + dhclient:
+# the PYNQ v3.0 image has no NetworkManager.  Install as root, mode 600 (it holds the PSK hash):
+#     sudo install -m 600 wlan0.interfaces.example /etc/network/interfaces.d/wlan0
+# The PSK line is the 64-hex hash, not the password:
+#     wpa_passphrase 'ExampleSSID' 'the password'     # copy the psk=<64 hex> value, not #psk=
+# Then delete any plaintext copy of the password from the board.
+#
+# allow-hotplug: brought up at boot, or when the USB adapter appears, by ifup@wlan0.service.
+# To re-join by hand (a fresh association and DHCP exchange):  sudo systemctl restart ifup@wlan0
+allow-hotplug wlan0
+iface wlan0 inet dhcp
+    wpa-ssid ExampleSSID
+    wpa-psk 0000000000000000000000000000000000000000000000000000000000000000
+    wpa-scan-ssid 1
+    # 802.11 power save off before wpa_supplicant starts, and again once up: some Realtek USB
+    # adapters time out in the WPA handshake with it on.  cfg80211 needs the link up for it.
+    pre-up ip link set wlan0 up; iw dev wlan0 set power_save off || true
+    post-up iw dev wlan0 set power_save off || true

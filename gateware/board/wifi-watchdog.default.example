@@ -1,0 +1,6 @@
+# /etc/default/wifi-watchdog (EXAMPLE), sourced by /usr/local/sbin/wifi-watchdog.
+# All is well while the tunnel is up: an established TCP connection to its first hop
+# (easton over WiFi, or parkinson on the lab LAN).
+ESTABLISHED="198.51.100.23:22 192.168.8.207:22"
+# Otherwise, once the gateway answers ARP: is the internet there?
+PROBES="1.1.1.1:443"

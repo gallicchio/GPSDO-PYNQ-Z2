@@ -119,7 +119,7 @@ while [ ! -f "$RUN/stop" ]; do
   fi
   [ -f week_queries.sh ] && . ./week_queries.sh
   if (( T % 2 == 0 )); then
-    { echo "== $(date -u +%FT%TZ)"; timeout -k 5 30 nice -n 10 sudo python3 lb/lb_read.py 2>&1; } >> "$RUN/lb_status.txt"
+    { echo "== $(date -u +%FT%TZ)"; timeout -k 5 30 nice -n 10 sudo env LB_KEEP_DETACHED=1 python3 lb/lb_read.py 2>&1; } >> "$RUN/lb_status.txt"
   fi
   if (( T % 30 == 0 )); then
     echo "$(date -u +%FT%TZ) $(uptime -p); free $(df -h --output=avail . | tail -1 | tr -d ' ');" \
