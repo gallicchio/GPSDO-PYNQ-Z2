@@ -170,7 +170,10 @@ it. The network is for watching the run and moving the data off.
       contiguous allocation, and the PYNQ kernel has no memory compaction.
     - `wifi-probe-recover` resets an adapter whose first probe failed.
   - The build, the installer, these helpers and tests of several adapters are a project of
-    their own: **zynq-wifi** (to be published alongside this repository).
+    their own: **[zynq-usb-wifi](https://github.com/gallicchio/zynq-usb-wifi)**. On a fresh
+    v3.0.1 card with the board on Ethernet, its one command installs the prebuilt modules and
+    helpers: `host-tools/deploy-to-board.sh <board-ip>` (no SSID: drivers only). Then join
+    WiFi as in 6.2.
   - Put the adapter on a short USB extension, clear of metal.
 - **A travel router** as a WiFi-to-Ethernet bridge avoids the drivers altogether.
 
@@ -344,8 +347,8 @@ minutes.
 | `/etc/systemd/system/pynq-tunnel.service`, `/usr/local/sbin/pynq-tunnel` | `gateware/board/`, `pynq_tunnel.example.sh` | the way in |
 | `/etc/systemd/system/wifi-watchdog.service`, `.timer`, `/usr/local/sbin/wifi-watchdog`, `/etc/default/wifi-watchdog` | `gateware/board/` | WiFi re-join |
 | `/etc/network/interfaces.d/wlan0` | `wlan0.interfaces.example` | WiFi client |
-| `/lib/modules/5.15.19-xilinx-v2022.1/updates/{rtw88,rtl8xxxu}/`, `/lib/firmware/rtw88/`, `/etc/modprobe.d/rtw88.conf` | zynq-wifi | USB WiFi drivers |
-| `/etc/udev/rules.d/79-usb-wifi-hotplug.rules`, `/usr/local/sbin/rtw88-hotplug`, `wifi-probe-recover` | zynq-wifi | adapter probe fixes |
+| `/lib/modules/5.15.19-xilinx-v2022.1/updates/{rtw88,rtl8xxxu}/`, `/lib/firmware/rtw88/`, `/etc/modprobe.d/rtw88.conf` | [zynq-usb-wifi](https://github.com/gallicchio/zynq-usb-wifi) | USB WiFi drivers |
+| `/etc/udev/rules.d/79-usb-wifi-hotplug.rules`, `/usr/local/sbin/rtw88-hotplug`, `wifi-probe-recover` | [zynq-usb-wifi](https://github.com/gallicchio/zynq-usb-wifi) | adapter probe fixes |
 | `~xilinx/.ssh/config`, `pynq_tunnel{,.pub}`, `known_hosts`, `authorized_keys` | 6.4, 6.5 | tunnel and sync keys |
 
 Left over from earlier runs and disabled: `gpsdo-night2.service`, `gpsdo-night3.service`.
