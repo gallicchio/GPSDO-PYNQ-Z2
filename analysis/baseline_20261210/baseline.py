@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""The undisciplined baseline, 2026-12-10: all 13 units on the rev B board in the basement
+(no GPS signal: every GPSDO free-running or in holdover), recorded edge by edge by
+week_record.py.  This is the paper's unlocked control data set.
+
+    python3 baseline.py [RUN_DIR] [MAIN_SESSION]     # -> baseline.json + a summary
+    python3 plot_baseline.py                         # -> the figures
+
+RUN_DIR defaults to gateware/board/gpsdo_units_20261209/baseline_20261210; MAIN_SESSION is
+the longest unbroken session there (the v1.2 FIFO session from 07:50Z), unless given.
+
+Every quantity is a PAIR, unit u minus reference r (night.py's pair(): input time, timed
+by the core's timestamps, 10 ms bins with centroids), r in REFS = 13 (FE-5680A Rb), 8 (TM-4),
+11 (TF-GNSSDO-10), 12 (ZYT).  Then the three-cornered hat splits each pair's variance: at
+each tau (or frequency) the hat uses the two references, other than the unit, whose own
+pair is the quietest there, so a reference that drifts at long tau is not used there.
+
+Per chunk (60 s), in parallel:
+  y        each pair's mean frequency (slope of the 10 ms phase), every chunk of every
+           session: the frequency against time over the whole night (no unwrapping needed)
+  short    OADEV/TDEV at 10 ms - 10 s and the S_y PSD (0.03 - 50 Hz) of the 10 ms bins,
+           averaged (as variances) over the main session's chunks
+  x100     100 ms means of the phase, for the long series
+Then per session the chunks' 100 ms series are joined: each chunk's whole-cycle offset
+(pair() starts every chunk near zero) continues the previous chunk's last 10 s line across
+the boundary gap (~0.5 s in FIFO mode); the misfit is kept.  On the main session: OADEV/
+TDEV from 1 s to a third of its length, the S_y PSD down to 1/length, and the phase (time
+error) after removing each pair's mean frequency and linear drift.
+"""
+import glob
+import json
+import multiprocessing
+import os
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+NIGHTDIR = os.path.join(HERE, "..", "gpsdo_units_20261209")
+BOARD = os.path.join(HERE, "..", "..", "gateware", "board")
+sys.path.insert(0, NIGHTDIR)
+sys.path.insert(0, BOARD)
+import chunkio                                          # noqa: E402
+import night as N                                       # noqa: E402
+
+RUN = os.path.join(BOARD, "gpsdo_units_20261209", "baseline_20261210")
+REFS = (13, 8, 11, 12)
+CYCLE = N.CYCLE
+SHORT_TAUS = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0)
+NFFT = 4096
+
+
+def pairs():
+    out = []
+    for r in REFS:
+        for u in range(1, 14):
+            if u != r and (r, u) not in out:
+                out.append((u, r))
+    return out
+
+
+def chunk(fn):
+    try:
+        z = chunkio.load(fn)
+        h = float(z["helper_hz"][0])
+        U = N.load_units(z, range(1, 14))
+        off = N.wall_offset(z, U, h)
+    except Exception as e:
+        return dict(fn=fn, error=repr(e))
+    out = dict(fn=fn, session=os.path.basename(os.path.dirname(fn)),
+               n=int(os.path.basename(fn).split("_")[1].split(".")[0]), off=off, h=h,
+               t_chunk=float(z["t_chunk"][0]) if "t_chunk" in z else None,
+               mode=("fifo" if "fifo_stats" in z else "poll"),
+               fifo=[int(v) for v in z["fifo_stats"]] if "fifo_stats" in z else None,
+               have=sorted(U), pairs={})
+    for a, r in pairs():
+        if a not in U or r not in U:
+            continue
+        x, l = N.pair(U[a], U[r])
+        if len(x) < 2000:
+            continue
+        idx, tc, xm = N.bins(x, l, h)
+        t, xf, empty = N.filled(idx, tc, xm)
+        xf, slips, spikes = N.clean(xf)
+        t = t[5:len(t) - 5]
+        ts = (t + 0.5) * N.BIN / 1e9                     # helper seconds, bin centres
+        c = np.polyfit(ts - ts.mean(), xf, 1)
+        f, p = N.ypsd(xf[:NFFT + 1], 100.0, nfft=NFFT) if len(xf) > NFFT else (None, None)
+        m = len(xf) // 10 * 10
+        out["pairs"]["%d-%d" % (a, r)] = dict(
+            t_mid=off + float(ts.mean()), y=float(c[0]) * 1e-12, empty=float(empty),
+            slips=slips, spikes=spikes,
+            dev=N.devs(xf, 100.0, SHORT_TAUS),
+            psd=None if p is None else p.astype(np.float64),
+            t100=ts[:m].reshape(-1, 10).mean(axis=1), x100=xf[:m].reshape(-1, 10).mean(axis=1))
+    return out
+
+
+def join(segs):
+    """[(t, x)] of consecutive chunks (helper seconds, ps) into one series; each chunk's
+    whole-cycle offset continues the previous chunk's last 10 s line."""
+    T, Xs, mis = [], [], []
+    for t, x in segs:
+        if T:
+            pt, px = T[-1][-100:], Xs[-1][-100:]
+            c = np.polyfit(pt - pt[-1], px, 1)
+            pred = np.polyval(c, t[:100] - pt[-1])
+            k = np.round(np.median(pred - x[:100]) / CYCLE)
+            x = x + k * CYCLE
+            mis.append(float(np.median(pred - x[:100])))
+        T.append(t)
+        Xs.append(x)
+    return np.concatenate(T), np.concatenate(Xs), mis
+
+
+def hat_best(curves, getter):
+    """Three-cornered hat per unit and per point (tau or frequency bin), with the two
+    references (from REFS, not the unit) whose own pair is the quietest at that point.
+    Inputs are deviations (or sqrt PSD); returns the unit's alone, None where the estimate
+    is below a tenth of the smaller of its two pairs (not resolved)."""
+    def var(a, b):
+        k = "%d-%d" % (a, b) if "%d-%d" % (a, b) in curves else "%d-%d" % (b, a)
+        if k not in curves:
+            return None
+        v = getter(curves[k])
+        return None if v is None else np.array([np.nan if q is None else q for q in v], dtype=float) ** 2
+    out, used = {}, {}
+    for u in range(1, 14):
+        refs = [r for r in REFS if r != u]
+        cands = []
+        for i, b in enumerate(refs):
+            for c in refs[i + 1:]:
+                ab, ac, bc = var(u, b), var(u, c), var(b, c)
+                if ab is None or ac is None or bc is None:
+                    continue
+                n = min(len(ab), len(ac), len(bc))
+                cands.append(((b, c), ab[:n], ac[:n], bc[:n]))
+        if not cands:
+            continue
+        n = min(len(c[1]) for c in cands)
+        est, who = [], []
+        for j in range(n):
+            best = min(cands, key=lambda c: np.inf if np.isnan(c[3][j]) else c[3][j])
+            (b, c), ab, ac, bc = best
+            v = 0.5 * (ab[j] + ac[j] - bc[j])
+            ok = np.isfinite(v) and v > 0.1 * min(ab[j], ac[j])
+            est.append(float(np.sqrt(v)) if ok else None)
+            who.append("%d,%d" % (b, c))
+        out[str(u)], used[str(u)] = est, who
+    return out, used
+
+
+def main():
+    run = sys.argv[1] if len(sys.argv) > 1 else RUN
+    sessions = sorted(d for d in glob.glob(os.path.join(run, "cont_*")) if os.path.isdir(d))
+    files = []
+    for d in sessions:
+        files += sorted(glob.glob(os.path.join(d, "chunk_*.npz.bz2")))
+    main_s = sys.argv[2] if len(sys.argv) > 2 else max(
+        sessions, key=lambda d: len(glob.glob(os.path.join(d, "chunk_*.npz.bz2"))))
+    main_s = os.path.basename(main_s)
+    t0 = time.time()
+    with multiprocessing.get_context("fork").Pool(min(28, os.cpu_count() or 4)) as pool:
+        got = pool.map(chunk, files, chunksize=2)
+    bad = [g["fn"] for g in got if "error" in g]
+    got = [g for g in got if "error" not in g]
+    print("%d chunks in %.0f s; unreadable: %s" % (len(got), time.time() - t0, bad or "none"))
+    keys = ["%d-%d" % p for p in pairs()]
+    names = {}
+    for d in sessions:
+        cf = sorted(glob.glob(os.path.join(run, "cabling_*.py")))
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("cab", cf[-1])
+    cab = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cab)
+    names = {str(u): cab.BEAT_NAMES[u - 1] for u in range(1, 14)}
+
+    res = dict(made=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), run=os.path.abspath(run),
+               names=names, main_session=main_s, bad=bad, refs=list(REFS),
+               sessions=[], y={}, short={}, long={})
+    # per session: span, chunk count, mode
+    for d in sessions:
+        s = os.path.basename(d)
+        g = sorted((x for x in got if x["session"] == s), key=lambda x: x["n"])
+        if not g:
+            continue
+        meta = json.load(open(os.path.join(d, "meta.json"))) if os.path.exists(os.path.join(d, "meta.json")) else {}
+        res["sessions"].append(dict(name=s, chunks=len(g), mode=g[0]["mode"],
+                                    gateware=meta.get("gateware", "1.1"),
+                                    first=min(p["t_mid"] for x in g for p in x["pairs"].values()) - 30,
+                                    last=max(p["t_mid"] for x in g for p in x["pairs"].values()) + 30,
+                                    drops=[x["fifo"] for x in g] if g[0]["fifo"] else None))
+    # frequency against time, every chunk
+    for k in keys:
+        pts = sorted((x["pairs"][k]["t_mid"], x["pairs"][k]["y"], x["session"]) for x in got if k in x["pairs"])
+        res["y"][k] = dict(t=[p[0] for p in pts], y=[p[1] for p in pts], s=[p[2] for p in pts])
+    # short taus: the main session's chunks averaged (variances), PSD averaged
+    M = sorted((x for x in got if x["session"] == main_s), key=lambda x: x["n"])
+    M1 = M[1:]                                        # chunk 0 starts mid-way through setup
+    f = np.arange(1, NFFT // 2 + 1) * (100.0 / NFFT)
+    for k in keys:
+        rs = [x["pairs"][k] for x in M1 if k in x["pairs"]]
+        if not rs:
+            continue
+        d = {}
+        for kk in ("adev", "tdev"):
+            v = np.array([[np.nan if q is None else q for q in r["dev"][kk]] for r in rs])
+            d[kk] = [None if np.all(np.isnan(c)) else float(np.sqrt(np.nanmean(c ** 2))) for c in v.T]
+        P = np.mean([r["psd"] for r in rs if r["psd"] is not None], axis=0)
+        fo, po, no = N.logbin(f, P)
+        res["short"][k] = dict(n=len(rs), taus=list(SHORT_TAUS), dev=d, psd=[fo, po],
+                               slips=int(sum(r["slips"] for r in rs)), spikes=int(sum(r["spikes"] for r in rs)),
+                               empty=float(np.mean([r["empty"] for r in rs])))
+    # the main session joined: long taus, PSD, phase
+    T_main = None
+    for k in keys:
+        segs = [(x["pairs"][k]["t100"], x["pairs"][k]["x100"]) for x in M1 if k in x["pairs"]]
+        if len(segs) < 10:
+            continue
+        t, x, mis = join(segs)
+        span = t[-1] - t[0]
+        # onto a uniform 100 ms grid (the boundary gaps, ~0.5 s, interpolated)
+        g = np.arange(t[0], t[-1], 0.1)
+        xg = np.interp(g, t, x)
+        gaps = np.diff(t)
+        taus = sorted({round(float(v), 1) for v in N.FC.taus_log(1.0, span / 3)})
+        dv = N.devs(xg, 10.0, taus)
+        fq, pq = N.ypsd(xg, 10.0)
+        fo, po, no = N.logbin(fq, pq)
+        # 10 s means of the phase, and with mean frequency + linear drift removed
+        m = len(xg) // 100 * 100
+        x10 = xg[:m].reshape(-1, 100).mean(axis=1)
+        g10 = g[:m].reshape(-1, 100).mean(axis=1)
+        tt = g10 - g10.mean()
+        q = np.polyfit(tt, x10, 2)
+        res["long"][k] = dict(
+            taus=taus, dev=dv, psd=[fo, po], join_misfit_ps=[float(v) for v in mis],
+            worst_join_ps=float(np.max(np.abs(mis))) if mis else 0.0,
+            max_gap_s=float(gaps.max()), hours=span / 3600,
+            t10=(g10 + M1[0]["off"]).tolist(), x10_ps=(x10 - x10[0]).tolist(),
+            x10_resid_ps=(x10 - np.polyval(q, tt)).tolist(),
+            y_mean=float(q[1]) * 1e-12, drift_per_day=float(2 * q[0]) * 1e-12 * 86400)
+        T_main = span
+    # the hats
+    def first(curves, sub):
+        return {k: v[sub] for k, v in curves.items()}
+    res["hat"] = {}
+    for part in ("short", "long"):
+        C = res[part]
+        if not C:
+            continue
+        a, ua = hat_best(C, lambda c: c["dev"]["adev"])
+        t_, ut = hat_best(C, lambda c: c["dev"]["tdev"])
+        p, up = hat_best(C, lambda c: np.sqrt(c["psd"][1]))
+        anyk = next(iter(C))
+        res["hat"][part] = dict(taus=C[anyk]["taus"], adev=a, tdev=t_, adev_refs=ua,
+                                f=C[anyk]["psd"][0], psd=p, psd_refs=up)
+    # temperatures
+    tf = os.path.join(run, "temps.txt")
+    if os.path.exists(tf):
+        res["temps"] = N.temps(tf)
+    json.dump(res, open(os.path.join(HERE, "baseline.json"), "w"))
+    summary(res)
+
+
+def summary(res):
+    nm = lambda u: res["names"][str(u)]
+    print("main session %s: %.2f h" % (res["main_session"], res["long"]["8-13"]["hours"]))
+    for s in res["sessions"]:
+        print("  %s  %3d chunks  %s %s  %s - %s UTC" % (
+            s["name"], s["chunks"], s["mode"], s["gateware"],
+            time.strftime("%H:%M", time.gmtime(s["first"])), time.strftime("%H:%M", time.gmtime(s["last"]))))
+    print("\nunit alone (hat): ADEV at 10 ms / 1 s (short); 10 s / 100 s / 1000 s / 3000 s (long)")
+    H, L = res["hat"]["short"], res["hat"]["long"]
+    for u in range(1, 14):
+        s = H["adev"].get(str(u), [])
+        l = dict(zip(L["taus"], L["adev"].get(str(u), [])))
+        fmt = lambda v: "%8.1e" % v if v else "       -"
+        print("  %2d %-34s %s %s | %s %s %s %s" % (
+            u, nm(u), fmt(s[0] if s else None), fmt(s[6] if len(s) > 6 else None),
+            fmt(l.get(10.0)), fmt(l.get(100.0)), fmt(l.get(1000.0)),
+            fmt(min(l.items(), key=lambda kv: abs(kv[0] - 3000))[1] if l else None)))
+    print("\nagainst 13 (Rb), main session: mean y, drift /day, worst chunk-join misfit ps")
+    for u in range(1, 13):
+        k = "%d-13" % u
+        if k in res["long"]:
+            c = res["long"][k]
+            print("  %2d %-34s %+.3e  %+.2e  %.1f" % (u, nm(u), c["y_mean"], c["drift_per_day"], c["worst_join_ps"]))
+
+
+if __name__ == "__main__":
+    main()
