@@ -1,0 +1,17 @@
+[Unit]
+Description=GPSDO serial logger: every unit's serial output, timestamped (gateware/board/serial_log.py)
+After=network-online.target
+
+[Service]
+# CPU 1 is the recorder's poll loop (week_record.py pins itself there); everything else on 0
+CPUAffinity=0
+Type=simple
+User=root
+WorkingDirectory=/home/xilinx/gpsdo-dmtd
+EnvironmentFile=/home/xilinx/gpsdo-dmtd/gpsdo-week.env
+ExecStart=/usr/bin/python3 /home/xilinx/gpsdo-dmtd/serial_log.py ${RUN}
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

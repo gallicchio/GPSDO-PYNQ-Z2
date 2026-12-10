@@ -1343,7 +1343,7 @@ README's measured `V Pk-Pk into 50 Ohm`.)
 
 | Unit | Conn | Shape | Open | Into 50 Ω | Front-end treatment |
 |---|---|---|---|---:|---|
-| BG7TBL GPSDO green 2019 | BNC | sine | 4.2 | **2.6** | terminate, no pad |
+| BG7TBL GPSDO green+silver 2019 | BNC | sine | 4.2 | **2.6** | terminate, no pad |
 | LB "Precision GPS Ref Clock" 2021 | BNC | square | 3.3 sloppy | **2.3** | terminate, no pad |
 | TF-GNSSDO-10 IRIG-B | SMA | sine | 4.3 | **2.2** | terminate, no pad |
 | Spectrum Instruments TM-4 | BNC | sine | 8.0 | **2.0** | terminate, no pad |

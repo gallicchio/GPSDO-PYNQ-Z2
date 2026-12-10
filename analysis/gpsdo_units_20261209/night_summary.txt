@@ -1,0 +1,62 @@
+/home/jason/mnt/local4TB/2TBext4/frank/stuff/mudd/pcbs/GPSDO-PYNQ-Z2/analysis/gpsdo_units_20261209/night.py:414: RuntimeWarning: Mean of empty slice
+  v = np.nanmean(est, axis=0)
+gpsdo_20261210: 17 recordings over 1.4 h (00:43 to 02:10 UTC); bad files: none
+units missing from recordings: {}
+
+against unit 13 (Rb): mean y (ppb), wander (ppb p-p of the 5-min points), ADEV short 1 s / five 300 s / 3000 s, unwrap
+   1 TM4313                               -8.760     0.390   1.3e-11  1.7e-11        -  NOT TRUSTED (worst misfit 10.1 ns)
+   2 PLL-GPSDO BG7TBL tape              +716.699    26.632   1.9e-11  1.8e-09        -  NOT TRUSTED (worst misfit 48.9 ns)
+   3 LBE-1421 drone                     -492.173    15.752   4.0e-11  9.3e-10        -  NOT TRUSTED (worst misfit 49.8 ns)
+   4 PLL-GPSDO BG7TBL no tape           +540.165   102.923   3.5e-11  5.5e-09        -  NOT TRUSTED (worst misfit 49.1 ns)
+   5 LBE-1421 cart                      +264.918    17.085   4.3e-11  1.2e-09        -  NOT TRUSTED (worst misfit 44.5 ns)
+   6 Amazon knob screen                  +79.267     0.628   1.3e-11  2.6e-11        -  ok (worst misfit 1.9 ns)
+   7 BG7TBL GPSDO green+silver 2019       -3.812     1.978   1.4e-11  8.1e-11        -  ok (worst misfit 3.1 ns)
+   8 Spectrum Instruments TM-4            -1.657     0.843   1.4e-11  3.4e-11        -  ok (worst misfit 2.0 ns)
+   9 PLL-GPSDO BG7TBL black box         +670.386  1610.753   1.8e-09  3.0e-07        -  NOT TRUSTED (worst misfit 49.9 ns)
+  10 HP 10811B                           -56.883   949.849   4.2e-09  4.3e-11        -  NOT TRUSTED (worst misfit 30.6 ns)
+  11 TF-GNSSDO-10 IRIG-B                  +3.503     0.496   1.3e-11  2.1e-11        -  ok (worst misfit 3.0 ns)
+  12 ZYT GPSDO 2019 (Samsung) BNC       -193.778     0.214   1.3e-11  9.0e-12        -  ok (worst misfit 1.1 ns)
+
+continuous cont_20261209T234712Z: 2.41 h, chunk joins (worst misfit, ps): {'10-11': 41342.1, '10-13': 41342.7, '10-8': 41258.4, '11-13': 327.1, '11-8': 59.7, '8-13': 331.1}
+
+hat (short) ADEV per unit at tau [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0]
+   1 TM4313                            2.8e-10  1.9e-10  9.3e-11  5.0e-11  2.4e-11  9.4e-12  5.2e-12  3.7e-12  3.3e-12
+   2 PLL-GPSDO BG7TBL tape             4.3e-10  2.1e-10  8.2e-11  4.2e-11  2.4e-11  1.6e-11  1.5e-11  2.5e-11  5.7e-11
+   3 LBE-1421 drone                    4.5e-10  2.0e-10  8.0e-11  5.2e-11  4.0e-11  3.7e-11  3.8e-11  4.0e-11  4.2e-11
+   4 PLL-GPSDO BG7TBL no tape          4.6e-10  2.2e-10  9.1e-11  4.7e-11  2.6e-11  2.2e-11  3.3e-11  6.3e-11  1.5e-10
+   5 LBE-1421 cart                     4.4e-10  2.1e-10  9.1e-11  5.5e-11  4.3e-11  3.9e-11  4.1e-11  4.5e-11  6.6e-11
+   6 Amazon knob screen                3.2e-10  2.5e-10  9.3e-11  4.9e-11  2.2e-11  9.7e-12  5.1e-12  3.3e-12  2.7e-12
+   7 BG7TBL GPSDO green+silver 2019    5.7e-10  3.2e-10  1.4e-10  7.1e-11  3.5e-11  1.4e-11  8.0e-12  5.5e-12  4.6e-12
+   8 Spectrum Instruments TM-4         4.5e-10  2.7e-10  1.3e-10  6.4e-11  3.1e-11  1.2e-11  6.2e-12  3.1e-12  1.3e-12
+   9 PLL-GPSDO BG7TBL black box        1.9e-09  1.0e-09  4.1e-10  2.7e-10  3.7e-10  8.9e-10  1.8e-09  3.6e-09  8.9e-09
+  10 HP 10811B                         5.0e-09  2.7e-09  1.1e-09  6.8e-10  8.7e-10  2.1e-09  4.2e-09  8.3e-09  2.1e-08
+  11 TF-GNSSDO-10 IRIG-B               2.8e-10  2.0e-10  1.0e-10  4.7e-11  2.4e-11  9.7e-12  4.8e-12  2.6e-12  2.4e-12
+  12 ZYT GPSDO 2019 (Samsung) BNC      3.1e-10  2.0e-10  1.1e-10  5.0e-11  2.6e-11  1.0e-11  5.2e-12  2.6e-12  9.9e-13
+  13 FE-5680A Rb                       9.5e-10  5.3e-10  2.3e-10  1.1e-10  5.6e-11  2.3e-11  1.2e-11  6.6e-12  3.1e-12
+
+hat (u2345) ADEV per unit at tau [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100]
+   2 PLL-GPSDO BG7TBL tape             4.3e-10  2.2e-10  8.6e-11  4.3e-11  2.3e-11  1.6e-11  2.3e-11  4.1e-11  9.4e-11  1.8e-10  3.1e-10  5.4e-10  6.4e-10
+   3 LBE-1421 drone                    4.4e-10  2.1e-10  8.2e-11  5.1e-11  4.1e-11  3.7e-11  3.5e-11  2.9e-11  1.6e-11        -        -        -  5.5e-11
+   4 PLL-GPSDO BG7TBL no tape          4.8e-10  2.3e-10  9.3e-11  4.8e-11  2.5e-11  1.8e-11  2.9e-11  5.6e-11  1.3e-10  2.2e-10  3.3e-10  5.8e-10  1.1e-09
+   5 LBE-1421 cart                     4.3e-10  2.0e-10  9.2e-11  5.6e-11  4.3e-11  3.8e-11  3.7e-11  3.3e-11  1.4e-11        -        -  1.3e-10  3.3e-10
+
+hat (five) ADEV per unit at tau [300.0, 600.0, 900.0, 1500.0]
+   1 TM4313                            1.2e-11  2.2e-11  3.3e-11  5.5e-11
+   2 PLL-GPSDO BG7TBL tape             1.8e-09  3.0e-09  4.3e-09  7.5e-09
+   3 LBE-1421 drone                    9.3e-10  1.7e-09  2.5e-09  4.3e-09
+   4 PLL-GPSDO BG7TBL no tape          5.5e-09  1.0e-08  1.4e-08  2.1e-08
+   5 LBE-1421 cart                     1.2e-09  1.9e-09  2.8e-09  5.0e-09
+   6 Amazon knob screen                3.0e-11  6.0e-11  9.0e-11  1.5e-10
+   7 BG7TBL GPSDO green+silver 2019    8.5e-11  1.7e-10  2.5e-10  4.2e-10
+   8 Spectrum Instruments TM-4         3.0e-11  5.9e-11  8.8e-11  1.5e-10
+   9 PLL-GPSDO BG7TBL black box        3.0e-07  4.0e-07  3.2e-07  4.4e-08
+  10 HP 10811B                         4.7e-11  9.4e-11  1.4e-10  2.5e-10
+  11 TF-GNSSDO-10 IRIG-B               2.5e-11  5.0e-11  7.4e-11  1.2e-10
+  12 ZYT GPSDO 2019 (Samsung) BNC            -        -        -        -
+  13 FE-5680A Rb                       1.7e-11  3.3e-11  4.9e-11  8.2e-11
+
+hat (cont) ADEV per unit at tau [0.01, 0.02, 0.03, 0.04, 0.06, 0.07, 0.1, 0.13, 0.18, 0.24, 0.32, 0.42, 0.56, 0.75, 1.0, 1.33, 1.78, 2.37, 3.16, 4.22, 5.62, 7.5, 10.0, 13.34, 17.78, 23.71, 31.62, 42.17, 56.23, 74.99, 100.0, 133.35, 177.83, 237.14, 316.23, 421.7, 562.34, 749.89, 1000.0, 1333.52, 1778.28, 2371.37]
+   8 Spectrum Instruments TM-4         3.9e-10  2.5e-10  1.9e-10  1.4e-10  9.5e-11  8.3e-11  5.3e-11  4.3e-11  3.1e-11  2.3e-11  1.7e-11  1.3e-11  9.6e-12  6.9e-12  4.9e-12        -        -        -        -        -        -        -        -        -        -        -        -  8.8e-12  1.8e-11  2.4e-11  2.8e-11  3.3e-11  3.9e-11  4.8e-11  6.1e-11  8.0e-11  1.0e-10  1.4e-10  1.8e-10  2.4e-10  3.2e-10  4.3e-10
+  10 HP 10811B                         4.2e-08  4.3e-08  4.1e-08  3.8e-08  3.4e-08  3.3e-08  3.0e-08  3.0e-08  3.0e-08  2.9e-08  2.8e-08  2.7e-08  2.7e-08  2.8e-08  3.0e-08  3.2e-08  3.5e-08  3.9e-08  4.4e-08  4.9e-08  5.4e-08  6.0e-08  7.0e-08  8.5e-08  1.1e-07  1.4e-07  1.8e-07  2.3e-07  2.9e-07  3.7e-07  4.6e-07  5.7e-07  6.9e-07  8.3e-07  9.8e-07  1.2e-06  1.4e-06  1.6e-06  1.8e-06  2.0e-06  1.8e-06  1.8e-06
+  11 TF-GNSSDO-10 IRIG-B               2.9e-10  2.2e-10  1.7e-10  1.3e-10  8.6e-11  7.7e-11  5.0e-11  4.1e-11  2.9e-11  2.2e-11  1.8e-11  1.5e-11  1.4e-11  1.4e-11  1.4e-11  1.6e-11  1.8e-11  1.9e-11  2.1e-11  2.1e-11  2.0e-11  1.8e-11  1.4e-11  1.5e-11  1.6e-11  1.7e-11  1.7e-11  1.3e-11        -        -        -  1.2e-11  2.2e-11  3.3e-11  4.6e-11  6.2e-11  8.3e-11  1.1e-10  1.5e-10  2.0e-10  2.6e-10  3.4e-10
+  13 FE-5680A Rb                       8.9e-10  4.9e-10  3.4e-10  2.6e-10  1.8e-10  1.5e-10  1.0e-10  8.2e-11  6.0e-11  4.6e-11  3.5e-11  2.8e-11  2.3e-11  1.9e-11  1.7e-11  1.6e-11  1.6e-11  1.8e-11  2.0e-11  2.4e-11  2.8e-11  3.2e-11  3.6e-11  4.2e-11  4.8e-11  5.6e-11  6.2e-11  6.6e-11  6.4e-11  5.9e-11  5.3e-11  4.6e-11  3.9e-11  2.9e-11        -        -        -        -        -        -        -        -
