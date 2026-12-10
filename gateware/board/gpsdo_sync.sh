@@ -19,7 +19,9 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 ONCE=no; [ "$1" = --once ] && { ONCE=yes; shift; }
 LOCAL=${1:?usage: gpsdo_sync.sh [--once] LOCAL PATTERN...}; shift
 mkdir -p "$HERE/$LOCAL"; cd "$HERE/$LOCAL" || exit 1
-SSHOPTS="-o HostKeyAlias=pynq-z2 -o UserKnownHostsFile=$HERE/pynq_known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=30"
+# Its own key, ~/.ssh/pynq_sync (no passphrase: cron has no ssh-agent).  The PYNQ accepts it
+# only through the tunnel (from="127.0.0.1,::1"), with no forwarding and no terminal.
+SSHOPTS="-i $HOME/.ssh/pynq_sync -o IdentitiesOnly=yes -o HostKeyAlias=pynq-z2 -o UserKnownHostsFile=$HERE/pynq_known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=30"
 port() {
   for p in 22022 22023 22024 22025 22026 22027; do
     ssh -n -p $p $SSHOPTS xilinx@localhost true 2>/dev/null && { echo $p; return 0; }
