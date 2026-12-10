@@ -41,6 +41,9 @@ from .dmtd_constants import (
     REG_LIVE_PS_LO, REG_LIVE_PS_HI, REG_PSCHAN0, GATEWARE_MIN_MINOR_FOR_PS,
     MAGIC_ID, BASE_ADDR,
 )
+# What is cabled to each channel today (cabling.py), as opposed to the design's
+# plan in UNIT_NAMES: the names printed below come from here.
+from .cabling import beat_name, pps_name
 
 # The helper-frequency estimator counts PS clocks per 2^DIV_W helper cycles.
 # DIV_W is a parameter of dmtd_capture; the synthesised default is 20 and the
@@ -455,7 +458,7 @@ class DmtdRegisters(object):
         slot = PPS_SLOT[n]
         if slot is None:
             raise ValueError('%s (channel %d) has no pps output'
-                             % (UNIT_NAMES[n], n))
+                             % (beat_name(n), n))
         return self.channel(slot)
 
     def snapshot(self):
@@ -648,7 +651,7 @@ class DmtdRegisters(object):
         # unplugged squarer can toggle too fast for channel()'s retry loop.
         for n in range(N_BEAT):
             c = self.edge_count(n)
-            name = 'beat %2d %s' % (n, UNIT_NAMES[n])
+            name = 'beat %2d %s' % (n, beat_name(n))
             if not front_end:
                 note(name, None, '%d edges in %.2f s  -- no front-end board'
                      % (c, settle))
@@ -673,7 +676,7 @@ class DmtdRegisters(object):
             if slot is None:
                 continue
             c = self.edge_count(slot)
-            name = 'pps  %2d %s' % (n, UNIT_NAMES[n])
+            name = 'pps  %2d %s' % (n, pps_name(n))
             if not front_end:
                 note(name, None, '%d edges in %.2f s  -- no front-end board'
                      % (c, settle))

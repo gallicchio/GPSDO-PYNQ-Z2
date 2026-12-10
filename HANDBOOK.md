@@ -296,7 +296,7 @@ Every connector is on an edge, and every edge is one kind of thing:
 | 5 | `5` | `P5` | Leo Bodnar LBE-1421 #2 | **50R** | `BEAT_04` | 29 | Y19 | `PPS_04` | 32 | beat 4, pps 20 |
 | 6 | `6` | `P6` | LB Precision GPS Ref 2021 | **50R** | `BEAT_05` | 13 | V7 | `PPS_05` | 12 | beat 5, pps 21 |
 | 7 | `7` | `P7` | LB Mini Precision | **50R** | `BEAT_06` | 31 | U18 | `PPS_06` | 36 | beat 6, pps 22 |
-| 8 | `8` | `P8` | BG7TBL GPSDO green 2019 | **50R** | `BEAT_07` | 15 | U8 | `PPS_07` | 16 | beat 7, pps 23 |
+| 8 | `8` | `P8` | BG7TBL GPSDO green+silver 2019 | **50R** | `BEAT_07` | 15 | U8 | `PPS_07` | 16 | beat 7, pps 23 |
 | 9 | `9` | `P9` | TM4313 | **50R** | `BEAT_08` | 33 | W8 | `PPS_08` | 38 | beat 8, pps 24 |
 | 10 | `10` | `P10` | ZYT GPSDO (Samsung UCCM) | **50R** | `BEAT_09` | 19 | V8 | `PPS_09` | 22 | beat 9, pps 25 |
 | 11 | `11` | `P11` | TF-GNSSDO-10 IRIG-B | **50R** | `BEAT_10` | 35 | Y8 | `PPS_10` | 40 | beat 10, pps 26 |
@@ -335,7 +335,7 @@ this board:
   `R_SH` alone: 1.5 mA.  (Their IN U.FL into a 50 ohm scope adds 3.1 mA, 4.6 mA
   in all: leave it unplugged on these two; S and SQ show what matters.)
 * **A source over 4.1 Vpp open circuit gets 50R BEFORE its cable goes on**:
-  unit 1 (Spectrum Instruments TM-4, 8.0 Vpp), unit 8 (BG7TBL GPSDO green 2019, 4.2 Vpp), unit 11 (TF-GNSSDO-10 IRIG-B, 4.3 Vpp), and the bench OCXO (6.0 Vpp).  Unterminated, the TM-4's
+  unit 1 (Spectrum Instruments TM-4, 8.0 Vpp), unit 8 (BG7TBL GPSDO green+silver 2019, 4.2 Vpp), unit 11 (TF-GNSSDO-10 IRIG-B, 4.3 Vpp), and the bench OCXO (6.0 Vpp).  Unterminated, the TM-4's
   8.0 Vpp rectifies through the gate's ESD diode into the coupling
   capacitor and floats the input to about +7.4 V, past the gate's 6.5 V
   absolute maximum.  PARK does not prevent that: it biases the gate, it does
@@ -364,7 +364,7 @@ this board:
 | 5 | Leo Bodnar LBE-1421 #2 | 1.64 Vpp, center 0.82 V | 1.64 Vpp, center 1.65 V | ~820 mV/ns | 51R || 2k2 = 49.8 ohm | 78 mVpp |
 | 6 | LB Precision GPS Ref 2021 | 2.30 Vpp, center 1.15 V | 2.30 Vpp, center 1.65 V | ~1150 mV/ns | 51R || 2k2 = 49.8 ohm | 110 mVpp |
 | 7 | LB Mini Precision | 1.20 Vpp, center 0.60 V | 1.20 Vpp, center 1.65 V | ~600 mV/ns | 51R || 2k2 = 49.8 ohm | 57 mVpp |
-| 8 | BG7TBL GPSDO green 2019 | 2.60 Vpp, center 0 V | 2.60 Vpp, center 1.65 V | 82 mV/ns | 51R || 2k2 = 49.8 ohm | 124 mVpp |
+| 8 | BG7TBL GPSDO green+silver 2019 | 2.60 Vpp, center 0 V | 2.60 Vpp, center 1.65 V | 82 mV/ns | 51R || 2k2 = 49.8 ohm | 124 mVpp |
 | 9 | TM4313 | 2.00 Vpp, center 0 V | 2.00 Vpp, center 1.65 V | 63 mV/ns | 51R || 2k2 = 49.8 ohm | 95 mVpp |
 | 10 | ZYT GPSDO (Samsung UCCM) | 1.50 Vpp, center 0 V | 1.50 Vpp, center 1.65 V | 47 mV/ns | 51R || 2k2 = 49.8 ohm | 71 mVpp |
 | 11 | TF-GNSSDO-10 IRIG-B | 2.20 Vpp, center 0 V | 2.20 Vpp, center 1.65 V | 69 mV/ns | 51R || 2k2 = 49.8 ohm | 105 mVpp |

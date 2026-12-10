@@ -36,7 +36,7 @@ UNIT_NAMES = [
     'Leo Bodnar LBE-1421 #2',
     'LB Precision GPS Ref 2021',
     'LB Mini Precision',
-    'BG7TBL GPSDO green 2019',
+    'BG7TBL GPSDO green+silver 2019',
     'TM4313',
     'ZYT GPSDO (Samsung UCCM)',
     'TF-GNSSDO-10 IRIG-B',

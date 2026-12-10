@@ -173,7 +173,7 @@ UNITS = [
  ( 5,"BEAT_04","PPS_04","Leo Bodnar LBE-1421 #2",    "IN", "0R", "2k2",""),
  ( 6,"BEAT_05","PPS_05","LB Precision GPS Ref 2021", "IN", "0R", "2k2",""),
  ( 7,"BEAT_06","PPS_06","LB Mini Precision",         "IN", "0R", "2k2",""),
- ( 8,"BEAT_07","PPS_07","BG7TBL GPSDO green 2019",   "IN", "0R", "2k2",""),
+ ( 8,"BEAT_07","PPS_07","BG7TBL GPSDO green+silver 2019","IN", "0R", "2k2",""),
  ( 9,"BEAT_08","PPS_08","TM4313",                    "IN", "0R", "2k2",""),
  (10,"BEAT_09","PPS_09","ZYT GPSDO (Samsung UCCM)",  "IN", "0R", "2k2",""),
  (11,"BEAT_10","PPS_10","TF-GNSSDO-10 IRIG-B",       "IN", "0R", "2k2",""),
@@ -244,7 +244,7 @@ SOURCES = {
   5: ("cmos", 3.30, 1.64),   # Leo Bodnar LBE-1421
   6: ("cmos", 3.30, 2.30),   # LB Precision GPS Reference Clock 2021
   7: ("cmos", 3.30, 1.20),   # LB Mini Precision
-  8: ("sine", 4.20, 2.60),   # BG7TBL GPSDO green 2019
+  8: ("sine", 4.20, 2.60),   # BG7TBL GPSDO green+silver 2019
   9: ("sine", 4.00, 2.00),   # TM4313
  10: ("sine", 3.30, 1.50),   # ZYT GPSDO (Samsung UCCM-LPK)
  11: ("sine", 4.30, 2.20),   # TF-GNSSDO-10 IRIG-B
