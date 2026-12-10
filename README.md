@@ -36,7 +36,7 @@ Click any image to open it at full size.
 | Host | PYNQ-Z2 (Zynq-7020), on its Raspberry Pi header; a Python driver |
 | Board | 207 x 180 mm, 4 layers, 27 SMA jacks, 5 V from the PYNQ |
 | Cost | about $246 for two assembled (rev B's estimate, bare boards extra) |
-| Status | rev A: built, repaired by hand, measured. Rev B: in hand, untested |
+| Status | rev A: built, repaired by hand, measured. Rev B: built, brought up, measuring 13 GPSDOs at once (December 2026) |
 
 The files in this repository are rev B. Rev A is the tag `GPSDO-PYNQ-Z2-revA` and
 [`GPSDO-PYNQ-Z2-revA.zip`](GPSDO-PYNQ-Z2-revA.zip).
@@ -66,8 +66,34 @@ One oven oscillator split to several inputs, so the inputs agree and what is lef
 
 - These are for channels on the same helper buffer. Rev A has five buffers, and across them it is 12 times
   worse at 1 s. Rev B has one tree.
-- **No GPSDO has been through this board yet.** The GPSDO curves were taken on another instrument.
+- The GPSDO curves here were taken on another instrument. Rev B's own GPSDO measurements follow.
 - How it was measured: [`analysis/floor_compare/`](analysis/floor_compare/README.md).
+
+## Rev B: thirteen GPSDOs at once
+
+Thirteen 10 MHz references, from drone-sized GPSDOs to a rubidium, all on one rev B board,
+every beat edge and every pps edge recorded. The plan is in [`CAMPAIGN_202612.md`](CAMPAIGN_202612.md).
+
+### In the basement, with no GPS signal (2026-12-10)
+
+The control run: 13.7 h unbroken, no unit able to lock, so each shows its own oscillator.
+Findings: [`FINDINGS.md`](analysis/baseline_20261210/FINDINGS.md); data and method:
+[`analysis/baseline_20261210/`](analysis/baseline_20261210/DATASET.md).
+
+![Allan deviation of each unit alone (three-cornered hat), undisciplined, in three groups: drone candidates, lab GPSDOs and the Rb, the others](analysis/baseline_20261210/fig2_adev.png)
+
+![Time deviation of each unit alone, undisciplined](analysis/baseline_20261210/fig3_tdev.png)
+
+![Each unit's frequency against the Rb over the night, one point a minute, with the thermometers](analysis/baseline_20261210/fig1_freq_wander.png)
+
+- The four drone candidates are 100 to 1000 times worse than the lab units beyond a few seconds, and
+  follow temperature at tens of ppb per degree.
+- The TM-4 and the ZYT are the quietest from 1 to 30 s, the Rb from 30 to 300 s; drift rules beyond.
+
+### On the roof, GPS-locked (from 2026-12-10)
+
+Recording since 22:36Z on the roof of Parsons, every unit locked within an hour. The plots
+will appear here once there are enough locked hours to show.
 
 ## What rev A got wrong
 
