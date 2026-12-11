@@ -27,22 +27,22 @@ difference or a burp.
     `~/DroneSDR/GPSDO-comparison/RFSoC-MTS-GPSDO.md` §17.1 explains why. Plain Static freezes
     whatever position the unit holds, and the cart came indoors every night. Auto Survey avoids
     that: it measures the position first, where the antenna is.
-  - **Jason, 2026-12-11: Auto Survey now, and Static for the roof week.** He doesn't want it
-    stored in Static at a fixed position. He wants it to survey again whenever it is turned on;
-    if it can't, Dynamic is better than Static at the wrong position. Whether a 24 h Dynamic test
-    is worth running is for later.
+  - **Jason, 2026-12-11: Auto Survey now, and Static for the roof week.** For storage: a student
+    years from now will plug it in and let it settle, knowing nothing about surveys or serial
+    ports. So it is stored in Auto Survey only if it re-surveys at every power-up; otherwise
+    Dynamic (Static at the wrong position is the one bad choice). Whether a 24 h Dynamic test is
+    worth running is for later.
   - **The manual offers no "survey at every power-up" mode.** Auto Survey ends by switching the
     unit to Static. The timing mode is kept in non-volatile memory, and the receiver's battery
-    keeps the last position (about 30 days). So after its survey, the next power-up is Static at
-    the old position.
-  - **The one hope, to test:** if it is powered off while still in Auto Survey (`#57,3`), the
-    stored mode may be 3, and it would survey again at power-up. The end-of-week cold starts
-    power-cycle it anyway:
-    1. send `#07,3` shortly before its power-off;
-    2. after power-up, read `#57`.
-    - **If it says 3:** before storage, send `#07,3` again just before the final power-off. It
-      then surveys at the next power-up: about 3 h in Dynamic, then Static where it stands.
-    - **If not:** `#07,0`, Dynamic, before storage.
+    keeps the last position (about 30 days). Even a unit switched off mid-survey, if it comes back
+    in Auto Survey, would survey once and then be Static at that user's position for the next.
+  - **To find out whether the selection sticks:**
+    1. When this survey ends (about 09:40Z): if `#57` turns 1, the stored selection itself
+       became Static, so Auto Survey is one-shot.
+    2. At the end-of-week cold start: power-cycle it without sending anything, then read `#57`.
+    - **If it says 3:** it surveys at every power-up. Store it as it is.
+    - **If it says 1:** send `#07,0` (Dynamic) before it is packed. A label on the unit could
+      say how to survey it at a fixed site (`#07,3`, about 3 h).
 - **The ZYT:** Locked, TFOM 0-1, FFOM 0 ("PLL stabilized"), EFC about +50.5 %.
 
 ## The rule: no data mixed across a change
@@ -72,7 +72,7 @@ test that day.
 | LBE drone (3) in FLL | 2026-12-14 00:00 | 2026-12-15 00:00 | 24 h | the cart (5) stays in PLL as the control |
 | LBE cart (5) in FLL | 2026-12-15 01:00 | 2026-12-16 01:00 | 24 h | the drone (3) back in PLL; the 1 h gap keeps the two transients apart |
 | ZYT (12) in holdover | 2026-12-16 02:00 | 2026-12-16 14:00 | 12 h | the night's cooling (18:00-06:00 local); then the recovery |
-| TM-4 (8) to Static for the roof week | 2026-12-11 06:53 | end of the week: Auto Survey or Dynamic (above) | | Auto Survey (~2.8 h), then Static by itself. The TM-4's record splits here: Dynamic before, Static from 2 h after the switch. It leaves the hat's references until then. A 24 h Dynamic test may come later. |
+| TM-4 (8) to Static for the roof week | 2026-12-11 06:53 | end of the week: stored in Auto Survey only if it re-surveys at every power-up, else Dynamic | | Auto Survey (~2.8 h), then Static by itself. The TM-4's record splits here: Dynamic before, Static from 2 h after the switch. It leaves the hat's references until then. A 24 h Dynamic test may come later. |
 
 24 h windows let each LBE see a whole day's temperature cycle. Windows of the same length, at the
 same time of day, keep the two LBEs comparable.
