@@ -49,16 +49,20 @@ UNITS = [("tm4313", 1, "TM4313", SLOT[0]),
          ("bg7tbl_green_silver", 7, "BG7TBL green+silver", SLOT[3]),
          ("tm4", 8, "TM-4", SLOT[4]),
          ("tf_gnssdo", 11, "TF-GNSSDO-10", SLOT[5]),
-         ("zyt_samsung_bnc", 12, "ZYT (its fixed survey)", INK)]
-SKY_UNITS = ["zyt_samsung_bnc", "tm4313", "bg7tbl_green_silver", "lbe1421_drone", "lbe1421_cart"]
+         ("zyt_samsung_bnc", 12, "ZYT (its fixed survey)", INK),
+         ("lbmini", 0, "LB Mini (no channel; from 07:37Z)", "#5b5a55")]
+SKY_UNITS = ["zyt_samsung_bnc", "tm4313", "bg7tbl_green_silver", "lbe1421_drone", "lbe1421_cart", "lbmini"]
+SKY_COL = [INK, SLOT[0], SLOT[3], SLOT[1], SLOT[2], "#5b5a55"]
+UBX_SYS = {0: "GP", 1: "SB", 2: "GA", 3: "BD", 5: "QZ", 6: "GL"}
 # Receivers (read from the units 2026-12-11, or the manual) and antennas (Jason, 2026-12-11)
 RECEIVER = {"zyt_samsung_bnc": "Samsung UCCM-LPK", "tm4313": "ATGM332D (CASIC)",
             "bg7tbl_green_silver": "u-blox 7", "lbe1421_drone": "u-blox (inferred)",
-            "lbe1421_cart": "u-blox (inferred)", "tm4": "12-channel GPS", "tf_gnssdo": "not named"}
+            "lbe1421_cart": "u-blox (inferred)", "tm4": "12-channel GPS", "tf_gnssdo": "not named",
+            "lbmini": "u-blox M8 (SPG 3.01)"}
 ANTENNA = {"zyt_samsung_bnc": "white UFO antenna", "tm4313": "small magnetic antenna",
            "bg7tbl_green_silver": "small magnetic antenna", "lbe1421_drone": "u-blox puck antenna",
            "lbe1421_cart": "u-blox puck antenna", "tm4": "large white cone antenna",
-           "tf_gnssdo": "small magnetic antenna"}
+           "tf_gnssdo": "small magnetic antenna", "lbmini": "its own small antenna"}
 PST = dt.timezone(dt.timedelta(hours=-8), "PST")
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": "#c3c2b7", "axes.labelcolor": INK,
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False,
@@ -92,9 +96,51 @@ def dm(v, deg_digits):
     return float(v[:deg_digits]) + float(v[deg_digits:]) / 60.0
 
 
+def mini_files(run):
+    """The LB Mini's hourly UBX logs (lbmini_ubx_log.py), each hour once, the .bz2 if it exists."""
+    by = {}
+    for f in glob.glob(os.path.join(run, "lbmini", "lbmini_ubx_*.log*")):
+        m = re.search(r"_(\d{8}T\d{2})\.log(\.bz2)?$", f)
+        if m and (m.group(1) not in by or f.endswith(".bz2")):
+            by[m.group(1)] = f
+    return [by[k] for k in sorted(by)]
+
+
+def parse_mini():
+    """The LB Mini from its UBX: NAV-PVT (position, satellites used, pDOP), NAV-SAT (the sky)."""
+    import struct
+    import ubx_log
+    pos, nsat, sky, top4 = [], [], [], []
+    last = {}
+    for fn in mini_files(RUN):
+        for ts, c, i, p in ubx_log.mini_frames(fn):
+            t = stamp(ts)
+            if (c, i) == (0x01, 0x07) and len(p) >= 92:
+                lon, lat, h = struct.unpack_from("<iii", p, 24)
+                if p[20] >= 3 and p[21] & 1:                       # a 3-D fix, gnssFixOK
+                    pos.append((t, lat * 1e-7, lon * 1e-7, h / 1e3))
+                    nsat.append((t, p[23]))
+            elif (c, i) == (0x01, 0x35) and len(p) >= 8:
+                cn = []
+                for j in range(p[5]):
+                    g, svid, cno, el, az = struct.unpack_from("<BBBbh", p, 8 + 12 * j)
+                    if cno == 0 or el < 0 or az < 0:
+                        continue
+                    cn.append(cno)
+                    key = (UBX_SYS.get(g, str(g)), svid)
+                    if t - last.get(key, -1e9) >= KEEP_S:
+                        last[key] = t
+                        sky.append((t, key[0], svid, el, az, cno))
+                if len(cn) >= 4:
+                    top4.append((t, float(np.mean(sorted(cn)[-4:]))))
+    return dict(pos=pos, nsat=nsat, hdop=[], sky=sky, top4=top4)
+
+
 def parse(name):
     """-> dict(pos=[(t, lat, lon, h)], nsat=[(t, n)], hdop=[(t, h)], sky=[(t, sys, prn, el, az, cno)],
     top4=[(t, mean C/N0 of the 4 strongest)])"""
+    if name == "lbmini":
+        return parse_mini()
     pos, nsat, hdop, sky = [], [], [], []
     persec = collections.defaultdict(list)
     last = {}
@@ -242,7 +288,7 @@ def fig_positions(D):
             if s.sum() > 60:
                 ax.plot(np.mean(e[s]), np.mean(n[s]), "o", ms=2.6, color=col, alpha=0.55, mew=0)
         ax.plot(me, mn, "o", ms=7, color=col, mec="#fcfcfb", mew=1.6, zorder=4,
-                label="%d  %s  (%+.1f E, %+.1f N)" % (ch, lab, me, mn))
+                label="%s  (%+.1f E, %+.1f N)" % (chlab(ch, lab), me, mn))
         rows.append((ch, lab, col, me, mn, math.sqrt(w[1]), math.sqrt(w[0]), float(np.mean(h)),
                      float(np.std(h)), len(p)))
     ax.set_aspect("equal")
@@ -268,12 +314,12 @@ def fig_positions(D):
             axh.plot([x], [hm], "+", color=INK, ms=12, mew=1.6)
         axh.annotate("%.1f" % hm, (x, hm), xytext=(6, -3), textcoords="offset points", fontsize=7, color=INK)
     axh.set_xticks(range(len(rows_h)))
-    axh.set_xticklabels(["%d %s" % (r[0], r[1].split(" (")[0]) for r in rows_h], rotation=35, ha="right",
+    axh.set_xticklabels([chlab(r[0], r[1].split(" (")[0]) for r in rows_h], rotation=35, ha="right",
                         fontsize=7.5)
     grid(axh)
     axh.set_ylabel("height above the WGS84 ellipsoid (m)")
     axh.set_title("Height: mean and standard deviation of the fixes.\nTF: MSL with the u-blox units' "
-                  "-32.1 m geoid separation added;\nTM4313, TM-4 and ZYT as reported.")
+                  "-32.1 m geoid separation added;\nTM4313, TM-4, ZYT and the LB Mini as reported.")
     fig.tight_layout()
     fig.savefig(os.path.join(HERE, "fig6_positions.png"), dpi=130, bbox_inches="tight")
     plt.close(fig)
@@ -295,13 +341,18 @@ def polar(ax):
     ax.grid(True, color=GRID, lw=0.6)
 
 
+def chlab(ch, lab):
+    return lab if ch == 0 else "%d  %s" % (ch, lab)
+
+
 def label_of(name):
-    return next("%d  %s" % (ch, lab) for n, ch, lab, _ in UNITS if n == name).replace(" (its fixed survey)", "")
+    return next(chlab(ch, lab) for n, ch, lab, _ in UNITS if n == name).replace(" (its fixed survey)", "").replace(
+        " (no channel; from 07:37Z)", "")
 
 
 def fig_sky(D):
-    fig, axs = plt.subplots(2, 3, figsize=(13, 9.4), subplot_kw=dict(projection="polar"),
-                            gridspec_kw=dict(wspace=0.45, hspace=0.42))
+    fig, axs = plt.subplots(2, 4, figsize=(17, 9.4), subplot_kw=dict(projection="polar"),
+                            gridspec_kw=dict(wspace=0.45, hspace=0.5))
     axs = axs.ravel()
     sc = None
     for ax, name in zip(axs, SKY_UNITS):
@@ -314,13 +365,16 @@ def fig_sky(D):
         sc = ax.scatter(np.radians(a[o, 1]), 90 - a[o, 0], c=a[o, 2], s=2.2, cmap=CNO, vmin=15, vmax=50,
                         lw=0)
         systems = sorted({r[1] for r in s})
-        ax.set_title("%s: %s,\n%s; %s, %d satellites" % (label_of(name), RECEIVER[name], ANTENNA[name], "+".join(
-            {"GP": "GPS", "BD": "BeiDou", "GB": "BeiDou", "GL": "GLONASS", "GA": "Galileo"}.get(x, x)
+        ax.set_title("%s: %s,\n%s%s;\n%s, %d satellites" % (label_of(name), RECEIVER[name], ANTENNA[name],
+                     " (from 23:37 PST)" if name == "lbmini" else "", "+".join(
+            {"GP": "GPS", "BD": "BeiDou", "GB": "BeiDou", "GL": "GLONASS", "GA": "Galileo", "SB": "SBAS",
+             "QZ": "QZSS"}.get(x, x)
             for x in systems), len({(r[1], r[2]) for r in s})), fontsize=8.5, pad=12)
     # the last panel: elevation against C/N0, each receiver's median
-    axs[5].remove()
-    ax = fig.add_subplot(2, 3, 6)
-    for name, col in zip(SKY_UNITS, [INK, SLOT[0], SLOT[3], SLOT[1], SLOT[2]]):
+    axs[6].remove()
+    axs[7].remove()
+    ax = fig.add_subplot(2, 4, 7)
+    for name, col in zip(SKY_UNITS, SKY_COL):
         s = D[name]["sky"]
         if not s:
             continue
@@ -336,7 +390,7 @@ def fig_sky(D):
     ax.legend(loc="lower right", fontsize=7)
     ax.set_title("C/N0 against elevation, each receiver\n(antennas differ, and each receiver reports C/N0 its own way)")
     if sc is not None:
-        cax = fig.add_axes([0.14, 0.045, 0.42, 0.013])
+        cax = fig.add_axes([0.14, 0.045, 0.36, 0.013])
         cb = fig.colorbar(sc, cax=cax, orientation="horizontal")
         cb.set_label("C/N0 (dB-Hz)")
     t0 = min(r[0] for n in SKY_UNITS for r in D[n]["sky"])
@@ -385,10 +439,10 @@ def fig_residual(D):
                        shading="flat")
     cb = fig.colorbar(pc, ax=ax, shrink=0.7, pad=0.1)
     cb.set_label("C/N0 against the receiver's own curve (dB)")
-    ax.set_title("Weaker (orange) or stronger (blue) than the elevation predicts,\nall five receivers "
-                 "pooled, in 15° x 10° cells (empty: no satellite went there)", fontsize=8.5, pad=12)
+    ax.set_title("Weaker (orange) or stronger (blue) than the elevation predicts,\nall %d receivers "
+                 "pooled, in 15° x 10° cells (empty: no satellite went there)" % len(per), fontsize=8.5, pad=12)
     ax2 = fig.add_subplot(1, 2, 2)
-    for name, col in zip(SKY_UNITS, [INK, SLOT[0], SLOT[3], SLOT[1], SLOT[2]]):
+    for name, col in zip(SKY_UNITS, SKY_COL):
         if name not in per:
             continue
         a, r = per[name]
@@ -418,7 +472,7 @@ def fig_time(D):
         lw = 1.1
         t, v = minute_means(d["nsat"])
         if len(t):
-            axs[0].plot(when(t), v, color=col, lw=lw, label="%d  %s" % (ch, lab.replace(" (its fixed survey)", "")))
+            axs[0].plot(when(t), v, color=col, lw=lw, label=chlab(ch, lab.replace(" (its fixed survey)", "")))
         t, v = minute_means(d["hdop"])
         if len(t):
             axs[1].plot(when(t), v, color=col, lw=lw)
@@ -437,7 +491,8 @@ def fig_time(D):
         grid(ax)
         ax.axvline(when(TM4_CHANGE)[0], color=MUTED, lw=0.8, ls="--")
     axs[2].xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=PST))
-    axs[2].set_xlabel("PST (Dec 10-11).  Dashed: the TM-4 set to Auto Survey (06:52:57Z).  One-minute means.")
+    axs[2].set_xlabel("PST (Dec 10-11).  Dashed: the TM-4 set to Auto Survey (06:52:57Z).  Its trace ends at 01:39 "
+                      "(09:39:39Z):\nsurvey done, Static by itself, its fix rows frozen from then.  One-minute means.")
     fig.suptitle("What each receiver reports over the night (the TM-4: Dynamic mode until the dashed line)",
                  x=0.02, ha="left", fontsize=9.5)
     fig.tight_layout(rect=(0, 0, 1, 0.96))
@@ -460,7 +515,7 @@ def main():
     print("\norigin (ZYT fixed survey): %.7f %.7f h %.2f m" % origin)
     print("%-3s %-24s %8s %8s %8s %8s %8s %6s" % ("ch", "unit", "E m", "N m", "sig1 m", "sig2 m", "h m", "sd h"))
     for ch, lab, col, me, mn, a, b, hm, hs, npts in rows:
-        print("%-3d %-24s %8.2f %8.2f %8.2f %8.2f %8.2f %6.2f" % (ch, lab[:24], me, mn, a, b, hm, hs))
+        print("%-3s %-24s %8.2f %8.2f %8.2f %8.2f %8.2f %6.2f" % (ch or "-", lab[:24], me, mn, a, b, hm, hs))
     fig_sky(D)
     fig_residual(D)
     fig_time(D)
