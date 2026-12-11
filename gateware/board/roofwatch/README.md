@@ -98,5 +98,8 @@ and losses newer than 10 minutes before it started, so a restart does not repeat
   - around day 5, antennas off for 10 min, later for 60 min: holdover;
   - at the end, power-cycle groups of 3 or fewer units, with the PYNQ on its own outlet, for
     lock times to the second;
+  - before that, check the Amazon unit (6): its antenna, antenna box and front knob, and photograph
+    its screen. It has been erratic since the 00:00-00:08Z visit (time error −11 µs against the TF
+    by 03:43Z). Jason left it alone: unless that visit disturbed it, it is worthless as a GPSDO;
   - before the board comes down: a photo from overhead with a tape measure, a compass bearing,
     and the antenna-cable lengths, for the antenna-position and PPS-delay plot.
