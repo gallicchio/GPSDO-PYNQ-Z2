@@ -3,3 +3,11 @@ qErr span 20.88 ns (a 48 MHz tick is 20.83 ns)
 clkD (the u-blox crystal) 1863 to 1898 ns/s; tAcc median 6 ns
 sawtooth period per minute: median 6 s; longest 4167 s at 08:07Z; minutes with a period over 60 s: 16 of 342
 MON-HW: noise 56-100, jamInd 5-75
+
+Did the hanging bridges reach the BG7's 10 MHz?  Not visibly (2026-12-11 13:30Z, by hand).
+The BG7's phase against the TF, one point a chunk (integrated chunk frequencies), with a 1 h
+quadratic removed: rms 6.4 ns.  The qErr minute means, the same way: rms 0.7 ns.  Correlation -0.01.
+  08:07Z bridge (07:50-08:30): BG7 phase residual p-p 15.6 ns, qErr minute means p-p 4.7 ns, r -0.01
+  12:40Z bridge (12:20-13:00): BG7 phase residual p-p 36.6 ns, qErr minute means p-p 8.0 ns, r -0.09
+  quiet 10:00-10:40:           BG7 phase residual p-p 22.1 ns, qErr minute means p-p 3.2 ns, r 0.17
+The BG7's own wander is several times the slow part of its PPS error, so the bridges are buried.
