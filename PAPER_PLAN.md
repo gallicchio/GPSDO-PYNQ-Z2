@@ -23,6 +23,21 @@ Where this plan differs from those, this one is newer.
 **For each result, a figure shows where the board limits and where the oscillator does**
 ([`analysis/floor_compare_revb/`](analysis/floor_compare_revb/README.md)).
 
+**Text to carry over from the design notes** (DroneSDR `GPSDO-comparison/README.md`, corrected
+in place on 2026-12-11; its status box lists the same). Rewrite each as built, with the measured
+numbers:
+- **The requirement:** 1-100 ms coherence against a 30-60 min flight. This is section 0 and the
+  sky-day analysis, which passes the first by 20-100x and fails the second by about four orders of
+  magnitude with LBE-1421s.
+- **Why DDMTD, and its resolution:** sections 2, 2G and 10.0. Heterodyne gain buys resolution,
+  not immunity to drift.
+- **The front end and its systematics:** amplitude to phase, slew and temperature (sections 3, 6
+  and 10.1).
+- **The floor method:** the same-source null, with one channel = pair/√2 (section 6).
+- **The analysis:** the estimators, the bin size and the hat. Steering correlates the GPSDOs,
+  and two undisciplined anchors break that correlation (sections 7 and 10.6).
+- **The RFSoC 4x2 as the comparison instrument,** in brief (2E, 10.5, 11).
+
 ## 2. What is in hand, and what each lacks
 
 | data | where | what it lacks for the paper |
@@ -93,10 +108,21 @@ channel and cancels. What matters:
 | source | why | how to split | caution |
 |---|---|---|---|
 | **HP 8662A, rear 10 MHz output** | Its internal reference is a 10811A (the manual's parts list). The output is > 0.5 V rms into 50 Ω (65 Ω source), a lab instrument's clean sine. It also tests your eBay 10811B against a known-good 10811A. | A 2-way transformer splitter (~1 Vpp each); for 4 ways, its front RF output set to 10 MHz, up to about +13 dBm, into a 4-way splitter (about +6 dBm, ~1.3 Vpp, each) | Look at it on the scope and the DSA875 first. It weighs 30 kg (its manual). The E4438C also has a rear 10 MHz output (its data sheet). |
+| **HP 5370B, rear FREQ STD OUTPUT** (Physics stock room) | Its standard timebase is a 10811A (parts list: 10811-60111). So it also tests the eBay 10811B against a known-good 10811A, and it is F6's counter anyway. 14.6 kg, half the 8662A. | The manual gives the output as 1 Vpp (spec table) and as 1 V rms (rear panel), both into 50 Ω: measure it. At 1 V rms, a resistive 2-way gives 1.4 Vpp each. | Keep its FREQ STD switch at INT: at EXT the jack buffers the external input, which also accepts 5 MHz. |
+| **A bench function generator's main output** (33220A, 33120A, SDG1032X; the 3325B in the stock room) | Up to 10 Vpp into 50 Ω at 10 MHz, from a 50 Ω source. The 33120A read clean in C3 (41-60 %). The 33220A is a DDS at 50 MSa/s, so 10 MHz is exactly fs/5, with no subharmonic. Only these reach the level for many ways without an amplifier. | Resistive splitters: a 4-way at 10 Vpp gives 2.5 Vpp each. Two resistive 4-ways in a row give about 0.6 Vpp each, the board's minimum. For 13 channels use transformer splitters, or the BG7TBL box if F2 passes. | Above 3.3 Vpp at a channel, turn the generator down (the board's ceiling is 4.1 Vpp). The amplitude also sets the slew, so the same source serves F4. |
 | **ZYT** | Clean, the quietest at 1 s. **It has three outputs from one oscillator**: one sine (SMA) and two LVTTL/CMOS (`GPSDO_UNITS.md`). | Its two CMOS outputs into two channels need **no splitter at all**. Its sine output on a third channel gives the slew comparison (L6) in the same run. | It is on the roof until the run ends. |
 | **TF-GNSSDO-10** | Clean, the lowest at 10 ms (0.8x the present floor). Sine, 2.2 Vpp into 50 Ω. | A 2-way splitter or a tee: two channels at about 1.1-1.5 Vpp | The same; two channels only. |
 | Any other clean unit (TM4313, LBEs, TM-4, BG7TBL green+silver) | Clean by section 3 | — | Lower level, or square edges, which test a different slew |
 | **Not:** the BG7TBL box, the green PLL boards, the HP 10811B, the FE-5680A | 5 MHz component, double edges, or extra edges | — | — |
+
+**Not useful as sources** (manuals; checked 2026-12-11):
+- **Too low:** the 5316B's oscillator output (50 mVpp), the 8720ES's 1D5 reference, the 3325B's
+  Opt 001 oven output, the 8591E and the SSA3021X (all about 0 dBm).
+- **Not 10 MHz:** the 3325A/B's standard Ref Out is 1 MHz.
+- **Check first:** the 8656B's rear reference is 10, 5 or 1 MHz depending on a jumper.
+- **Only a 2-way:** the DSA875's rear 10 MHz (+8 dBm typical, TCXO).
+- **Location unknown:** the 54855A's 10 MHz out, about 2.5 V into 50 Ω and probably square.
+- **10811A inside:** only the 5370B and the 8662A.
 
 **Is there a source for a day of floor data now?** Yes, with two options:
 - **An instrument:** the 8662A's rear 10 MHz into two channels on one helper buffer and two
@@ -164,6 +190,23 @@ best two lab units):
 - The paper's figures.
 
 ## 6. Decisions for you
+
+**Answers so far (Jason, 2026-12-11):**
+- **The 10811B's EFC** has an SMB cap on it, probably HP's shorting plug (1250-0911), so it is
+  probably grounded. Confirm with an ohmmeter, EFC pin to case.
+- **Board #2:** its header can be soldered on, and a second PYNQ-Z2 is free.
+- **The 8662A** can move to the office. The 5370B, from the stock room, would do the same job
+  and F6's job too.
+- **Splitters:** there is no active GPS splitter wider than 4 ways, and buying one is not worth
+  it. So week 3 is F5, or a 4-way common-antenna run: the two LBE-1421s, the TM-4 and the ZYT.
+- **RF splitters:** resistive splitters down to DC and one or two low-pass filters. A low-pass
+  is not needed for the floor, because harmonics are common to every channel and the 5 MHz line
+  lies below 10 MHz anyway.
+- **Settings may change** where it teaches something. Proposed:
+  1. LBE-1421 PLL against FLL, one unit at a time, then swapped;
+  2. the TM-4 in its dynamic (mobile) timing mode for a few hours;
+  3. the ZYT put into holdover by command (SYNC:HOLD:INIT) and recovered.
+  Each still needs a yes before anything is sent to the TM-4 or the ZYT.
 
 1. **Board #2 and a second PYNQ-Z2:** are both free, so that F0 and F1 can run during the roof
    week?
