@@ -26,10 +26,16 @@ for u in tm4 tm4313 zyt_samsung_bnc bg7tbl_green_silver lbe1421_drone lbe1421_ca
   f=$(ls -t "$S"/${u}_*.log 2>/dev/null | head -1)
   echo "SAGE $u $(( now - $(stat -c %Y "$f" 2>/dev/null || echo 0) ))"
 done
-T=$(ls -t "$S"/tm4_*.log | head -1)
-for c in 80 64 65 52; do echo "TM4 $(grep -a "#$c," "$T" | tail -1 | cut -f2 | tr -d '\r')"; done
-Z=$(ls -t "$S"/zyt_samsung_bnc_*.log | head -1)
-z=$(tail -400 "$Z" | cut -f2 | tr -d '\r' | sed 's/\\x0d//g')
+# The ends of a unit's two newest hourly logs, oldest first. Reading only the newest missed the
+# answer just after the hour, when the new log was only just opened (a false "TF: locked ->
+# CLOCK", 2026-12-11 16:00Z), and the Rb's answer whenever it was last asked in an earlier hour.
+# Each tail holds a minute or more of that unit's messages (kB/min: ZYT 120, BG7 68, TM4313 63,
+# TM-4 45, LBE 33, TF 2).
+last2() { for f in $(ls -t "$S"/"$1"_*.log 2>/dev/null | head -2 | tac); do tail -c "$2" "$f"; done; }
+last2 tm4 60000 | grep -a -E '#(80|64|65|52),' | cut -f2 | tr -d '\r' > /tmp/roofwatch_tm4.$$
+for c in 80 64 65 52; do echo "TM4 $(grep -a "^#$c," /tmp/roofwatch_tm4.$$ | tail -1)"; done
+rm -f /tmp/roofwatch_tm4.$$
+z=$(last2 zyt_samsung_bnc 60000 | tail -400 | cut -f2 | tr -d '\r' | sed 's/\\x0d//g')
 # (each answer is the line after its query; skip the query lines, or a poll between a query and
 # its answer reads the query itself: a false "ZYT lost lock", 2026-12-11 11:02Z)
 echo "ZYT GPSL $(echo "$z" | grep -A1 'LED:GPSL?' | grep -v -e 'LED:GPSL?' -e '^--$' | tail -1)"
@@ -40,15 +46,13 @@ echo "ZYT ACQ $(echo "$z" | grep -o 'ACQUISITION .*' | tail -1 | tr -s ' .')"
 echo "ZYT SURVEY $(echo "$z" | grep -o 'Survey: *[0-9/]*' | tail -1 | tr -d ' ')"
 echo "ZYT TEMP $(echo "$z" | grep -o 'Temp = [0-9.]*' | tail -1)"
 echo "ZYT ANT $(echo "$z" | grep -o 'ANT V=[0-9.]*V, I=[0-9.]*mA' | tail -1)"
-F=$(ls -t "$S"/tf_gnssdo_*.log | head -1)
-echo "TF CLOCK $(grep -a 'clock state' "$F" | tail -1 | cut -f2 | tr -d '\r')"
-echo "TF SATS $(grep -a 'satellites in use' "$F" | tail -1 | cut -f2 | tr -d '\r' | awk '{print $NF}')"
+echo "TF CLOCK $(last2 tf_gnssdo 20000 | grep -a 'clock state' | tail -1 | cut -f2 | tr -d '\r')"
+echo "TF SATS $(last2 tf_gnssdo 20000 | grep -a 'satellites in use' | tail -1 | cut -f2 | tr -d '\r' | awk '{print $NF}')"
 for u in tm4313 bg7tbl_green_silver lbe1421_drone lbe1421_cart; do
-  f=$(ls -t "$S"/${u}_*.log | head -1)
-  echo "GGA $u $(grep -a 'GGA,' "$f" | tail -1 | cut -f2 | cut -d, -f7,8)"
+  echo "GGA $u $(last2 $u 20000 | grep -a 'GGA,' | tail -1 | cut -f2 | cut -d, -f7,8)"
 done
-echo "TM4313TXT $(grep -a 'GPTXT' "$(ls -t "$S"/tm4313_*.log | head -1)" | tail -1 | cut -d, -f5 | cut -d'*' -f1)"
+echo "TM4313TXT $(last2 tm4313 120000 | grep -a 'GPTXT' | tail -1 | cut -d, -f5 | cut -d'*' -f1)"
 # Leo Bodnar: the newest block per serial
 awk '/^== 20/{blk=1} /^== usb/{u=$2} u && /gps_lock|pll_locked|antenna_ok/{v[u" "$1]=$2} END{for(k in v) print "LB", k, v[k]}' <(tail -40 lb_status.txt)
 echo "LBAGE $(( now - $(stat -c %Y lb_status.txt 2>/dev/null || echo 0) ))"
-echo "RB $(grep -a 'R=' "$(ls -t "$S"/fe5680a_rb_*.log | head -1)" | tail -1 | cut -f2 | cut -c1-40)"
+echo "RB $(last2 fe5680a_rb 20000 | grep -a 'R=' | tail -1 | cut -f2 | cut -c1-40)"
