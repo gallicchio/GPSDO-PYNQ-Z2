@@ -152,12 +152,15 @@ board-to-board comparison.
 **Week 1, Dec 11-17: the roof, untouched for three days, then the settings tests.**
 - Record. Morning roof plots go into the README, with the roof version of the floor figure.
 - From Dec 14: LBE drone in FLL for 24 h, then the cart for 24 h; the ZYT in holdover for 12 h;
-  the TM-4 went to Static for good on Dec 11. One at a time (`analysis/roof_20261210/SETTINGS_TESTS.md`).
+  the TM-4 went to Static (by Auto Survey) on Dec 11. One at a time (`analysis/roof_20261210/SETTINGS_TESTS.md`).
 - About day 5: antenna-off holdover, 10 min then 60 min, two units at a time (phase 4). Hands,
   about 30 min.
 - The last day, in order:
   - the Amazon unit's antenna, box, knob and screen, before any power cycling;
-  - cold starts in groups of three or fewer, with lock times to seconds (phase 2; L10);
+  - cold starts in groups of three or fewer, with lock times to seconds (phase 2; L10). Before
+    the TM-4's power-off, send it `#07,3`. After power-up, `#57` shows whether Auto Survey survives
+    a power cycle: if it does, store it in Auto Survey, otherwise in Dynamic
+    (`analysis/roof_20261210/SETTINGS_TESTS.md`);
   - the overhead photo with a tape measure, a compass bearing and the antenna-cable lengths.
   Hands, half a day.
 - **In parallel, if board #2 and a second PYNQ-Z2 are free:** F0's HP 10811B look and F1 with the
@@ -213,9 +216,10 @@ best two lab units):
 - **Settings (Jason, 2026-12-11): yes,** each put back when done, and no data mixed across a
   change that makes a difference or a burp. LBE: one unit, then the other for just as long.
   - The two LBE-1421s are set the same now (PLL, OUT1 PPS, OUT2 10 MHz, same drive, GPS only).
-  - The TM-4 turned out to be in Dynamic mode (`#57,0`, the factory default). Jason: Auto Survey,
-    then Static for good, in storage too (started 2026-12-11 06:53Z). A 24 h Dynamic test may come
-    later.
+  - The TM-4 turned out to be in Dynamic mode (`#57,0`, the factory default). Jason: Auto Survey
+    and Static for the roof week (started 2026-12-11 06:53Z). It is not to be stored in Static at a
+    fixed position: if it can survey at every power-up, store it that way, otherwise in Dynamic.
+    A 24 h Dynamic test may come later.
   - The cart is the beam-mapping project's RTK base and receiver station, so it does not move
     while it works. It can be wheeled about outside as a stand-in for a drone. The TM-4 and the
     ZYT are too heavy to fly unless nothing else works.
