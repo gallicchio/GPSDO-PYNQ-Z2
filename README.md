@@ -3,8 +3,9 @@
 **Compare up to 13 GPS Disciplined Oscillators: 10 MHz and 1PPS**
 
 A board for a [PYNQ-Z2](http://www.pynq.io/boards.html) that measures the phase of thirteen 10 MHz references
-against each other in 12 ps steps, with a floor below a picosecond. Rev A is built and measured. **Rev B is in
-hand, and has not been tested yet.**
+against each other in 12 ps steps, with a floor below a picosecond. Rev A was built and measured in October 2026.
+**Rev B is built, was measured on the bench for two weeks, and since December 2026 records thirteen GPSDOs at
+once.**
 
 <a href="photos/20261104_133241.jpg"><img src="docs/images/photos/20261104_133241.jpg" alt="The rev A board from above: thirteen numbered 10 MHz inputs and twelve 1 pps inputs around a central clock distribution, with a red strap wire and blue resistors added by hand"></a>
 
@@ -31,7 +32,7 @@ Click any image to open it at full size.
 | Inputs | 13 x 10 MHz and 12 x 1 pps, on SMA |
 | Method | digital dual-mixer time difference (DDMTD), one helper clock for every channel |
 | Step | 12.34 ps a count |
-| Floor, rev A | Allan deviation 2.8e-12 at 1 s, 2.8e-15 at 1000 s; time deviation 0.18 ps at 1 s |
+| Floor, rev B | two inputs, one source: time deviation 0.2-0.3 ps at 1 s, 0.05-0.11 ps from 30 s to 1000 s; Allan deviation 3-5e-12 at 1 s, 1-1.6e-15 at 3000 s (10 ms bins) |
 | 1 pps | a 10 ns counter across all twelve |
 | Host | PYNQ-Z2 (Zynq-7020), on its Raspberry Pi header; a Python driver |
 | Board | 207 x 180 mm, 4 layers, 27 SMA jacks, 5 V from the PYNQ |
@@ -51,28 +52,63 @@ The files in this repository are rev B. Rev A is the tag `GPSDO-PYNQ-Z2-revA` an
 - **The helper is common to every channel**, so its own noise cancels when two channels are compared.
 - **Only slow beats cross to the FPGA.** The 10 MHz never leaves the board.
 
-## What rev A measured
+## What the board can measure
 
-One oven oscillator split to several inputs, so the inputs agree and what is left is the board.
+One oven oscillator was split into four inputs, so the inputs agree and what is left is the board. It was
+recorded on the bench in November 2026: 4 h unbroken, every beat edge, and 76 h of 20 s means every 5 minutes.
 
-| | measured |
+| two inputs, one source | measured |
 |---|---|
-| One beat edge, two inputs from one source | 5.4 ps rms: the counter's own step |
-| Allan deviation | 2.8e-12 at 1 s, 2.8e-13 at 10 s, 2.8e-15 at 1000 s (50 Hz bandwidth) |
-| Time deviation | 0.18 ps at 1 s, 0.06 ps at 10 s, 0.19 ps at 1000 s |
-| Against two GPSDOs' own difference | the floor is 25 times below it at 1 s, 800 times at 10 s |
+| One beat edge | 6.0-9.5 ps rms (6.0 for a pair co-phased on the helper grid) |
+| Time deviation | 0.2-0.3 ps at 1 s, 0.06-0.07 ps at 30 s, 0.07-0.11 ps at 1000 s, 0.2-0.7 ps at 3 h |
+| Allan deviation, 10 ms bins | 3.1-4.6e-12 at 1 s, 1.0-1.6e-15 at 3000 s: white phase noise throughout |
+| Temperature | 1.4-2.6 ps per kelvin per pair, partly the cables and splitter |
 
-![Allan deviation against averaging time: this board's floor, another instrument's floor, and two pairs of GPSDOs](analysis/floor_compare/floor_compare_adev.png)
+Here is that floor, one channel's share, under each unit rev B measured in the basement:
 
-- These are for channels on the same helper buffer. Rev A has five buffers, and across them it is 12 times
-  worse at 1 s. Rev B has one tree.
-- The GPSDO curves here were taken on another instrument. Rev B's own GPSDO measurements follow.
-- How it was measured: [`analysis/floor_compare/`](analysis/floor_compare/README.md).
+![Allan deviation of each unit alone over rev B's floor, in three groups, with each unit's ratio to the floor below](analysis/floor_compare_revb/floor_revb_adev.png)
+
+![Time deviation of each unit alone over rev B's floor](analysis/floor_compare_revb/floor_revb_tdev.png)
+
+- **Up to 0.1 s the board limits almost every unit.** At 10 and 100 ms, ten of the thirteen are within
+  0.8-3.4x of the floor. The exceptions are the HP 10811B (15x), the Rb (3-4x) and a chattering input (5-42x).
+- **At 1 s the three best lab units are still within 3x.** These are the ZYT, the TF-GNSSDO and the TM-4.
+  The drone candidates are 13-90x above the floor.
+- **From 10 s every unit is at least 5x the floor, from 100 s at least 50x.** At one minute the closest is
+  45x; at an hour, 60 000x. The 1 min to 1 h wander is the oscillators', not the board's.
+- Rev B's quietest pair matches rev A's best (rev A's results: [`REVA_RESULTS.md`](REVA_RESULTS.md)). Rev B
+  has one helper tree, where rev A had five buffers that made channels differ by 12x.
+- Figures and tables: [`analysis/floor_compare_revb/`](analysis/floor_compare_revb/README.md). The bench
+  runs: [`analysis/revb_longrun/`](analysis/revb_longrun/README.md), with
+  [`revb_night1/`](analysis/revb_night1/README.md), [`revb_night2/`](analysis/revb_night2/README.md) and
+  [`revb_tests/`](analysis/revb_tests/README.md).
 
 ## Rev B: thirteen GPSDOs at once
 
 Thirteen 10 MHz references, from drone-sized GPSDOs to a rubidium, all on one rev B board,
-every beat edge and every pps edge recorded. The plan is in [`CAMPAIGN_202612.md`](CAMPAIGN_202612.md).
+every beat edge and every pps edge recorded. The plan is in [`CAMPAIGN_202612.md`](CAMPAIGN_202612.md); the
+units, with prices and specifications, are in [`GPSDO_UNITS.md`](GPSDO_UNITS.md).
+
+### The set-up
+
+<a href="analysis/photos/20261209_144026crop_web.jpg"><img src="analysis/photos/20261209_144026crop_web.jpg" alt="From above, in the basement: a steel sheet on a table carrying the rev B board on its PYNQ-Z2 in the middle, a USB hub, about a dozen boxed and bare-board GPSDOs, their power adapters, thin tan coax from every unit to the board, and about a dozen GPS antennas round the edge"></a>
+
+Everything rides on one steel sheet: the units, their GPS antennas, power, the rev B board, its PYNQ-Z2 and
+a USB hub for the units' serial ports. So the cabling did not change between the basement and the roof.
+Above: the basement, 2026-12-09, uncovered.
+
+<table>
+<tr>
+<td width="50%"><a href="analysis/photos/20261210_150336_web.jpg"><img src="analysis/photos/20261210_150336_web.jpg" alt="On the roof: the same sheet under brown paper taped down, on black rubber mats, with an extension cord, in low afternoon sun"></a></td>
+<td width="50%"><a href="analysis/photos/20261210_152203_web.jpg"><img src="analysis/photos/20261210_152203_web.jpg" alt="Twenty minutes later: cardboard boxes stand round the antennas, brown paper drapes over them, and the sides are open for air"></a></td>
+</tr>
+<tr><td colspan="2">The roof of Parsons, 2026-12-10. Left, 15:03 PST: under brown paper, which trapped the sun's heat. Right, 15:22 PST: boxes over the antennas and the paper over them, its sides open for air, much as it has run since.</td></tr>
+</table>
+
+<a href="analysis/photos/20261210_150415_web.jpg"><img src="analysis/photos/20261210_150415_web.jpg" alt="A 360-degree panorama of the roof: the covered set-up in the middle of a white membrane roof, a parapet round it, HVAC units, ducts on stands, a stair housing, eucalyptus trees and mountains to the north"></a>
+
+The roof all round. The parapet, the stair housing and the trees block the sky only near the horizon.
+More on the photos: [`analysis/photos/`](analysis/photos/README.md).
 
 ### In the basement, with no GPS signal (2026-12-10)
 
@@ -105,7 +141,8 @@ will appear here once there are enough locked hours to show.
 | The 10 MHz monitor output leaks into the channels | kept at low drive | isolated |
 | Five helper buffers: channels differ by group | measure within a group | one fan-out tree |
 
-All of it, with the measurements: [`REVB_CHANGES.md`](REVB_CHANGES.md).
+All of it, with the measurements: [`REVB_CHANGES.md`](REVB_CHANGES.md). Rev A's own floor:
+[`REVA_RESULTS.md`](REVA_RESULTS.md).
 
 ## Made with an AI
 
@@ -147,9 +184,11 @@ Jason Gallicchio, with Claude (Anthropic's Opus 5, Fable 5.1 and Opus 5.5, in Cl
 | [`CAMPAIGN_202612.md`](CAMPAIGN_202612.md) | the December 2026 campaign: a basement baseline, then a week on a roof |
 | [`GPSDO_UNITS.md`](GPSDO_UNITS.md) | the thirteen oscillators: maker, purchase date and price, specifications, first lock on the roof |
 | `gen/`, `pcb/`, `mfg/` | the scripts that generate the design (`python3 build.py`) |
-| [`analysis/`](analysis/floor_compare/README.md) | the floor, and how it compares |
+| [`analysis/`](analysis/floor_compare_revb/README.md) | rev B's floor under the units; the bench runs; the basement and roof runs |
+| [`REVA_RESULTS.md`](REVA_RESULTS.md) | rev A's floor, against the RFSoC 4x2 (October 2026) |
 | [`docs/DESIGN_LOG.md`](docs/DESIGN_LOG.md) | the design log: every prompt and answer |
 | [`photos/`](photos/README.md) | rev A on the bench |
+| [`analysis/photos/`](analysis/photos/README.md) | the December 2026 set-up, in the basement and on the roof |
 
 The board grew up in a private repository of the research group. Its commits are here; vendor datasheets are
 not. Commit hashes quoted in the documents are the old ones: [`docs/COMMIT_MAP.tsv`](docs/COMMIT_MAP.tsv).

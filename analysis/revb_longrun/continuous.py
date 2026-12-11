@@ -16,6 +16,9 @@ Three views of the same phase record, per pair:
              the same as the long run's 300 s recordings (longrun_stability.png, blue)
   like5min   a 20 s mean every 300 s taken out of it, as the long run samples: its
              OADEV and TDEV should land on the long run's 5-minute curves
+  bins100ms  OADEV and TDEV of 100 ms means, tau 1 s to T/3: the binning the GPSDO campaign's
+             long-tau curves use (analysis/baseline_20261210, roof_20261210), so the floor can
+             be drawn under them at the same bandwidth
   bins1s     OADEV of 1 s means (for the record; between the two)
 The difference between bins10ms and like5min ADEV at the same tau is the averaging (white
 PM's ADEV goes as sqrt(bandwidth)/tau), not the board.  TDEV hardly depends on it.
@@ -120,6 +123,8 @@ def main(d, upto=None):
         p = dict(hours=T / 3600, filled=float(1 - have.mean()), longest_gap_s=longest * BIN / 1e9,
                  mean_ps=[g["pairs"][kk][3] for g in good], rms_ps=[g["pairs"][kk][4] for g in good])
         p["bins10ms"] = curves(x, 100.0, T / 3)
+        x01 = x[:len(x) // 10 * 10].reshape(-1, 10).mean(axis=1)
+        p["bins100ms"] = curves(x01, 10.0, T / 3)
         x1 = x[:len(x) // 100 * 100].reshape(-1, 100).mean(axis=1)
         p["bins1s"] = dict(adev=curves(x1, 1.0, T / 3)["adev"])
         # as the long run samples: a 20 s mean every 300 s
