@@ -108,7 +108,7 @@ channel and cancels. What matters:
 | source | why | how to split | caution |
 |---|---|---|---|
 | **HP 8662A, rear 10 MHz output** | Its internal reference is a 10811A (the manual's parts list). The output is > 0.5 V rms into 50 Ω (65 Ω source), a lab instrument's clean sine. It also tests your eBay 10811B against a known-good 10811A. | A 2-way transformer splitter (~1 Vpp each); for 4 ways, its front RF output set to 10 MHz, up to about +13 dBm, into a 4-way splitter (about +6 dBm, ~1.3 Vpp, each) | Look at it on the scope and the DSA875 first. It weighs 30 kg (its manual). The E4438C also has a rear 10 MHz output (its data sheet). |
-| **HP 5370B, rear FREQ STD OUTPUT** (Physics stock room) | Its standard timebase is a 10811A (parts list: 10811-60111). So it also tests the eBay 10811B against a known-good 10811A, and it is F6's counter anyway. 14.6 kg, half the 8662A. | The manual gives the output as 1 Vpp (spec table) and as 1 V rms (rear panel), both into 50 Ω: measure it. At 1 V rms, a resistive 2-way gives 1.4 Vpp each. | Keep its FREQ STD switch at INT: at EXT the jack buffers the external input, which also accepts 5 MHz. |
+| **HP 5370B, rear FREQ STD OUTPUT** (on Jason's office desk: the GPiBridge fun-numbers counter) | Its standard timebase is a 10811A (parts list: 10811-60111). It is already in the office and on GPIB through a GPiBridge (counted the 3325B to -0.03 ppm, 2026-11-21), so it is the easiest source to use. So it also tests the eBay 10811B against a known-good 10811A, and it is F6's counter anyway. 14.6 kg, half the 8662A. | The manual gives the output as 1 Vpp (spec table) and as 1 V rms (rear panel), both into 50 Ω: measure it. At 1 V rms, a resistive 2-way gives 1.4 Vpp each. | Keep its FREQ STD switch at INT: at EXT the jack buffers the external input, which also accepts 5 MHz. |
 | **A bench function generator's main output** (33220A, 33120A, SDG1032X; the 3325B in the stock room) | Up to 10 Vpp into 50 Ω at 10 MHz, from a 50 Ω source. The 33120A read clean in C3 (41-60 %). The 33220A is a DDS at 50 MSa/s, so 10 MHz is exactly fs/5, with no subharmonic. Only these reach the level for many ways without an amplifier. | Resistive splitters: a 4-way at 10 Vpp gives 2.5 Vpp each. Two resistive 4-ways in a row give about 0.6 Vpp each, the board's minimum. For 13 channels use transformer splitters, or the BG7TBL box if F2 passes. | Above 3.3 Vpp at a channel, turn the generator down (the board's ceiling is 4.1 Vpp). The amplitude also sets the slew, so the same source serves F4. |
 | **ZYT** | Clean, the quietest at 1 s. **It has three outputs from one oscillator**: one sine (SMA) and two LVTTL/CMOS (`GPSDO_UNITS.md`). | Its two CMOS outputs into two channels need **no splitter at all**. Its sine output on a third channel gives the slew comparison (L6) in the same run. | It is on the roof until the run ends. |
 | **TF-GNSSDO-10** | Clean, the lowest at 10 ms (0.8x the present floor). Sine, 2.2 Vpp into 50 Ω. | A 2-way splitter or a tee: two channels at about 1.1-1.5 Vpp | The same; two channels only. |
@@ -149,8 +149,10 @@ board-to-board comparison.
 
 "Hands" means you at the bench or on the roof; everything else runs remotely.
 
-**Week 1, Dec 11-17: the roof, untouched.**
+**Week 1, Dec 11-17: the roof, untouched for three days, then the settings tests.**
 - Record. Morning roof plots go into the README, with the roof version of the floor figure.
+- From Dec 14: LBE drone in FLL for 24 h, then the cart for 24 h; the ZYT in holdover for 12 h;
+  the TM-4 in Static for 24 h if agreed. One at a time (`analysis/roof_20261210/SETTINGS_TESTS.md`).
 - About day 5: antenna-off holdover, 10 min then 60 min, two units at a time (phase 4). Hands,
   about 30 min.
 - The last day, in order:
@@ -195,7 +197,8 @@ best two lab units):
 - **The 10811B's EFC** has an SMB cap on it, probably HP's shorting plug (1250-0911), so it is
   probably grounded. Confirm with an ohmmeter, EFC pin to case.
 - **Board #2:** its header can be soldered on, and a second PYNQ-Z2 is free.
-- **The 8662A** can move to the office. The 5370B, from the stock room, would do the same job
+- **The 8662A** can move to the office. The 5370B, already on Jason's office desk (the counter in
+  the GPiBridge fun-numbers tests), would do the same job
   and F6's job too.
 - **Splitters:** there is no active GPS splitter wider than 4 ways, and buying one is not worth
   it. So week 3 is F5, or a 4-way common-antenna run: the two LBE-1421s, the TM-4 and the ZYT.
@@ -207,6 +210,15 @@ best two lab units):
   2. the TM-4 in its dynamic (mobile) timing mode for a few hours;
   3. the ZYT put into holdover by command (SYNC:HOLD:INIT) and recovered.
   Each still needs a yes before anything is sent to the TM-4 or the ZYT.
+- **Settings (Jason, 2026-12-11): yes,** each put back when done, and no data mixed across a
+  change that makes a difference or a burp. LBE: one unit, then the other for just as long.
+  - The two LBE-1421s are set the same now (PLL, OUT1 PPS, OUT2 10 MHz, same drive, GPS only).
+  - The TM-4 turned out to be in Dynamic mode already (`#57,0`), so its test is Static (by Auto
+    Survey) and back. That direction still needs a yes.
+  - The cart is the beam-mapping project's RTK base and receiver station, so it does not move
+    while it works. It can be wheeled about outside as a stand-in for a drone. The TM-4 and the
+    ZYT are too heavy to fly unless nothing else works.
+  - Schedule, commands and the segment rule: `analysis/roof_20261210/SETTINGS_TESTS.md`.
 
 1. **Board #2 and a second PYNQ-Z2:** are both free, so that F0 and F1 can run during the roof
    week?
