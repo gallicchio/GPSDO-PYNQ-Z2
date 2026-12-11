@@ -16,7 +16,8 @@ they read its files through the tunnel.
 - the recorder: not running; no chunk for 3 min; drops or gaps; a chunk not verified;
 - the channels: one losing edges (cable or source off), or chattering (more than 5% extra edges;
   channel 10, the HP, always chatters; channel 9 only past 25%, since it chatters ~4k a minute
-  even with its cable tightened, 00:07Z on 2026-12-11);
+  even with its cable tightened, 00:07Z on 2026-12-11; channel 13, the Rb, only past 10%: it runs
+  a few % extra all the time, +4% in the basement and +1.5 to +5% on the roof);
 - temperatures:
   - over the limits: air 40, ZYT top 50, cans 55, LBE-1421s 50, Rb 55, board 50, Zynq die 80 °C;
   - rising more than 5 °C in 15 min;
