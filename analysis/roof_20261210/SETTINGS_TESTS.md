@@ -1,0 +1,98 @@
+# Settings tests on the roof
+
+Jason allowed three settings changes on 2026-12-11, each to be put back when done:
+
+- an LBE-1421 switched from PLL to FLL, then the other for just as long;
+- the ZYT put into holdover by command, then recovered;
+- the TM-4's timing mode changed, then changed back.
+
+He also asked that the analysis never mix data across a change, if the change makes a real
+difference or a burp.
+
+## The state before any change (2026-12-11 06:40Z)
+
+- **The two LBE-1421s are set the same**, by everything their HID status report (0x4B) shows:
+  - PLL mode (`fll_enabled False`);
+  - OUT1 at 10 MHz, switched to PPS (`pps_enabled True`), and OUT2 at 10 MHz;
+  - outputs on, both drives normal (`out1_power_low`/`out2_power_low False`).
+  - Their NMEA shows the same receiver set-up: GPS only (`$GPGSV`), and an SBAS-corrected fix
+    (GGA quality 2).
+  - The report shows nothing about firmware versions or the loop's settings, so those can't be
+    compared.
+- **The TM-4 is already in Dynamic Timing Mode.** Every second it broadcasts `#57,0`, and in the
+  manual (Message #57) 0 means Dynamic. It has run that way since before the roof run began.
+  - The status line's `#64=4` is Message #64, the oscillator tuning mode: 4 is "fine adjust".
+  - So the useful TM-4 test runs the other way: Static, then back to Dynamic. That needs
+    Jason's yes (below).
+- **The ZYT:** Locked, TFOM 0-1, FFOM 0 ("PLL stabilized"), EFC about +50.5 %.
+
+## The rule: no data mixed across a change
+
+- **Each change splits the unit's record into segments.** The unit is analysed one segment at a
+  time: untouched, then under test, then restored.
+- **After each change, a settling window belongs to no segment.** It lasts at least 2 h, and
+  longer if needed, until the unit's 15-minute frequency against the TF is back inside the spread
+  of its untouched segment. The window is shown only as the transient itself (the burp).
+- **The other units are not touched, but the references are.** The ZYT (12) and the TM-4 (8) are
+  two of the hat's references (11, 12, 8, 13). While either is under test, or settling, it leaves
+  the reference list. The TF (11) is never changed.
+- **One test at a time.** No two units are under test at the same time, so there is always a
+  control: during an LBE test, the other LBE is the same model on the same sky, untouched.
+- `notes.txt` stamps every change, and `roof.py` will read the segments from this file's table.
+
+## Schedule (UTC)
+
+This gives the roof three untouched days first, as PAPER_PLAN.md's week 1 asks. Times may move
+to fit Jason's roof visits, but the antenna-off holdover pairs should not include the unit under
+test that day.
+
+| Test | Starts | Restored | Length | Notes |
+|---|---|---|---|---|
+| Untouched | 2026-12-10 23:40 | | 72 h | every unit locked; the paper's main 13-unit record |
+| LBE drone (3) in FLL | 2026-12-14 00:00 | 2026-12-15 00:00 | 24 h | the cart (5) stays in PLL as the control |
+| LBE cart (5) in FLL | 2026-12-15 01:00 | 2026-12-16 01:00 | 24 h | the drone (3) back in PLL; the 1 h gap keeps the two transients apart |
+| ZYT (12) in holdover | 2026-12-16 02:00 | 2026-12-16 14:00 | 12 h | the night's cooling (18:00-06:00 local); then the recovery |
+| TM-4 (8) in Static | 2026-12-16 16:00 | 2026-12-17 16:00 | 24 h | if Jason agrees: Auto Survey first (~3 h), then Static by itself |
+
+24 h windows let each LBE see a whole day's temperature cycle. Windows of the same length, at the
+same time of day, keep the two LBEs comparable.
+
+## How each change is sent
+
+Everything goes through `gateware/board/pynq_ssh.sh`. Each change also gets a
+`gpsdo_note.sh` line, with the command and the reply.
+
+- **LBE-1421, PLL/FLL:**
+
+      sudo env LB_KEEP_DETACHED=1 python3 ~/gpsdo-dmtd/lb/lb_usb.py --serial <SN> --pll-mode fll|pll
+
+  - The serials: 0C7BB80E50E2 is the drone and 0C7BB8100134 the cart.
+  - `lb_read` opens the units every 20 s. If it holds one, the command fails "busy", so it is
+    retried a few seconds later.
+  - The result is checked in `lb_status.txt` (`fll_enabled`).
+  - The opcode (0x0B) has no "temporary" form and may be kept in flash. Each unit is put back to
+    PLL explicitly. The setting is read again after any power cycle.
+  - A transient timer on the PYNQ sends PLL again an hour after each restore. That is harmless
+    if the unit is already in PLL, and it covers a dropped tunnel.
+- **ZYT, holdover:**
+  - `SYNChronization:HOLDover:INITiate`, then `SYNChronization:HOLDover:RECovery:INITiate`.
+    These are the mnemonics from the unit's own `HELP` (`zyt-gpsdo-samsung-control.py`).
+  - They are written to its port from a second, write-only handle. The serial logger keeps its
+    own handle and records the reply (`"Command Complete"`) with everything else.
+  - Typed commands interleave cleanly with the box's 4 s status loop (tested when the script was
+    written).
+  - The holdover and recovery show in the loop's own `SYNC:FFOM?`, `SYNC:TFOM?`, `LED:GPSL?` and
+    EFC readings.
+- **TM-4, timing mode (only with Jason's yes):**
+  - `#07,3` starts Auto Survey: 10,000 positions averaged, about 3 h, and then the unit
+    switches itself to Static.
+  - `#07,0` restores Dynamic. Each is acknowledged by `#50,1`; check `#57` afterwards.
+  - Both are written to its port the same way as the ZYT's, so the logger records the
+    acknowledgement.
+  - Everything the TM-4 is told goes to its NVRAM. Auto Survey overwrites the stored position
+    with the roof's, and the position it held before is lost.
+
+## Log
+
+| UTC | Unit | Change | Reply / check |
+|---|---|---|---|
