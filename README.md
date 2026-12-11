@@ -174,7 +174,7 @@ unit are not logged. Each receiver has its own antenna, all on one steel sheet:
 
 - The TM-4: the large white cone antenna bought with it.
 - The ZYT: the white UFO-shaped antenna.
-- The two LBE-1421s: medium-sized u-blox multi-band pucks.
+- The two LBE-1421s: medium-sized u-blox multi-channel pucks.
 - The LB Mini: the small antenna that came with it (Leo Bodnar logo).
 - All the others: small generic magnetic antennas.
 
