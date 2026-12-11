@@ -48,7 +48,8 @@ cabling (`gateware/driver/cabling.py`) did not change between the basement and t
 - **Cover (15:03 PST):** brown kraft paper taped over the whole sheet. In the sun it trapped heat:
   the LBE-1421s rose 5.4 °C in 15 min.
 - **Cover (15:22 PST, 23:22Z):** cardboard shipping boxes stand over the antennas, weighed down,
-  with the paper draped over them and its sides open for airflow. This was done on the visits of
+  with the paper draped over them and its sides open for airflow (the north and east sides were
+  opened first, at ~23:20Z, after the paper trapped the heat). This was done on the visits of
   23:12-23:22Z and 23:27-23:36Z: the run notes log the boxes at 23:34Z
   (`gateware/board/gpsdo_units_20261209/roof_20261210/notes.txt`). A last visit, 00:00-00:08Z, was
   to unit 9's cable.
