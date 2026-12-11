@@ -17,9 +17,10 @@ python3 floor_revb.py ../roof_20261210/roof.json        # the roof, GPS-locked: 
 ## What is on the plots
 
 **Rev B floor, one channel (black).**
-- **The bench.** One OCXO through a splitter into units 1, 2, 10 and 11. The noise of
-  a pair is two channels' worth, so a pair divided by sqrt 2 is one channel. The curve is
-  the median of the six pairs.
+- **The bench.** One 10 MHz source through the BG7TBL 8-port distribution amplifier into units
+  1, 2, 10 and 11. The noise of a pair is two channels' worth, so a pair divided by sqrt 2 is
+  one channel. The curve is the median of the six pairs. That median, not the best pair, is
+  the floor that applies to two independent oscillators: see "Why the median" below.
 - **Up to 1000 s.** The unbroken 4 h recording of 2026-11-26
   ([`../revb_longrun/`](../revb_longrun/README.md), `cont_20261126T063133Z.json`), which has
   every transition.
@@ -46,10 +47,15 @@ noise is at least a tenth of the measured variance, so the curve is mostly the b
   - So both step down at 1 s, by up to sqrt 10.
   - The thin dashed black line is the floor kept at 10 ms bins.
 
-**References (grey), one channel, 10 ms bins, from `../floor_compare/floor_compare.json`:**
-- **Rev A, a co-phased pair:** units 2 and 1, on one helper buffer, before rev B.
-- **The RFSoC 4x2 null:** one LBE-1421 split into two ADCs, 8.5 h outdoors.
-- Compare these with the dashed line, not the solid one, right of 1 s.
+**Thin lines, one channel, 10 ms bins throughout:**
+- **Rev B's co-phased pair, 10-1 (dark grey).** From the same recordings as the black line.
+- **Rev A's co-phased pair, 2-1 (dotted).** Units 2 and 1 on one helper buffer, October 2026,
+  from `../floor_compare/floor_compare.json`. Its 300 s recording is cut at 30 s, a tenth of
+  its length; the quiet night N3b takes over from 240 s.
+- **The RFSoC 4x2 null (dashed grey).** One LBE-1421 split into two ADCs, 8.5 h outdoors.
+- **In the ADEV plot, compare these with the dashed black line, not the solid one, right of
+  1 s.** The solid line has moved to 100 ms means there, which lowers white phase noise by
+  sqrt 10. The thin lines have not.
 - The analog DMTD estimate stays in `../floor_compare/`: it was never measured.
 
 ## Where the board limits
@@ -78,13 +84,27 @@ Read off the lower panels and the tables below:
 
 ## How far to trust the floor
 
-- **Channels differ.** A pair that is co-phased on the helper grid is quieter than one that is
-  not. In the 4 h record, 10-1 is 6.0 ps rms per transition and the others 8.4-9.5 ps. So one
-  channel's floor can sit perhaps 1.5x either side of the median. Ratios of 0.8 at 10 ms are
-  that.
-- **Inputs differ.** The floor was taken with one clean source. A unit whose own output drives
-  the input differently could raise its own channel's short-tau noise. The HP 10811B's 15x
-  is either that or its own noise: nothing here separates them.
+- **Why the median (`../../REVC_NOTES.md` C3).**
+  - The bench's distribution amplifier puts out a 5 MHz component: alternate cycles of its
+    10 MHz are early and late by at least ~6 ps.
+  - So each channel's beat edge locks to one parity of input cycle, and a pair can read its
+    phase only in steps of 2 counts (24.68 ps).
+  - A pair's noise per transition then depends on where its fixed phase offset falls on that
+    grid. A pair that sits on a grid point (co-phased) is quiet. Most pairs are not.
+  - In the 4 h record: 10-1, co-phased, 6.0 ps rms per transition; the other five, 8.4-9.5 ps.
+  - Two independent oscillators sweep through every offset, so for them it is the average over
+    offsets that counts. The median of six pairs stands in for it.
+  - Rev A's 2-1 was co-phased too (-1.4 ps). Like for like, rev B's 10-1 matches it within
+    about 10 % (ADEV 3.1e-12 against 2.8e-12 at 1 s, 10 ms bins). That is why the dotted line
+    sits 1.6x under the black one.
+- **The floor may be pessimistic.** C3 predicts about 5 ps per transition, averaged over offsets,
+  for a source with no 5 MHz component, against ~10 ps for this one. Whether a unit's output
+  has such a component is not known channel by channel. So for a clean unit, the true floor
+  could be up to about 1.8x below the black line at short tau. C3's test, a clean source
+  into two channels, has not been run.
+- **Inputs differ.** A unit whose own output drives the input differently could raise its own
+  channel's short-tau noise. The HP 10811B's 15x is either that or its own noise: nothing here
+  separates them.
 - **Temperature.** The floor is from a quiet bench, the room at 22.9-25.1 °C.
   - Rev B and its cables move about 1.4 to 2.6 ps per kelvin per pair (`../revb_longrun/`,
     "What sets the TDEV curve's time scales").
@@ -144,9 +164,11 @@ joins between chunks.
 
 These come from the grey curves, one channel, 10 ms bins:
 
-- **Rev A.** Its co-phased pair is about 1.6x below rev B's median pair at short tau. Rev A
-  measured well only within one helper buffer, and was 12x worse across buffers. Rev B has one
-  tree, so all thirteen channels are like the median here.
+- **Rev A.**
+  - Its co-phased pair (2-1) and rev B's (10-1) agree within about 10 % up to 30 s.
+  - Rev A's other pairs were 4-12x worse at 1 s (1.1-3.5e-11); rev A had five helper buffers.
+    Rev B has one tree, and its five other pairs are at 4.1-4.6e-12.
+  - From 300 s on, rev B is the quieter: TDEV 0.057 ps against 0.137 ps at 1000 s.
 - **The RFSoC 4x2.**
   - Below about 1 s it is lower. It logs a phase already averaged over 1 ms; the DDMTD times
     one beat edge of a few ps every 0.8 ms.

@@ -59,12 +59,13 @@ recorded on the bench in November 2026: 4 h unbroken, every beat edge, and 76 h 
 
 | two inputs, one source | measured |
 |---|---|
-| One beat edge | 6.0-9.5 ps rms (6.0 for a pair co-phased on the helper grid) |
+| One beat edge | 6.0-9.5 ps rms. The spread is the bench source's (REVC_NOTES C3): a pair whose phase sits on its 2-count grid reads 6.0 |
 | Time deviation | 0.2-0.3 ps at 1 s, 0.06-0.07 ps at 30 s, 0.07-0.11 ps at 1000 s, 0.2-0.7 ps at 3 h |
 | Allan deviation, 10 ms bins | 3.1-4.6e-12 at 1 s, 1.0-1.6e-15 at 3000 s: white phase noise throughout |
 | Temperature | 1.4-2.6 ps per kelvin per pair, partly the cables and splitter |
 
-Here is that floor, one channel's share, under each unit rev B measured in the basement:
+Here is that floor under each unit rev B measured in the basement. It is one channel's share, the median of six
+pairs, since two independent oscillators sweep through every phase offset:
 
 ![Allan deviation of each unit alone over rev B's floor, in three groups, with each unit's ratio to the floor below](analysis/floor_compare_revb/floor_revb_adev.png)
 
@@ -76,8 +77,9 @@ Here is that floor, one channel's share, under each unit rev B measured in the b
   The drone candidates are 13-90x above the floor.
 - **From 10 s every unit is at least 5x the floor, from 100 s at least 50x.** At one minute the closest is
   45x; at an hour, 60 000x. The 1 min to 1 h wander is the oscillators', not the board's.
-- Rev B's quietest pair matches rev A's best (rev A's results: [`REVA_RESULTS.md`](REVA_RESULTS.md)). Rev B
-  has one helper tree, where rev A had five buffers that made channels differ by 12x.
+- Rev B's co-phased pair matches rev A's within 10 %. Rev A's curve was a co-phased pair, so it sits 1.6x
+  under rev B's median. Rev A's other pairs were 4-12x worse; it had five helper buffers, where rev B has one
+  tree (rev A's results: [`REVA_RESULTS.md`](REVA_RESULTS.md)).
 - Figures and tables: [`analysis/floor_compare_revb/`](analysis/floor_compare_revb/README.md). The bench
   runs: [`analysis/revb_longrun/`](analysis/revb_longrun/README.md), with
   [`revb_night1/`](analysis/revb_night1/README.md), [`revb_night2/`](analysis/revb_night2/README.md) and
