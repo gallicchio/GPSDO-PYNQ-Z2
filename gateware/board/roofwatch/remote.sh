@@ -30,10 +30,12 @@ T=$(ls -t "$S"/tm4_*.log | head -1)
 for c in 80 64 65 52; do echo "TM4 $(grep -a "#$c," "$T" | tail -1 | cut -f2 | tr -d '\r')"; done
 Z=$(ls -t "$S"/zyt_samsung_bnc_*.log | head -1)
 z=$(tail -400 "$Z" | cut -f2 | tr -d '\r' | sed 's/\\x0d//g')
-echo "ZYT GPSL $(echo "$z" | grep -A1 'LED:GPSL?' | tail -1)"
+# (each answer is the line after its query; skip the query lines, or a poll between a query and
+# its answer reads the query itself: a false "ZYT lost lock", 2026-12-11 11:02Z)
+echo "ZYT GPSL $(echo "$z" | grep -A1 'LED:GPSL?' | grep -v -e 'LED:GPSL?' -e '^--$' | tail -1)"
 echo "ZYT TFOM $(echo "$z" | grep -o 'TFOM *[0-9]*  *FFOM *[0-9]*' | tail -1 | tr -s ' ')"
-echo "ZYT HARD $(echo "$z" | grep -A1 'ALAR:HARD?' | tail -1)"
-echo "ZYT OPER $(echo "$z" | grep -A1 'ALAR:OPER?' | tail -1)"
+echo "ZYT HARD $(echo "$z" | grep -A1 'ALAR:HARD?' | grep -v -e 'ALAR:HARD?' -e '^--$' | tail -1)"
+echo "ZYT OPER $(echo "$z" | grep -A1 'ALAR:OPER?' | grep -v -e 'ALAR:OPER?' -e '^--$' | tail -1)"
 echo "ZYT ACQ $(echo "$z" | grep -o 'ACQUISITION .*' | tail -1 | tr -s ' .')"
 echo "ZYT SURVEY $(echo "$z" | grep -o 'Survey: *[0-9/]*' | tail -1 | tr -d ' ')"
 echo "ZYT TEMP $(echo "$z" | grep -o 'Temp = [0-9.]*' | tail -1)"
