@@ -1,0 +1,48 @@
+1103 chunks in 1371 s; unreadable: none
+main session cont_20261210T224001Z: 3.53 h
+  cont_20261210T224001Z  1103 chunks  fifo 1.2  22:40 - 17:13 UTC
+
+unit alone (hat): ADEV at 10 ms / 1 s (short); 10 s / 100 s / 1000 s / 3000 s (long)
+   1 TM4313                              3.9e-10  8.8e-12 |  4.3e-11  8.8e-11  1.6e-11  4.3e-12
+   2 PLL-GPSDO BG7TBL tape               4.1e-10  2.3e-11 |  4.2e-11  3.9e-11  1.9e-11  7.4e-12
+   3 LBE-1421 drone                      2.5e-10  4.7e-11 |  1.1e-10  9.3e-11  4.4e-11  1.7e-11
+   4 PLL-GPSDO BG7TBL no tape            4.0e-10  2.3e-11 |  1.4e-10  5.2e-11  1.7e-11  6.1e-12
+   5 LBE-1421 cart                       2.5e-10  5.1e-11 |  6.5e-11  3.4e-11  1.8e-11  5.3e-12
+   6 Amazon knob screen                  2.5e-10  1.4e-11 |  9.9e-11  4.6e-10  3.5e-10  1.8e-10
+   7 BG7TBL GPSDO green+silver 2019      5.9e-10  8.3e-12 |  8.0e-12  2.0e-11  4.6e-11  2.8e-11
+   8 Spectrum Instruments TM-4           4.1e-10  4.3e-11 |  1.2e-11  1.2e-11  2.9e-12  7.1e-13
+   9 PLL-GPSDO BG7TBL black box          2.7e-10  6.1e-12 |  1.1e-11  2.1e-11  1.8e-11  8.5e-12
+  10 HP 10811B                           3.9e-09  4.0e-11 |  3.4e-12  4.2e-12  1.2e-11  3.5e-11
+  11 TF-GNSSDO-10 IRIG-B                 2.6e-10  4.6e-12 |  3.2e-12  9.5e-12  3.9e-12  2.9e-12
+  12 ZYT GPSDO 2019 (Samsung) BNC        2.9e-10  4.7e-12 |  2.4e-12  5.6e-12  6.5e-13  4.6e-13
+  13 FE-5680A Rb                         1.1e-09  1.2e-11 |  1.5e-12        -  8.5e-13  9.3e-13
+
+hat2, ADEV at 10 / 100 / 1000 / ~3000 s: own (quietest refs) | total (refs 10, 13); <x = upper bound.  Free refs' drift /day: {'10': 1.3342235298277202e-09, '13': 3.310090955482408e-11}
+   1 TM4313                          4.3e-11  8.8e-11  1.6e-11  4.2e-12 |  4.3e-11  8.8e-11  1.7e-11  3.9e-12
+   2 PLL-GPSDO BG7TBL tape           4.2e-11  4.0e-11  1.9e-11  7.2e-12 |  4.2e-11  4.0e-11  1.9e-11  6.2e-12
+   3 LBE-1421 drone                  1.1e-10  9.3e-11  4.4e-11  1.7e-11 |  1.1e-10  9.3e-11  4.4e-11  1.6e-11
+   4 PLL-GPSDO BG7TBL no tape        1.4e-10  5.2e-11  1.7e-11  5.9e-12 |  1.4e-10  5.2e-11  1.8e-11  6.4e-12
+   5 LBE-1421 cart                   6.5e-11  3.4e-11  1.8e-11  5.3e-12 |  6.5e-11  3.4e-11  1.8e-11  6.4e-12
+   6 Amazon knob screen              9.9e-11  4.6e-10  3.5e-10  1.8e-10 |  9.9e-11  4.6e-10  3.5e-10  1.8e-10
+   7 BG7TBL GPSDO green+silver 2019  8.0e-12  2.0e-11  4.6e-11  2.8e-11 |  8.0e-12  2.0e-11  4.6e-11 <2.6e-11
+   8 Spectrum Instruments TM-4       1.2e-11  1.2e-11  2.9e-12 <8.5e-13 |  1.2e-11  1.2e-11 <3.0e-12 <8.8e-13
+   9 PLL-GPSDO BG7TBL black box      1.1e-11  2.1e-11  1.8e-11  8.4e-12 |  1.1e-11  2.1e-11  1.9e-11  9.6e-12
+  10 HP 10811B                       3.4e-12  4.1e-12  5.9e-12  4.1e-12 |  3.4e-12  4.1e-12  5.9e-12  4.1e-12
+  11 TF-GNSSDO-10 IRIG-B             3.2e-12  9.0e-12  3.9e-12 <3.0e-12 |  3.2e-12  9.0e-12 <3.9e-12 <3.1e-12
+  12 ZYT GPSDO 2019 (Samsung) BNC    2.4e-12  5.3e-12  6.7e-13 <6.5e-13 |  2.4e-12  5.3e-12 <1.0e-12 <6.5e-13
+  13 FE-5680A Rb                     1.5e-12 <1.8e-12  7.7e-13 <6.5e-13 |  1.5e-12 <1.8e-12  7.7e-13 <6.5e-13
+  shared GPS part (6 pairs): <1.6e-12 <4.4e-12 <2.8e-12 <2.8e-12
+
+against 11 (TF), main session from START to END: mean y, drift /day, worst chunk-join misfit ps
+   1 TM4313                             +2.996e-14  -8.18e-11  1316.3
+   2 PLL-GPSDO BG7TBL tape              +3.968e-12  -1.08e-10  1006.0
+   3 LBE-1421 drone                     +4.893e-13  -1.42e-10  2549.6
+   4 PLL-GPSDO BG7TBL no tape           +1.859e-12  -1.70e-10  3240.7
+   5 LBE-1421 cart                      +6.382e-13  -6.05e-11  2162.3
+   6 Amazon knob screen                 -1.727e-10  -6.82e-10  7781.5
+   7 BG7TBL GPSDO green+silver 2019     -7.052e-11  -7.47e-10  419.5
+   8 Spectrum Instruments TM-4          +3.817e-13  -8.73e-11  391.9
+   9 PLL-GPSDO BG7TBL black box         +3.277e-12  -1.49e-10  1433.9
+  10 HP 10811B                          +3.258e-09  +1.25e-09  174.3
+  12 ZYT GPSDO 2019 (Samsung) BNC       +2.109e-13  -8.45e-11  154.5
+  13 FE-5680A Rb                        -1.843e-09  -5.15e-11  146.6

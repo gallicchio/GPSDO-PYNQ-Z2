@@ -1,6 +1,6 @@
-494 chunks in 599 s; unreadable: none
+1133 chunks in 1420 s; unreadable: none
 main session cont_20261210T224001Z: 7.18 h
-  cont_20261210T224001Z  494 chunks  fifo 1.2  22:40 - 06:58 UTC
+  cont_20261210T224001Z  1133 chunks  fifo 1.2  22:40 - 17:43 UTC
 
 unit alone (hat): ADEV at 10 ms / 1 s (short); 10 s / 100 s / 1000 s / 3000 s (long)
    1 TM4313                              3.9e-10  6.4e-12 |  2.3e-11  4.8e-11  1.0e-11  3.0e-12
@@ -16,6 +16,22 @@ unit alone (hat): ADEV at 10 ms / 1 s (short); 10 s / 100 s / 1000 s / 3000 s (l
   11 TF-GNSSDO-10 IRIG-B                 2.6e-10  5.2e-12 |  5.1e-12  1.6e-11  1.0e-11  5.5e-12
   12 ZYT GPSDO 2019 (Samsung) BNC        2.9e-10  5.1e-12 |  3.2e-12  7.5e-12  1.1e-12  1.6e-12
   13 FE-5680A Rb                         1.0e-09  1.2e-11 |  1.5e-12        -  1.5e-12  2.8e-12
+
+hat2, ADEV at 10 / 100 / 1000 / ~3000 s: own (quietest refs) | total (refs 10, 13); <x = upper bound.  Free refs' drift /day: {'10': 3.0483475634483506e-09, '13': 2.7332631044056965e-11}
+   1 TM4313                          2.3e-11  4.8e-11  1.0e-11  3.0e-12 |  2.3e-11  4.8e-11  1.1e-11 <3.4e-12
+   2 PLL-GPSDO BG7TBL tape           4.0e-11  3.6e-11  2.1e-11 <1.8e-11 |  4.0e-11  3.6e-11  2.0e-11 <1.9e-11
+   3 LBE-1421 drone                  1.1e-10  8.8e-11  4.5e-11  1.7e-11 |  1.1e-10  8.8e-11  4.5e-11 <1.7e-11
+   4 PLL-GPSDO BG7TBL no tape        1.1e-10  4.5e-11  1.2e-11 <9.7e-12 |  1.1e-10  4.5e-11  1.1e-11 <1.0e-11
+   5 LBE-1421 cart                   6.9e-11  1.2e-10  9.3e-11  5.5e-11 |  6.9e-11  1.2e-10  9.0e-11  4.4e-11
+   6 Amazon knob screen                -   -   -   - |    -   -   -   -
+   7 BG7TBL GPSDO green+silver 2019  8.1e-12  2.0e-11  2.7e-11  1.3e-11 |  8.1e-12  2.0e-11  2.7e-11 <1.3e-11
+   8 Spectrum Instruments TM-4       9.4e-11  5.7e-11  1.3e-11  5.8e-12 |  9.4e-11  5.7e-11  1.4e-11 <5.8e-12
+   9 PLL-GPSDO BG7TBL black box        -   -   -   - |    -   -   -   -
+  10 HP 10811B                       3.3e-12  4.9e-12  1.6e-11 <3.3e-11 |  3.3e-12  4.9e-12  1.6e-11 <3.3e-11
+  11 TF-GNSSDO-10 IRIG-B             5.1e-12  1.6e-11  1.0e-11 <5.1e-12 |  4.9e-12  1.6e-11  1.1e-11 <6.0e-12
+  12 ZYT GPSDO 2019 (Samsung) BNC    3.1e-12  7.4e-12 <1.9e-12 <1.8e-12 |  3.1e-12  7.4e-12 <1.9e-12 <1.8e-12
+  13 FE-5680A Rb                     1.7e-12 <2.0e-12 <1.9e-12 <1.8e-12 |  1.7e-12 <2.0e-12 <1.9e-12 <1.8e-12
+  shared GPS part (6 pairs): <3.7e-12 <7.5e-12 <8.7e-12 <1.5e-11
 
 against 11 (TF), main session from START to END: mean y, drift /day, worst chunk-join misfit ps
    1 TM4313                             -6.543e-14  +1.54e-11  1039.9
