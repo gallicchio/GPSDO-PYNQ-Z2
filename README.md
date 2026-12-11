@@ -194,6 +194,72 @@ and `ROOF_JSON=roof_b.json plot_roof.py` (figures `*_b.png`).
 - **Unit 9's channel is clean in this stretch** (6e-12 at 1 s, against 7e-9 when it chattered).
 - **The Amazon unit's frequency still jumps:** one step of about 1.4 us in phase at 05:52 PST.
 
+#### The three-cornered hat, redone for units that all follow GPS (2026-12-11)
+
+The hat above (figs 2-3) splits each pair's noise using the two quietest references at each
+tau, and those are usually GPSDOs. The hat assumes its three oscillators are independent; GPSDOs
+are not, since they all follow the same satellites. Its estimate is the covariance of the unit's
+two pairs, and **if either reference is a GPSDO, the GPS part the units share cancels from it.**
+So a GPSDO is measured against true time only with *both* references free-running: the HP
+10811B and the Rb. `roof.py` now also does that (`hat2.py`):
+- The HP became a reference, and every pair goes onto one 100 ms grid.
+- The HP's and the Rb's linear drift is removed.
+- Each point gets a 1-sigma bar from its equivalent degrees of freedom (Greenhall), or becomes
+  an upper bound where the hat cannot separate the unit.
+- cov(u - Rb, b - HP) over pairs of GPSDOs measures the shared GPS part directly.
+
+The old curves are unchanged. Top row: the old hat; bottom row: the new one (dots against true
+time, dashed the unit's own part).
+
+![The three-cornered hat two ways, ADEV, 15:40 to 22:52 PST Dec 10](analysis/roof_20261210/fig12_hat_adev.png)
+
+![The same, 03:40 to 07:13 PST Dec 11](analysis/roof_20261210/fig12_hat_adev_b.png)
+
+TDEV: [`fig13_hat_tdev.png`](analysis/roof_20261210/fig13_hat_tdev.png),
+[`fig13_hat_tdev_b.png`](analysis/roof_20261210/fig13_hat_tdev_b.png).
+
+- **Almost every unit comes out the same both ways, within its bars, up to 1000 s.** That
+  covers the drone candidates, the TM4313, the BG7TBLs and the TM-4 in Dynamic. Their own noise
+  is far above anything they share.
+- **The quiet lab units become upper bounds at 1000 s and beyond.** Against true time:
+  - the ZYT is below 1.9e-12 at 1000 s in stretch a and below 1.0e-12 in stretch b, where the
+    old hat said 1.1e-12 and 6.5e-13;
+  - the TF is below 3.9e-12 in stretch b, the TM-4 in Static below 3.0e-12.
+  - These are the limits of the two free-running references, not of the units: the Rb is 7.7e-13 at
+    1000 s in stretch b and only bounded, below 1.9e-12, in stretch a.
+- **The HP 10811B is still settling after being powered on for the roof.** Its drift was
+  +3.0e-9 per day in stretch a and +1.3e-9 in stretch b. With a linear drift removed it is
+  4e-12 at 3000 s in stretch b, but in stretch a its settling bends the line and it stays above
+  1e-11.
+- **The shared GPS part is not resolved, so it is bounded:**
+  - stretch b: below 1.6e-12 at 10 s, 4.4e-12 at 100 s and 2.8e-12 at 1000-3000 s;
+  - stretch a, where the HP was drifting faster: below 3.7e-12, 7.5e-12 and 8.7e-12.
+- **TDEV beyond about 1000 s is now bounds for every unit.** In 3.5-7 h those taus rest on a
+  handful of samples (edf 2-10). The old curves' sharp drops at the longest taus were that.
+- **The 60 h untouched stretch** (to Dec 14 00:00Z) will tighten all of it: a pair's ADEV at
+  3000 s goes from about ±34 % (3.5 h) to about ±6 % (72 h).
+
+#### Does the board's noise depend on the offset between two inputs? (2026-12-11)
+
+The board times every channel against one helper. As in JPL's analyzer, which times every
+channel against one offset oscillator, the helper's noise cancels between two channels only
+where their beat edges fall close together. Two inputs an offset d apart cross the helper
+d x 8100 apart in time, up to 0.4 ms. The bench floor used pairs 25-270 ps apart, but every
+roof pair sits at its own offset, up to 50 ns. The BG7TBL green+silver gives a sweep for
+free: it runs 7e-11 low, so its offset to every locked unit passes through 0-100 ns every
+24 minutes (`offset_sweep.py`, 1089 chunks).
+
+![Each of unit 7's pairs: noise per transition and per 10 ms bin, against the offset](analysis/roof_20261210/fig14_offset_sweep.png)
+
+- **Per 10 ms bin there is a modest real effect.** For every clean partner the pair's noise is
+  3.5-3.6 ps below about 0.1 ns and 3.9-4.0 ps by 2-5 ns, then flat to 50 ns. That is about
+  1.7 ps added in quadrature once the beat edges are more than ~1 us apart: the helper's fast
+  (PLL-band) noise stops cancelling, while its slower noise still cancels out to 0.4 ms.
+- **Per transition it is hidden** under unit 7's own ~12 ps.
+- **So a roof pair's floor at 10 ms can be up to about 20 % above the bench's,** whose pairs sat on the
+  rising part. Nothing moves in the 1 min-1 h band. F1 should run at two offsets
+  ([`PAPER_PLAN.md`](PAPER_PLAN.md) section 7).
+
 #### The antennas and the sky
 
 These come from the receivers' own serial logs (`sky.py`). The LB Mini's come from its u-blox

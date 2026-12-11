@@ -427,6 +427,93 @@ def fig_lock_in():
     plt.close(fig)
 
 
+# ---------------------------------------------------------------------------
+def hat2_series(u, kind, rule, part):
+    """(taus, est, lo, hi, ub) of hat2's estimate for unit u, as arrays (nan where absent)."""
+    H = R["hat2"][part]
+    sc = 1e12 if kind == "tdev" else 1.0
+    d = H["%s_%s" % (rule, kind)].get(str(u))
+    t = np.array(H["taus"], float)
+    if not d:
+        z = np.full(len(t), np.nan)
+        return t, z, z, z, z
+    n = len(d["est"])
+    return (t[:n],) + tuple(arr(d[k]) * sc for k in ("est", "lo", "hi", "ub"))
+
+
+def fig_hat_methods(kind, fn):
+    """Old hat (top) against hat2 (bottom), the same three groups as fig2/fig3."""
+    fig, axs = plt.subplots(2, 3, figsize=(15, 10.2), dpi=130, sharey=True, sharex=True)
+    ft, fd = floor_curve(kind)
+    sc = 1e12 if kind == "tdev" else 1.0
+    C = R["hat2"]["long"]["common"].get(kind, {})
+    ct = np.array(R["hat2"]["long"]["taus"], float)
+    for col, (gname, us) in enumerate(GROUPS):
+        for row in (0, 1):
+            ax = axs[row, col]
+            ax.plot(ft, fd, color=FLOORC, lw=2.2, zorder=1, label="board floor, one channel")
+            ax.axvline(1.0, color=MUTED, lw=0.6, ls=":")
+        ax = axs[0, col]
+        for u in us:
+            t, v = dev_curve(u, kind)
+            ax.plot(t, v, color=COLOR[u], lw=1.6, marker="o", ms=2.5, zorder=3, label=label(u))
+        ax.set_title("Before: %s" % gname)
+        ax = axs[1, col]
+        if C:
+            ce, cl, ch, cu = (arr(C[k]) * sc for k in ("est", "lo", "hi", "ub"))
+            n = len(ce)
+            ax.fill_between(ct[:n], cl, ch, color=INK, alpha=0.12, lw=0, zorder=2)
+            ax.plot(ct[:n], ce, color=INK, lw=1.4, zorder=4, label="GPS part the GPSDOs share, cov(u-Rb, b-HP)")
+            ax.plot(ct[:n], cu, ls="none", marker="v", ms=4, mfc="none", mec=INK, mew=0.7, zorder=4)
+        for u in us:
+            ok = long_ok(u)
+            ts, se, _, _, _ = hat2_series(u, kind, "own", "short")
+            tl, le, _, _, _ = hat2_series(u, kind, "own", "long")
+            s, l = ts < 1.0, (tl >= 1.0) & ok
+            ax.plot(np.r_[ts[s], np.nan, tl[l]], np.r_[se[s], np.nan, le[l]], color=COLOR[u], lw=1.0,
+                    ls="--", zorder=3)
+            if not ok:
+                ax.plot([], [], color=COLOR[u], lw=1.0, ls="--", label=label(u) + "  (to 1 s)")
+                continue
+            tl2, e, lo, hi, ub = hat2_series(u, kind, "total", "long")
+            m = tl2 >= 1.0
+            ax.errorbar(tl2[m], e[m], yerr=[np.nan_to_num(e[m] - lo[m]), np.nan_to_num(hi[m] - e[m])],
+                        color=COLOR[u], marker="o", ms=3, lw=1.4, elinewidth=0.8, capsize=1.5, zorder=4,
+                        label=label(u))
+            ax.plot(tl2[m], ub[m], ls="none", marker="v", ms=4, mfc="none", mec=COLOR[u], mew=0.8, zorder=4)
+        ax.set_title("Now: %s" % gname)
+        for row in (0, 1):
+            ax = axs[row, col]
+            ax.set_xscale("log"); ax.set_yscale("log")
+            ax.set_xlim(0.008, 2e4)
+            if kind == "adev":
+                ax.set_ylim(1e-14, 1e-7)
+            else:
+                ax.set_ylim(1e-1, 1e6)
+            grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
+            ax.legend(loc="upper left" if kind == "tdev" else "upper right", fontsize=6.5)
+        axs[1, col].set_xlabel("tau (s)")
+    for row in (0, 1):
+        axs[row, 0].set_ylabel("overlapping ADEV" if kind == "adev" else "TDEV (ps)")
+    what = "Overlapping ADEV" if kind == "adev" else "TDEV"
+    dr = R["hat2"]["long"]["drift_per_day"]
+    fig.suptitle("%s of each unit alone, two ways (roof, %s, %.1f h).\n"
+                 "Before (as in fig%s): the three-cornered hat with the quietest pair of references at "
+                 "each tau, GPSDOs allowed, no error bars.  With two GPSDO references the GPS part that "
+                 "every GPSDO shares cancels, so a GPSDO looks quieter than it is against true time.\n"
+                 "Now: dots with 1-sigma bars, a GPSDO against true time (both references free-running: "
+                 "the HP 10811B and the Rb, their drift of %+.1e and %+.1e per day removed); open "
+                 "triangles, an upper bound where the hat cannot\nseparate the unit; dashed, its own part "
+                 "(the quietest references, as before); black triangles, an upper bound on the shared GPS "
+                 "part.  Below 1 s only the dashed: the HP's and the Rb's channels have extra edges there."
+                 % (what, MSPAN, R["long"]["12-11"]["hours"], "2" if kind == "adev" else "3",
+                    dr["10"], dr["13"]),
+                 x=0.04, y=1.0, ha="left", fontsize=9, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     if not TAG:
         fig_lock_in()
@@ -435,4 +522,7 @@ if __name__ == "__main__":
     fig_dev("tdev", "fig3_tdev%s.png" % TAG)
     fig_psd()
     fig_time_error()
-    print("wrote fig0-fig5")
+    if "hat2" in R:
+        fig_hat_methods("adev", "fig12_hat_adev%s.png" % TAG)
+        fig_hat_methods("tdev", "fig13_hat_tdev%s.png" % TAG)
+    print("wrote fig0-fig5, fig12, fig13")

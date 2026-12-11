@@ -138,7 +138,7 @@ board-to-board comparison.
 | test | what | length | answers |
 |---|---|---|---|
 | **F0** | Scope (50 Ω, short cable) and DSA875 on every unit's 10 MHz: level, harmonics, the 5 MHz line, spurs (L4). For the HP 10811B: its supplies (oscillator and oven), whether its EFC is tied rather than floating, its ground, its cable. Try a 10 MHz low-pass filter on it, and compare it side by side with the 8662A's 10811A. | 2 h, hands | Why the 10811B crosses twice; the dBc of the green boards' 5 MHz line |
-| **F1** | The clean-source floor: the 8662A (or the ZYT's two CMOS outputs) into 4 channels, across both buffers | 24 h | **Rev B's true floor**: C3 predicts about 5 ps per edge, against the present 8.4-9.5 ps |
+| **F1** | The clean-source floor: the 8662A (or the ZYT's two CMOS outputs) into 4 channels, across both buffers; half the run co-phased, half with 1-2 m more cable in one leg (section 7.2, item 6) | 24 h | **Rev B's true floor**: C3 predicts about 5 ps per edge, against the present 8.4-9.5 ps |
 | **F2** | The BG7TBL box as an amplifier, fed by the F1 source, its ports on 4 channels | 2 h | Does its 5 MHz come from its OCXO or its amplifier? If its ports run clean, it can feed F3. |
 | **F3** | All 13 channels from one clean source (the box, if F2 passes; else passive splitters from +13 dBm), with one heater step | 24 h | Every channel's floor and ps/K (phase 1a). Only channels 1, 2, 10 and 11 have a long same-source floor now. |
 | **F4** | One source in two slews: the ZYT's CMOS against its sine, or one source with and without a low-pass filter, with a heater step and +3V3_A logged | 12 h | L6: does a slow sine make the board more sensitive to its own temperature and supply? |
@@ -234,3 +234,135 @@ best two lab units):
 4. **Mobile mode:** may receiver settings be changed for week 4?
 5. **Splitters at hand:** 2-way and 4-way transformer splitters at 10 MHz, and a 10 MHz
    low-pass filter, for F1-F4.
+
+## 7. Improvements from the literature survey, ranked for triage (2026-12-11)
+
+The survey is `DroneSDR/GPSDO-comparison/literature/gpsdo_survey.pdf`; the names in `code` are
+its BibTeX keys. Each item gives why, what it should gain, and what it costs: **hands** is your
+time, **Claude** is analysis or code that needs nobody. Three items could be settled from data
+already recorded, and were (7.1). The rest are ranked by gain per hour of your time (7.2).
+
+### 7.1 Settled today from recorded data (no hands)
+
+**1. The three-cornered hat, redone for GPS-steered units, with error bars** (`roof.py`'s
+hat2, `hat2.py`; old against new in `analysis/roof_20261210/fig12_hat_adev*.png` and
+`fig13_hat_tdev*.png`, for both roof stretches).
+- **Why.** The hat assumes the three oscillators are independent (`gray1974method`,
+  `premoli1993revisited`, `riley2008handbook`); its error bars need the equivalent degrees of
+  freedom (`ekstrom2001three`, `ekstrom2006error`, `greenhall2003uncertainty`). Every GPSDO
+  follows the same satellites. The hat's estimate is the covariance of the unit's two pairs,
+  and if either reference is a GPSDO, the GPS part they share cancels from it. So a GPSDO is
+  measured against true time only with **both** references free-running: the HP 10811B and the
+  Rb. (One free-running reference, which I suggested first, is not enough.) With GPSDO
+  references the hat measures what differs from unit to unit, which is what ranks them.
+- **What changed in the code.** The HP 10811B became a reference. Every pair goes onto one
+  100 ms grid. The HP's and the Rb's linear drift is removed, estimated against the TF, the ZYT
+  and the TM-4. Each point gets a 1-sigma bar from Greenhall's edf, or an upper bound where the
+  hat cannot separate the unit. And cov(u - Rb, b - HP) over pairs of GPSDOs measures the shared
+  GPS part directly.
+- **What it found** (stretch b, 03:40-07:13 PST Dec 11, 3.5 h; stretch a, 15:40-22:52 PST
+  Dec 10, 7.2 h, agrees, with looser bounds because the HP drifted faster then):
+  - **Most units do not change:** every drone candidate, the TM4313, the BG7TBLs and the Amazon
+    unit come out the same both ways, within their bars, at every tau. Their own noise is far
+    above anything they share.
+  - **The quiet lab units change at 1000 s and beyond.** Against true time they are only upper
+    bounds there: the ZYT below 1.0e-12 at 1000 s (the old hat said 6.5e-13; stretch a: below
+    1.9e-12, against 1.1e-12), the TF below 3.9e-12, the TM-4 in Static below 3.0e-12. That is the limit of the two free-running references (the
+    Rb about 8e-13 at 1000 s; the HP 4-6e-12 once its drift is removed), not of the units.
+  - **The shared GPS part is not resolved, so it is bounded:** below 1.6e-12 at 10 s, 4.4e-12 at
+    100 s and 2.8e-12 at 1000-3000 s.
+  - **The HP 10811B is still settling after being powered on for the roof:** +3.0e-9 per day
+    in stretch a, +1.3e-9 in stretch b (the Rb: about +3e-11). With a linear drift removed, the
+    HP's own 3000 s point in stretch b falls from 3.5e-11 to 4.1e-12. Stretch a's bounds are
+    2-3x looser for it (the shared GPS part: below 3.7e-12, 7.5e-12 and 8.7e-12 at 10, 100 and
+    1000 s).
+  - **TDEV beyond about 1000 s becomes bounds for everyone:** with 3.5 h of data those taus rest
+    on a handful of samples (edf 2-5).
+- **Gain for the paper:** removes the hat's main objection for GPSDOs (an assumption that is
+  false for them), and every long-tau number now carries a bar or is stated as a bound.
+- **Still to do** (7.2, item 1): the same on the 60 h untouched stretch.
+
+**2. Does the board's noise depend on the phase offset between two inputs?** (`offset_sweep.py`,
+`fig14_offset_sweep.png`)
+- **Why.** The board times every channel against one helper, as JPL's analyzer times every
+  channel against one offset oscillator. There, the offset oscillator's noise cancels between two
+  channels only when their beats are in phase, and the floor rose to 2e-14 at 1 s when they
+  were not (`greenhall2000common`, `greenhall2007frequency`). On the board two inputs with an
+  offset d cross the helper d x 8100 apart, up to 0.4 ms. The bench floor (C3) used offsets
+  below 0.3 ns, and co-phased pairs there read 4.1 ps per transition against 7.7-9.5 ps for
+  pairs 2-22 counts apart. Every roof pair sits at its own offset, up to 50 ns.
+- **How.** The BG7TBL green+silver runs 7e-11 low, so its offset to each locked unit sweeps all
+  of 0-100 ns every 24 minutes: a delay sweep for free. Over 1089 chunks (15:40 PST Dec 10 to
+  10:00 PST Dec 11) each of its pairs with seven clean, locked units crossed every offset about
+  45 times. The noise was taken per transition (0.1 s windows) and per 10 ms bin (1 s windows),
+  each from first differences, so slow wander drops out.
+- **What it found:**
+  - **Per 10 ms bin there is a real, modest effect.** The pair's noise is 3.5-3.6 ps for offsets
+    below about 0.1 ns, rises to 3.9-4.0 ps by 2-5 ns, and stays flat to 50 ns. That holds for
+    every clean partner (TF, ZYT, both LBEs, Amazon): an offset-dependent part of about 1.7 ps
+    in quadrature.
+    - It appears once the two beat edges are more than about 1 us apart, so it is the helper's
+      fast noise (the Si5351C's PLL band) no longer cancelling. Nothing more is added from 40 us to
+      400 us, so the TCXO's slower noise still cancels.
+  - **Per transition it is hidden** under unit 7's own ~12 ps.
+  - **The bench floor's pairs (25-270 ps) sat on the rising part.** If the same 1.7 ps applies
+    with a clean source, a roof pair's floor at 10 ms is up to about 20 % above the bench median.
+  - **This matters only below about 1 s,** where the units sit at 0.8-2x the floor. The 1 min to
+    1 h band, where every unit is at least 45x the floor, does not move.
+- **Gain:** the floor figure can say which offsets it holds for, and F1 gets one cheap change
+  (7.2, item 6).
+
+**3. Would the RFSoC gain from reading several harmonics at once?** (DroneSDR
+`GPSDO-comparison/analysis/harmonic_combine.py`; `RFSoC-MTS-GPSDO.md` 12.7)
+- **Why.** SimpleClock (`lau2026simpleclock`, a preprint), the only other RFSoC 4x2 oscillator
+  comparison, reads several harmonics. **My earlier suggestion to move to a higher harmonic was
+  wrong:** for a square wave the n-th harmonic's amplitude falls as 1/n while its phase per
+  picosecond rises as n, so no single harmonic beats another (README 11.3). What can gain is
+  reading several at once, since the ADC's noise at different frequencies is independent.
+- **Found,** on the 2026-08-27 raw 4 GSPS records (1 us blocks):
+  - On the null (one GPSDO split into two ADCs), every harmonic from the 5th to the 19th gives
+    1.8-2.1 ps.
+  - Combining 6, 10 and 20 odd harmonics gives 2.1x, 2.5x and 3.5x less: the full sqrt(K),
+    measured.
+  - Between two different GPSDOs it gives 1.1x. That 3.3 ps is the oscillators' real relative
+    jitter, which every harmonic sees alike.
+- **Gain:** 2-3.5x on the RFSoC's white floor below about 1 s, where it already beats the board.
+  Nothing in the 1 min-1 h band moves. It needs new fabric (one NCO and filter per harmonic per
+  channel). Not worth building for this paper (7.3).
+
+**Also checked today:**
+- **The recorder's lost-events chunks are harmless.** I said earlier that the analysis drops
+  them. It does not need to: chunk 362 (20:46 PST Dec 10, 110 events lost) shows no cycle slips,
+  no empty bins and the same noise as its neighbours.
+- **The receivers' firmware is already on record:** `GPSDO_UNITS.md`, from read-only queries
+  on the roof.
+
+### 7.2 Still to do, ranked by gain per hour of your time
+
+| # | what | why (survey keys) | expected gain | hands | Claude | when |
+|---|---|---|---|---|---|---|
+| 1 | **hat2 on the 60 h untouched stretch** (Dec 11 11:40Z to Dec 14 00:00Z), and on each settings segment after | `ekstrom2001three`, `greenhall2003uncertainty` | A pair's ADEV at 3000 s goes from about ±34 % (3.5 h) to about ±6 % (72 h). Many of the quiet units' triangles should become dots, and the shared GPS part may resolve. | 0 | 2 h | Dec 14 |
+| 2 | **State the bandwidth and estimator with every ADEV** (10 ms bins below 1 s, 100 ms means above; overlapping ADEV; TDEV), and show bars | `rubiola2005measurement`, `dawkins2007considerations`, `riley2008handbook` | Nothing new to measure. A white-PM ADEV scales as the square root of the bandwidth, so a floor without one cannot be compared, and referees ask. | 0 | 1 h | at writing |
+| 3 | **F6 with the 5370B in time-interval mode** (start on one signal, stop on the other), not frequency mode | `rubiola2005measurement`, `dawkins2007considerations`, `johansson2005new` | A counter's frequency mode averages inside each gate (a Pi or Lambda estimator). A Lambda counter's variance of white PM falls as tau^-3, like MDEV, not tau^-2, so its "ADEV" is a different statistic from ours. Time intervals are phase, which our tools take as they are. | 0 extra | 1 h | week 5 |
+| 4 | **F6: put the RFSoC's floor pair on one ADC tile** (ADC_D with ADC_C, or ADC_B with ADC_A), and also across tiles | `sherman2016oscillator`, `pomponio2024direct` | Shows how much of the RFSoC's floor is the tile-to-tile clock. Costs only the choice of cable. | 0 extra | 0 | week 5 |
+| 5 | **TM4313: its jumpers to the MCU UART on the last roof day,** logging its loop at 115200 baud (Ph, D, AF, LOS) | `shapirus2024tm4313`, `verbeure2023tm4313` | Its four jumps (01:00-03:03 PST Dec 11) would come with its own loop's numbers. It answers the TM4313's line in community question 1. One EEVblog user tied lock-ups to the MCU position, so watch for that too. It means opening the case, so it is a new data segment. | 15-20 min | 1 h (logger) | last roof day |
+| 6 | **F1 at two offsets:** half the run co-phased (equal cables), half with 1-2 m more in one leg (an offset above 5 ns) | `greenhall2000common`, `greenhall2007frequency` | A co-phased F1 alone would understate, by up to about 20 % at 10 ms, the floor that applies to independent oscillators (7.1, item 2). Two offsets give both numbers. | 10 min | 1 h | week 2, with F1 |
+| 7 | **Common-antenna run on the 4-way splitter** (week 3's option: the two LBE-1421s, the TM-4, the ZYT) | `lombardi2005characterizing`, `dorsic2024lowcost`, `clark2006lowcost` | On one antenna the antenna and sky become shared too, so the pairs show receiver and loop alone. Against week 1 that splits each unit's noise into antenna and sky against receiver and loop. It is the standard zero-baseline test. | 1 h on the roof | 2 h | week 3 |
+| 8 | External helper (R3004 in, R3005 out) at 10.0012344 MHz from the 8662A | `greenhall2000common` | The offset-dependent part looks like the helper's fast PLL noise, which a quieter helper would remove: at most about 20 % off the floor below 1 s, nothing in the 1 min-1 h band. Probably skip. | 1 h soldering, a day's run | 1 h | only if the paper wants the lowest 10 ms floor |
+| 9 | RFSoC inputs near full scale (squared, or less attenuation) | `RFSoC-MTS-GPSDO.md` 12.3 | The worst channel was at 38 % of full scale: up to 2.6x on the white floor below 1 s | 1 h | 0 | only if F6 needs a lower RFSoC floor |
+### 7.3 Not worth doing
+
+- **Firmware updates.** None of the thirteen has a published update that would change its
+  10 MHz. The BG7TBL green+silver's -7e-11 is the documented pre-2020 frequency-lock bug,
+  fixed only in boxes dated 2020-01-10 on, which are a different board with a different
+  receiver (`ackermann2022bg7tbl`, `miles2015gpscomp`). Its firmware (an ATmega and a CPLD)
+  is undocumented; so is the TM4313's. The ZYT's hidden commands can wedge it (one user's
+  stuck in EFC EXCEED until power-cycled; another command erases a firmware bank). For the
+  paper the BG7's offset is a known flaw to cite, measured.
+- **A lower beat frequency.** The floor at 1 s is about ten times the 12.34 ps quantization
+  limit, so finer counts would not show.
+- **Reading several RFSoC harmonics at once** (7.1, item 3): 2-3.5x on the white floor,
+  measured, but it needs new fabric (one NCO and filter per harmonic per channel), and it
+  lowers only the floor below about 1 s, where the RFSoC already beats the board. Nothing in
+  the campaign's 1 min to 1 h band moves.
+- **An active GPS splitter wider than 4 ways.** Already decided (section 6).

@@ -21,6 +21,15 @@ then the ZYT (12), the TM-4 (8) and the Rb (13, free-running).  CAUTION: the loc
 follow GPS, so at long tau their noise is not independent and the three-cornered hat, which
 assumes it is, can underestimate it there.  The Rb is the one independent reference.
 
+hat2 (2026-12-11, hat2.py): REFS gained the HP 10811B (10), the second free-running unit;
+the first hat (hat_best) keeps the four references it was published with (OLD_REFS).  After
+it, every pair goes onto one 100 ms grid, the HP's and the Rb's linear frequency drift is
+removed (estimated against the TF, the ZYT and the TM-4), and the hat is redone two ways with
+Greenhall-edf error bars: "own" (the quietest references, GPSDOs allowed: what differs from
+unit to unit) and "total" (a GPSDO against both free-running references: against true time).
+cov(u - 13, b - 10) over GPSDO pairs gives the GPS part they all share.  Plotted as
+fig12/fig13 (old against new); see hat2.py for why one free-running reference is not enough.
+
 Every quantity is a PAIR, unit u minus reference r (night.py's pair(): input time, timed
 by the core's timestamps, 10 ms bins with centroids), r in REFS.  Then the three-cornered hat
 splits each pair's variance: at each tau (or frequency) the hat uses the two references, other
@@ -52,10 +61,13 @@ BOARD = os.path.join(HERE, "..", "..", "gateware", "board")
 sys.path.insert(0, NIGHTDIR)
 sys.path.insert(0, BOARD)
 import chunkio                                          # noqa: E402
+import hat2 as H2                                       # noqa: E402
 import night as N                                       # noqa: E402
 
 RUN = os.path.join(BOARD, "gpsdo_units_20261209", "roof_20261210")
-REFS = (11, 12, 8, 13)
+REFS = (11, 12, 8, 13, 10)        # pairs are formed against these; 10 (the HP) for hat2
+OLD_REFS = (11, 12, 8, 13)        # the first hat (hat_best) as published, unchanged
+GPSDO_REFS = (8, 11, 12)          # the GPSDOs whose pairs give the shared GPS part (hat2)
 START = "2026-12-10T23:40Z"
 END = "2026-12-11T06:52Z"           # the TM-4 to Auto Survey at 06:52:57Z (SETTINGS_TESTS.md)
 CYCLE = N.CYCLE
@@ -102,7 +114,7 @@ def chunk(fn):
         m = len(xf) // 10 * 10
         out["pairs"]["%d-%d" % (a, r)] = dict(
             t_mid=off + float(ts.mean()), y=float(c[0]) * 1e-12, empty=float(empty),
-            slips=slips, spikes=spikes,
+            slips=slips, spikes=spikes, npts=len(xf),
             dev=N.devs(xf, 100.0, SHORT_TAUS),
             psd=None if p is None else p.astype(np.float64),
             t100=ts[:m].reshape(-1, 10).mean(axis=1), x100=xf[:m].reshape(-1, 10).mean(axis=1))
@@ -139,7 +151,7 @@ def hat_best(curves, getter):
         return None if v is None else np.array([np.nan if q is None else q for q in v], dtype=float) ** 2
     out, used = {}, {}
     for u in range(1, 14):
-        refs = [r for r in REFS if r != u]
+        refs = [r for r in OLD_REFS if r != u]
         cands = []
         for i, b in enumerate(refs):
             for c in refs[i + 1:]:
@@ -230,15 +242,18 @@ def main():
         P = np.mean([r["psd"] for r in rs if r["psd"] is not None], axis=0)
         fo, po, no = N.logbin(f, P)
         res["short"][k] = dict(n=len(rs), taus=list(SHORT_TAUS), dev=d, psd=[fo, po],
+                               npts=int(np.median([r.get("npts", 6000) for r in rs])),
                                slips=int(sum(r["slips"] for r in rs)), spikes=int(sum(r["spikes"] for r in rs)),
                                empty=float(np.mean([r["empty"] for r in rs])))
     # the main session joined: long taus, PSD, phase
     T_main = None
+    series = {}
     for k in keys:
         segs = [(x["pairs"][k]["t100"], x["pairs"][k]["x100"]) for x in M1 if k in x["pairs"]]
         if len(segs) < 10:
             continue
         t, x, mis = join(segs)
+        series[k] = (t, x)
         span = t[-1] - t[0]
         # onto a uniform 100 ms grid (the boundary gaps, ~0.5 s, interpolated)
         g = np.arange(t[0], t[-1], 0.1)
@@ -276,12 +291,58 @@ def main():
         anyk = next(iter(C))
         res["hat"][part] = dict(taus=C[anyk]["taus"], adev=a, tdev=t_, adev_refs=ua,
                                 f=C[anyk]["psd"][0], psd=p, psd_refs=up)
+    hat_two(res, series, M1[0]["off"])
     # temperatures
     tf = os.path.join(run, "temps.txt")
     if os.path.exists(tf):
         res["temps"] = N.temps(tf)
     json.dump(res, open(os.path.join(HERE, arg(5) or "roof.json"), "w"))
     summary(res)
+
+
+def hat_two(res, series, off):
+    """The second hat (hat2.py): every pair on one 100 ms grid, the free-running references'
+    linear frequency drift removed (estimated against the GPSDOs, which have none), then the
+    hat by rule "own" (the quietest pair of references, GPSDOs allowed: each unit's own part)
+    and rule "total" (a GPSDO against both free-running references: against true time), with
+    error bars; and the part the GPSDOs share, cov(u - 13, b - 10)."""
+    ok = [k for k in series if res["long"][k]["worst_join_ps"] < 10e3]
+    span = max(series[k][0][-1] - series[k][0][0] for k in ok)
+    ok = [k for k in ok if series[k][0][-1] - series[k][0][0] >= 0.95 * span]   # one common grid
+    t0 = max(series[k][0][0] for k in ok)
+    t1 = min(series[k][0][-1] for k in ok)
+    G = np.arange(t0, t1, 0.1)
+    X = {k: np.interp(G, *series[k]) for k in ok}                     # ps
+    tt = G - G.mean()
+
+    def ser(a, b):
+        k, kr = "%d-%d" % (a, b), "%d-%d" % (b, a)
+        return X[k] if k in X else (-X[kr] if kr in X else None)
+    q = {}
+    for r in H2.FREE:
+        cs = [np.polyfit(tt, ser(u, r), 2)[0] for u in GPSDO_REFS if ser(u, r) is not None]
+        q[r] = float(np.median(cs)) if cs else 0.0
+    for k in X:
+        a, b = (int(v) for v in k.split("-"))
+        X[k] = X[k] + (q.get(a, 0.0) - q.get(b, 0.0)) * tt ** 2
+    taus = sorted({round(float(v), 1) for v in N.FC.taus_log(1.0, (t1 - t0) / 3)})
+    C = {k: dict(dev=N.devs(X[k], 10.0, taus)) for k in X}
+    out = dict(long=dict(taus=taus, npts=len(G), t0=t0 + off, t1=t1 + off, pairs=sorted(X),
+                         drift_per_day={str(r): -2 * q[r] * 1e-12 * 86400 for r in H2.FREE}),
+               short=dict(taus=list(SHORT_TAUS)))
+    S = res["short"]
+    npts = int(np.median([c["npts"] for c in S.values()]))
+    nrec = int(np.median([c["n"] for c in S.values()]))
+    out["short"].update(npts=npts, nrec=nrec)
+    for rule in ("own", "total"):
+        for kind in ("adev", "tdev"):
+            out["long"]["%s_%s" % (rule, kind)] = H2.hat_ci(
+                C, lambda c, kind=kind: c["dev"][kind], taus, 10.0, len(G), 1, kind, REFS, rule)
+            out["short"]["%s_%s" % (rule, kind)] = H2.hat_ci(
+                S, lambda c, kind=kind: c["dev"][kind], SHORT_TAUS, 100.0, npts, nrec, kind, REFS, rule)
+    out["long"]["common"] = H2.gps_common({k: v * 1e-12 for k, v in X.items()}, 10.0, taus,
+                                          GPSDO_REFS, len(G))
+    res["hat2"] = out
 
 
 def summary(res):
@@ -301,6 +362,29 @@ def summary(res):
             u, nm(u), fmt(s[0] if s else None), fmt(s[6] if len(s) > 6 else None),
             fmt(l.get(10.0)), fmt(l.get(100.0)), fmt(l.get(1000.0)),
             fmt(min(l.items(), key=lambda kv: abs(kv[0] - 3000))[1] if l else None)))
+    if "hat2" in res:
+        L2 = res["hat2"]["long"]
+        fmt = lambda v: "%8.1e" % v if v else "       -"
+        print("\nhat2, ADEV at 10 / 100 / 1000 / ~3000 s: own (quietest refs) | total (refs 10, 13);"
+              " <x = upper bound.  Free refs' drift /day: %s" % L2["drift_per_day"])
+        for u in range(1, 14):
+            row = []
+            for rule in ("own", "total"):
+                d = L2["%s_adev" % rule].get(str(u))
+                if not d:
+                    row.append("   -" * 4)
+                    continue
+                cells = []
+                for tau in (10.0, 100.0, 1000.0, 3000.0):
+                    j = int(np.argmin([abs(t - tau) for t in L2["taus"][:len(d["est"])]]))
+                    cells.append(fmt(d["est"][j]) if d["est"][j] else ("<%7.1e" % d["ub"][j] if d["ub"][j] else fmt(None)))
+                row.append(" ".join(cells))
+            print("  %2d %-30s %s | %s" % (u, nm(u)[:30], row[0], row[1]))
+        c = L2["common"].get("adev", {})
+        if c:
+            print("  shared GPS part (%d pairs):" % L2["common"]["pairs"], " ".join(
+                fmt(c["est"][j]) if c["est"][j] else "<%7.1e" % c["ub"][j]
+                for j in [int(np.argmin([abs(t - tau) for t in L2["taus"]])) for tau in (10.0, 100.0, 1000.0, 3000.0)]))
     print("\nagainst 11 (TF), main session from START to END: mean y, drift /day, worst chunk-join misfit ps")
     for u in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13):
         k = "%d-11" % u
