@@ -167,6 +167,33 @@ method: [`analysis/roof_20261210/`](analysis/roof_20261210/) (`roof.py`, `plot_r
 
 ![Rev B's floor under each unit on the roof, ADEV](analysis/floor_compare_revb/floor_revb_adev_roof.png)
 
+#### After the TM-4's survey: Dec 11, 03:40 to 07:13 PST (11:40Z to 15:13Z)
+
+The second stretch with nothing changed: 3.5 h, after the TM-4 finished its survey and went to
+Static by itself (01:39 PST) and after the TM4313's serial messages were put back as it came
+(02:14 PST). The BG7TBL green+silver keeps its extra NMEA and UBX messages, which made no
+difference to its 10 MHz (`nmea_check.txt`, fig. 10). Made by `roof.py` with OUT `roof_b.json`
+and `ROOF_JSON=roof_b.json plot_roof.py` (figures `*_b.png`).
+
+![Allan deviation of each unit alone, after the TM-4's survey](analysis/roof_20261210/fig2_adev_b.png)
+
+![Each unit's time error against the TF-GNSSDO-10, after the TM-4's survey](analysis/roof_20261210/fig5_time_error_b.png)
+
+![Each unit's frequency against the TF-GNSSDO-10, after the TM-4's survey](analysis/roof_20261210/fig1_freq_wander_b.png)
+
+- **The TM-4 in Static is 5-8 times quieter than it was in Dynamic** at every tau: 4.3e-11 at 1 s
+  (2.0e-10 before), 1.2e-11 at 10-100 s, and 7e-13 at 3000 s, near the ZYT's 5e-13. Its time
+  error stays within 28 ns peak to peak of the TF for the 3.5 h.
+- **The ZYT and the TF stay the quietest:** about 5e-12 at 1 s. The TM-4 and the ZYT move
+  together against the TF (fig. 5, middle): that shared wander is the TF's own.
+- **The TM4313** is a little noisier than in the first stretch (9e-11 at 100 s, against 5e-11).
+  Its four large jumps were all before this stretch (01:00 to 03:03 PST); at 05:56 PST it moved
+  only -0.8 then +0.6 ppb, with no PPS lost.
+- **The BG7TBL green+silver still walks off,** about 250 ns an hour, as it has every hour since
+  it locked.
+- **Unit 9's channel is clean in this stretch** (6e-12 at 1 s, against 7e-9 when it chattered).
+- **The Amazon unit's frequency still jumps:** one step of about 1.4 us in phase at 05:52 PST.
+
 #### The antennas and the sky
 
 These come from the receivers' own serial logs (`sky.py`). The LB Mini's come from its u-blox
