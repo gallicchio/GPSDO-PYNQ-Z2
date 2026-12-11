@@ -98,7 +98,10 @@ VISITC = "#f6dfa4"
 
 # Settings changes (SETTINGS_TESTS.md): a dashed line at each; no stability figure crosses one.
 CHANGES = [(dt.datetime(2026, 12, 11, 6, 52, 57, tzinfo=dt.timezone.utc).timestamp(),
-            "TM-4 to Auto Survey")]
+            "TM-4 to Auto Survey"),
+           (dt.datetime(2026, 12, 11, 7, 15, 38, tzinfo=dt.timezone.utc).timestamp(), "extra NMEA (1, 7)"),
+           (dt.datetime(2026, 12, 11, 7, 34, 1, tzinfo=dt.timezone.utc).timestamp(), "UBX on 7"),
+           (dt.datetime(2026, 12, 11, 9, 39, 39, tzinfo=dt.timezone.utc).timestamp(), "TM-4 Static (survey done)")]
 
 
 def shade_visits(ax):
