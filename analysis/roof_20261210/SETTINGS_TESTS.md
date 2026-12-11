@@ -155,3 +155,4 @@ Everything goes through `gateware/board/pynq_ssh.sh`. Each change also gets a
 | 2026-12-11 07:15:39 | BG7TBL g+s (7) | `$PUBX,40,GST,0,1,0,0,0,0*5A`, `$PUBX,40,GRS,0,1,0,0,0,0*5C`: GST and GRS on | both appear, once a second |
 | 2026-12-11 07:15:57 | TM4313 (1) | `$PCAS03,,,,,,,,,,,,,1*1F` | ignored |
 | 2026-12-11 07:16:14 | TM4313 (1) | `$PCAS03,1,0,1,1,1,0,1,1,0,0,,,0,1,,,,0*33`: GST on (field 14) | `$GNGST` once a second, nothing else changed |
+| 2026-12-11 07:21:24 | TM4313 (1), BG7TBL g+s (7), TF (11) | read-only identity queries: `$PCAS06,1*1A`; the UBX MON-VER poll `B5 62 0A 04 00 00 0E 34` (8 binary bytes, once); `product`, `fw` | `HW=ATGM332D`; u-blox 7, firmware 1.00 (59842), protocol 14.00; TF-GNSSDO-10, firmware 1.0.4. The BG7's NMEA went on without a gap. The before/after check covers this poll too |

@@ -170,7 +170,16 @@ method: [`analysis/roof_20261210/`](analysis/roof_20261210/) (`roof.py`, `plot_r
 #### The antennas and the sky
 
 These come from the receivers' own serial logs (`sky.py`). The PLL-GPSDO boards and the Amazon
-unit are not logged.
+unit are not logged. Each receiver has its own antenna, all on one steel sheet:
+
+- The TM-4: the large white cone antenna bought with it.
+- The ZYT: the white UFO-shaped antenna.
+- The two LBE-1421s: medium-sized u-blox multi-band pucks.
+- The LB Mini: the small antenna that came with it (Leo Bodnar logo).
+- All the others: small generic magnetic antennas.
+
+So C/N0 compares antenna and receiver together. The receivers and the serial commands that work
+are in [`GPSDO_UNITS.md`](GPSDO_UNITS.md#gnss-receivers-antennas-and-serial-commands-roof-2026-12-11).
 
 ![Where each receiver puts its antenna: means, hourly means, 95 % ellipses, and heights](analysis/roof_20261210/fig6_positions.png)
 

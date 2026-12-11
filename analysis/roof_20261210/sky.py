@@ -51,6 +51,14 @@ UNITS = [("tm4313", 1, "TM4313", SLOT[0]),
          ("tf_gnssdo", 11, "TF-GNSSDO-10", SLOT[5]),
          ("zyt_samsung_bnc", 12, "ZYT (its fixed survey)", INK)]
 SKY_UNITS = ["zyt_samsung_bnc", "tm4313", "bg7tbl_green_silver", "lbe1421_drone", "lbe1421_cart"]
+# Receivers (read from the units 2026-12-11, or the manual) and antennas (Jason, 2026-12-11)
+RECEIVER = {"zyt_samsung_bnc": "Samsung UCCM-LPK", "tm4313": "ATGM332D (CASIC)",
+            "bg7tbl_green_silver": "u-blox 7", "lbe1421_drone": "u-blox (inferred)",
+            "lbe1421_cart": "u-blox (inferred)", "tm4": "12-channel GPS", "tf_gnssdo": "not named"}
+ANTENNA = {"zyt_samsung_bnc": "white UFO antenna", "tm4313": "small magnetic antenna",
+           "bg7tbl_green_silver": "small magnetic antenna", "lbe1421_drone": "u-blox puck antenna",
+           "lbe1421_cart": "u-blox puck antenna", "tm4": "large white cone antenna",
+           "tf_gnssdo": "small magnetic antenna"}
 PST = dt.timezone(dt.timedelta(hours=-8), "PST")
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": "#c3c2b7", "axes.labelcolor": INK,
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False,
@@ -306,7 +314,7 @@ def fig_sky(D):
         sc = ax.scatter(np.radians(a[o, 1]), 90 - a[o, 0], c=a[o, 2], s=2.2, cmap=CNO, vmin=15, vmax=50,
                         lw=0)
         systems = sorted({r[1] for r in s})
-        ax.set_title("%s\n%s, %d satellites" % (label_of(name), "+".join(
+        ax.set_title("%s: %s,\n%s; %s, %d satellites" % (label_of(name), RECEIVER[name], ANTENNA[name], "+".join(
             {"GP": "GPS", "BD": "BeiDou", "GB": "BeiDou", "GL": "GLONASS", "GA": "Galileo"}.get(x, x)
             for x in systems), len({(r[1], r[2]) for r in s})), fontsize=8.5, pad=12)
     # the last panel: elevation against C/N0, each receiver's median
@@ -326,7 +334,7 @@ def fig_sky(D):
     ax.set_ylabel("median C/N0 (dB-Hz)")
     ax.set_xlim(0, 90)
     ax.legend(loc="lower right", fontsize=7)
-    ax.set_title("C/N0 against elevation, each receiver\n(each reports C/N0 its own way)")
+    ax.set_title("C/N0 against elevation, each receiver\n(antennas differ, and each receiver reports C/N0 its own way)")
     if sc is not None:
         cax = fig.add_axes([0.14, 0.045, 0.42, 0.013])
         cb = fig.colorbar(sc, cax=cax, orientation="horizontal")
@@ -335,7 +343,7 @@ def fig_sky(D):
     t1 = max(r[0] for n in SKY_UNITS for r in D[n]["sky"])
     fig.suptitle("The sky over the Parsons roof, %s to %s PST: every tracked satellite's track, "
                  "one point per 30 s, coloured by C/N0.\nCentre = overhead; rings at 60° and 30° "
-                 "elevation.  Each receiver has its own antenna, under a cardboard box.\nThe empty region to the north is "
+                 "elevation.  Each receiver has its own antenna (named above each panel), under a cardboard box.\nThe empty region to the north is "
                  "normal at 34° N: GPS orbits are inclined 55°, so no GPS satellite passes there." % (
                      when(t0)[0].strftime("%b %d %H:%M"), when(t1)[0].strftime("%b %d %H:%M")),
                  x=0.02, y=0.995, ha="left", fontsize=9.5)
