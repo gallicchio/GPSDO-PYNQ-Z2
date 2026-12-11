@@ -1,0 +1,32 @@
+494 chunks in 599 s; unreadable: none
+main session cont_20261210T224001Z: 7.18 h
+  cont_20261210T224001Z  494 chunks  fifo 1.2  22:40 - 06:58 UTC
+
+unit alone (hat): ADEV at 10 ms / 1 s (short); 10 s / 100 s / 1000 s / 3000 s (long)
+   1 TM4313                              3.9e-10  6.4e-12 |  2.3e-11  4.8e-11  1.0e-11  3.0e-12
+   2 PLL-GPSDO BG7TBL tape               4.1e-10  2.2e-11 |  4.0e-11  3.6e-11  2.1e-11  1.9e-11
+   3 LBE-1421 drone                      2.6e-10  4.7e-11 |  1.1e-10  8.8e-11  4.5e-11  1.7e-11
+   4 PLL-GPSDO BG7TBL no tape            4.1e-10  2.0e-11 |  1.1e-10  4.5e-11  1.2e-11  9.9e-12
+   5 LBE-1421 cart                       2.6e-10  5.0e-11 |  6.9e-11  1.2e-10  9.3e-11  5.5e-11
+   6 Amazon knob screen                  2.6e-10  1.3e-10 |  7.3e-10  2.3e-09  1.6e-09  6.8e-10
+   7 BG7TBL GPSDO green+silver 2019      5.7e-10  8.0e-12 |  8.1e-12  1.9e-11  2.7e-11  1.3e-11
+   8 Spectrum Instruments TM-4           3.7e-10  2.0e-10 |  9.4e-11  5.7e-11  1.3e-11  5.8e-12
+   9 PLL-GPSDO BG7TBL black box          3.0e-09  7.2e-09 |  1.6e-08  3.2e-08  3.0e-08  1.7e-08
+  10 HP 10811B                           5.4e-09  4.4e-11 |  3.3e-12  5.6e-12  3.3e-11  9.1e-11
+  11 TF-GNSSDO-10 IRIG-B                 2.6e-10  5.2e-12 |  5.1e-12  1.6e-11  1.0e-11  5.5e-12
+  12 ZYT GPSDO 2019 (Samsung) BNC        2.9e-10  5.1e-12 |  3.2e-12  7.5e-12  1.1e-12  1.6e-12
+  13 FE-5680A Rb                         1.0e-09  1.2e-11 |  1.5e-12        -  1.5e-12  2.8e-12
+
+against 11 (TF), main session from START to END: mean y, drift /day, worst chunk-join misfit ps
+   1 TM4313                             -6.543e-14  +1.54e-11  1039.9
+   2 PLL-GPSDO BG7TBL tape              +1.956e-11  -1.83e-10  964.3
+   3 LBE-1421 drone                     +4.334e-12  -5.65e-11  4305.7
+   4 PLL-GPSDO BG7TBL no tape           -5.033e-12  +1.26e-11  3163.6
+   5 LBE-1421 cart                      +1.308e-11  -5.62e-11  2921.4
+   6 Amazon knob screen                 -7.208e-10  -8.01e-10  40284.8
+   7 BG7TBL GPSDO green+silver 2019     -7.074e-11  +1.07e-10  372.5
+   8 Spectrum Instruments TM-4          -6.133e-14  +2.59e-11  7126.2
+   9 PLL-GPSDO BG7TBL black box         -3.998e-09  +1.14e-07  49601.4
+  10 HP 10811B                          +2.464e-09  +3.07e-09  465.6
+  12 ZYT GPSDO 2019 (Samsung) BNC       +8.276e-13  +2.46e-11  426.2
+  13 FE-5680A Rb                        -1.843e-09  +5.20e-11  451.9

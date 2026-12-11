@@ -77,6 +77,35 @@ test that day.
 24 h windows let each LBE see a whole day's temperature cycle. Windows of the same length, at the
 same time of day, keep the two LBEs comparable.
 
+## Extra NMEA messages (2026-12-11 07:15Z)
+
+Jason asked for any helpful NMEA messages the units can give, with a before-and-after check of
+the 10 MHz. All are text, sent like the TM-4's command, and held in RAM only: a power cycle
+undoes them.
+
+- **TM4313 (1), a CASIC receiver:** GLL and VTG off (RMC and GGA carry the same), GST on.
+  - The gain: its 9600-baud port averaged 82 % full and skipped whole seconds (3576-3597 GGA an
+    hour). Now it has room.
+  - Undo: `$PCAS03,1,1,1,1,1,1,1,1,0,0,,,0,0,,,,0*32`.
+- **BG7TBL green+silver (7), a u-blox:** GST (the receiver's own position-error estimate) and
+  GRS (each satellite's range residual) on, through `$PUBX,40`.
+  - `$PUBX,40` is a text command, so no binary bytes enter the stream its own processor may read.
+  - Undo: `$PUBX,40,GST,0,0,0,0,0,0*5B`, `$PUBX,40,GRS,0,0,0,0,0,0*5D`.
+- **Not changed:**
+  - The LBE-1421s: their NMEA passes through Leo Bodnar's own processor, and the PLL/FLL tests
+    are coming.
+  - The TM-4, the ZYT and the TF: no NMEA on their ports.
+  - UBX TIM-TP, the u-blox PPS's sawtooth correction, would be the most useful binary message
+    for the paper. It puts binary bytes in the BG7TBL's stream, so it waits for Jason.
+- **The check:** units 1 and 7, 05:15-07:15Z against 07:17-09:17Z, each against the TF:
+  - frequency and time error;
+  - short-tau ADEV;
+  - PPS;
+  - GGA once a second.
+
+  The untouched units are the control. If anything moved, the undo goes out and the stretch
+  becomes its own segment.
+
 ## How each change is sent
 
 Everything goes through `gateware/board/pynq_ssh.sh`. Each change also gets a
@@ -121,3 +150,8 @@ Everything goes through `gateware/board/pynq_ssh.sh`. Each change also gets a
 | UTC | Unit | Change | Reply / check |
 |---|---|---|---|
 | 2026-12-11 06:52:57 | TM-4 (8) | `#07,3`, Auto Survey | `#50,1` at 06:52:57.853; `#57` 0 → 3 at 06:52:59.4. Still Time Valid (`#61,1`), phase lock (`#80,9`), no alarms (`#65,0,0,0`). |
+| 2026-12-11 07:15:07 | TM4313 (1), BG7TBL g+s (7) | read-only queries: `$PCAS06,0*1B`, `$PUBX,00*33` | `SW=URANUS5,V5.3.0.0` (CASIC); a `$PUBX,00` position (u-blox): both ports reach their receivers |
+| 2026-12-11 07:15:38 | TM4313 (1) | `$PCAS03,1,0,1,1,1,0,1,1*02`: GLL and VTG off (its 9600 port was ~82 % full and dropped epochs) | GLL and VTG gone, GGA every second |
+| 2026-12-11 07:15:39 | BG7TBL g+s (7) | `$PUBX,40,GST,0,1,0,0,0,0*5A`, `$PUBX,40,GRS,0,1,0,0,0,0*5C`: GST and GRS on | both appear, once a second |
+| 2026-12-11 07:15:57 | TM4313 (1) | `$PCAS03,,,,,,,,,,,,,1*1F` | ignored |
+| 2026-12-11 07:16:14 | TM4313 (1) | `$PCAS03,1,0,1,1,1,0,1,1,0,0,,,0,1,,,,0*33`: GST on (field 14) | `$GNGST` once a second, nothing else changed |

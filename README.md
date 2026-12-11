@@ -131,7 +131,65 @@ Findings: [`FINDINGS.md`](analysis/baseline_20261210/FINDINGS.md); data and meth
 ### On the roof, GPS-locked (from 2026-12-10)
 
 Recording since 22:36Z on the roof of Parsons, every unit locked within an hour. The plots
-will appear here once there are enough locked hours to show.
+below cover the first 7.2 h with every unit locked and nothing changed: 23:40Z to 06:52Z
+(15:40 to 22:52 PST). At 06:52:57Z the TM-4 was set to Auto Survey, and no plot crosses a
+settings change ([`SETTINGS_TESTS.md`](analysis/roof_20261210/SETTINGS_TESTS.md)). Data and
+method: [`analysis/roof_20261210/`](analysis/roof_20261210/) (`roof.py`, `plot_roof.py`,
+`sky.py`; summary in `roof_summary.txt`).
+
+![Allan deviation of each unit alone (three-cornered hat), GPS-locked on the roof, in three groups](analysis/roof_20261210/fig2_adev.png)
+
+![Time deviation of each unit alone, GPS-locked on the roof](analysis/roof_20261210/fig3_tdev.png)
+
+![Each unit's time error against the TF-GNSSDO-10 over the night, 10 s means](analysis/roof_20261210/fig5_time_error.png)
+
+![Each unit's frequency against the TF-GNSSDO-10, one point a minute, with the thermometers](analysis/roof_20261210/fig1_freq_wander.png)
+
+- **The ZYT and the TF-GNSSDO-10 are the quietest locked units:** ADEV 3-5e-12 at 10 s and
+  1e-12 to 1e-11 at 1000 s.
+- **The TM-4 in Dynamic mode was not.** Its ADEV is about 2e-10 at 1 s, some 40 times the ZYT's,
+  although in the basement, free-running, it was among the quietest from 1 to 30 s.
+  - In Dynamic mode it fixes its position every second, from 5-9 satellites at HDOP 2-5. Its
+    height wandered by 7 m rms, about 25 ns of timing error that its loop has to average out.
+  - Since 06:52Z it is in Static, by Auto Survey; the next plots will show the difference.
+- **Time error over the night:**
+  - The TM4313, the ZYT and the TM-4 stay within about 50 ns of each other.
+  - The BG7TBL green+silver walks off steadily, -1.9 us in 7 h, and is never pulled back: its
+    loop holds frequency, not phase, here (-0.075 ppb against the TF).
+  - The taped PLL-GPSDO board walks +540 ns.
+  - The LBE-1421 cart fell to -800 ns at 16:40 PST and has been climbing back since.
+- **The drone candidates:**
+  - The LBE-1421s are about 5e-11 at 1 s and 1e-10 from 10 to 100 s.
+  - The PLL-GPSDO boards are about 2e-11 at 1 s.
+- **Not trustworthy at long tau:**
+  - The Amazon unit's frequency jumps by up to ±20 ppb from minute to minute.
+  - Unit 9's channel chatters (a loose connection).
+
+![Rev B's floor under each unit on the roof, ADEV](analysis/floor_compare_revb/floor_revb_adev_roof.png)
+
+#### The antennas and the sky
+
+These come from the receivers' own serial logs (`sky.py`). The PLL-GPSDO boards and the Amazon
+unit are not logged.
+
+![Where each receiver puts its antenna: means, hourly means, 95 % ellipses, and heights](analysis/roof_20261210/fig6_positions.png)
+
+![The sky over the roof: every tracked satellite's track, coloured by C/N0, five receivers](analysis/roof_20261210/fig7_sky.png)
+
+![C/N0 against each receiver's own elevation curve, on the sky, and by azimuth below 30 degrees](analysis/roof_20261210/fig8_sky_residual.png)
+
+![Satellites used, HDOP and C/N0 of each receiver over the night](analysis/roof_20261210/fig9_gnss_time.png)
+
+- **Positions:**
+  - Every receiver places its antenna within 1.6 m of the ZYT's surveyed position, and each
+    one's 95 % scatter is a few metres. The real antennas are 10-60 cm apart, so the spread is
+    the receivers' own error.
+  - Heights agree within 4 m, except the TM-4's: 13 m high, with 7 m rms scatter.
+- **The sky:**
+  - All five receivers are 6-9 dB weak toward the ESE (azimuth 90-120 deg) below 30 deg
+    elevation, and somewhat weak to the NE at 30-40 deg. Something on the roof is in the way
+    there.
+  - The empty region to the north is normal at 34 deg N: no GPS satellite passes there.
 
 ## What rev A got wrong
 
