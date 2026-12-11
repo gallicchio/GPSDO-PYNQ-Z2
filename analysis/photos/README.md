@@ -1,0 +1,63 @@
+# The December 2026 set-up, in photos
+
+The originals are Jason's phone photos (`*.jpg`, not in git: 22 MB). The `*_web.jpg` copies are
+reduced for the README. None carries a GPS position.
+
+| photo | when (local, PST) | what |
+|---|---|---|
+| `20261209_144026crop` | 2026-12-09 14:40 | the basement, overhead, no cover |
+| `20261210_150336` | 2026-12-10 15:03 (23:03Z) | the roof of Parsons: the brown-paper cover, in low sun |
+| `20261210_150415` | 2026-12-10 15:04 | the roof, a 360° panorama from beside the set-up |
+| `20261210_152203` | 2026-12-10 15:22 (23:22Z) | the cover opened for airflow, cardboard boxes around the antennas |
+
+## What they show
+
+**One board carries everything.** Everything is on one sheet of steel, about 1.2 × 0.9 m:
+the units, the GPS antennas, the power supplies and the recorder. In the basement it sat on a table;
+on the roof it sits on black rubber mats on the roof membrane. Because it moves as one piece, the
+cabling (`gateware/driver/cabling.py`) did not change between the basement and the roof.
+
+**Basement overhead (2026-12-09), no cover:**
+- **Recorder, in the middle:**
+  - the green rev B board, with the PYNQ-Z2 (red) beside it;
+  - a grey multi-port USB hub to its left, for the serial cables to the units;
+  - the PYNQ's WiFi antenna on a small stand at the top edge.
+- **Cables:** thin tan coax (SMA, RG316-like) runs from every unit into the rev B board's inputs.
+  Most units plug into the board in the middle; the longest cables loop across the sheet.
+- **Units, around the edge:** black and silver boxes, and two small bare green boards (the
+  PLL-GPSDO-PCBAs, with their LEDs) at the lower left. The large black box at the upper right and
+  the silver box with a handwritten label at the right are among the larger units.
+- **Power:** labelled AC adapters ("12V 2.5A", "GPSDO ... AC ADAPTOR") are clustered at the top
+  left, beside a power strip.
+- **GPS antennas, about 13, round the perimeter of the same sheet:**
+  - black pucks, some numbered;
+  - black pucks with mounting ears;
+  - two white domes: a small one at the left, a large one at the lower right.
+  - They are 10-60 cm apart, so they all see nearly the same sky and the same multipath. Each
+    antenna is close to its own unit.
+- **Lab clutter** shows past the edges: a drone frame, a fan base.
+
+**Roof (2026-12-10):**
+- **Site:** the sheet is in the open on the flat roof of Parsons, away from the edges.
+  - A parapet about 1.2 m high runs round the roof.
+  - Near the set-up: a penthouse (the stair or elevator housing), HVAC units, and long ducts on
+    stands.
+  - Beyond: tall eucalyptus trees, and mountains on the northern horizon.
+  - So the sky is open above roughly 10-20° elevation, less towards the penthouse and the trees.
+- **Power:** a yellow extension cord from a roof outlet.
+- **Cover (15:03 PST):** brown kraft paper taped over the whole sheet. In the sun it trapped heat:
+  the LBE-1421s rose 5.4 °C in 15 min.
+- **Cover (15:22 PST, 23:22Z):** cardboard shipping boxes stand over the antennas, weighed down,
+  with the paper draped over them and its sides open for airflow. This was done on the visits of
+  23:12-23:22Z and 23:27-23:36Z: the run notes log the boxes at 23:34Z
+  (`gateware/board/gpsdo_units_20261209/roof_20261210/notes.txt`). A last visit, 00:00-00:08Z, was
+  to unit 9's cable.
+- **Light:** low winter sun from the south-west (about 10° up), with long shadows. The stair
+  closet was expected to shade the set-up within about 30 minutes of these photos.
+
+**Not visible, but worth knowing:**
+- **Thermometers:** five 1-Wire probes are taped on (ambient, the ZYT top, the Vectron cans, the
+  LBE-1421s, the Rb case).
+- **The PurpleAir** station is about 10 m S-SE on the parapet.
+- **Still to come:** an overhead photo with a tape measure and a compass bearing, to place each
+  antenna. Also each antenna cable's length, for the PPS cable delays.

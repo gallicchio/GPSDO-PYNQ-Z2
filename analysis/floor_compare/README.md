@@ -1,5 +1,8 @@
 # Measurement floors: this board (DDMTD) vs the RFSoC 4x2 vs an analog DMTD
 
+**This is rev A's floor (October 2026).** Rev B's, set under the thirteen GPSDOs it measured, is in
+[`../floor_compare_revb/`](../floor_compare_revb/README.md).
+
 2026-10-09 (GPSDO-PYNQ-Z2 README 45.25); the long end from N3b, 2026-10-10
 (45.27). `floor_compare_adev.png` and `floor_compare_tdev.png`, from
 `floor_compare.py` (the numbers) and `floor_plot.py` (the figures).
