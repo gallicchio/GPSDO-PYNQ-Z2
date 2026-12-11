@@ -3,13 +3,16 @@
 GPS (antennas under cardboard boxes), recorded edge by edge by week_record.py.  The locked
 counterpart of the basement baseline (../baseline_20261210/), and the same analysis.
 
-    python3 roof.py [RUN_DIR] [MAIN_SESSION] [START]   # -> roof.json + a summary
+    python3 roof.py [RUN_DIR] [MAIN_SESSION] [START] [END]   # -> roof.json + a summary
     python3 plot_roof.py                               # -> the figures
 
 RUN_DIR defaults to gateware/board/gpsdo_units_20261209/roof_20261210; MAIN_SESSION is the
 longest unbroken session there.  START (UTC, default 2026-12-10T23:40Z, after the last unit
 locked at 23:37Z) is where the stability analysis (short, long, the hats, the time error)
-begins; the frequency against time (y) keeps every chunk, lock-in included.
+begins; the frequency against time (y) keeps every chunk, lock-in included.  END (UTC, same
+format, default 2026-12-11T06:52Z) is where it stops: the TM-4, one of the references, was set
+to Auto Survey at 06:52:57Z (SETTINGS_TESTS.md), so no data set crosses a settings change.
+"-" for START or END keeps the default; END "none" runs to the last chunk.
 
 Changes from baseline.py: REFS starts with the TF (11), the analysis's reference on the roof,
 then the ZYT (12), the TM-4 (8) and the Rb (13, free-running).  CAUTION: the locked GPSDOs all
@@ -52,6 +55,7 @@ import night as N                                       # noqa: E402
 RUN = os.path.join(BOARD, "gpsdo_units_20261209", "roof_20261210")
 REFS = (11, 12, 8, 13)
 START = "2026-12-10T23:40Z"
+END = "2026-12-11T06:52Z"           # the TM-4 to Auto Survey at 06:52:57Z (SETTINGS_TESTS.md)
 CYCLE = N.CYCLE
 SHORT_TAUS = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0)
 NFFT = 4096
@@ -203,10 +207,14 @@ def main():
         res["y"][k] = dict(t=[p[0] for p in pts], y=[p[1] for p in pts], s=[p[2] for p in pts])
     # short taus: the main session's chunks averaged (variances), PSD averaged
     M = sorted((x for x in got if x["session"] == main_s), key=lambda x: x["n"])
-    start = sys.argv[3] if len(sys.argv) > 3 else START
+    start = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != "-" else START
+    end = sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] != "-" else END
     t_start = calendar.timegm(time.strptime(start, "%Y-%m-%dT%H:%MZ"))
-    M1 = [x for x in M[1:] if x["pairs"] and min(p["t_mid"] for p in x["pairs"].values()) - 30 >= t_start]
+    t_end = None if end == "none" else calendar.timegm(time.strptime(end, "%Y-%m-%dT%H:%MZ"))
+    M1 = [x for x in M[1:] if x["pairs"] and min(p["t_mid"] for p in x["pairs"].values()) - 30 >= t_start
+          and (t_end is None or max(p["t_mid"] for p in x["pairs"].values()) + 30 <= t_end)]
     res["start"] = t_start
+    res["end"] = t_end
     f = np.arange(1, NFFT // 2 + 1) * (100.0 / NFFT)
     for k in keys:
         rs = [x["pairs"][k] for x in M1 if k in x["pairs"]]
@@ -290,7 +298,7 @@ def summary(res):
             u, nm(u), fmt(s[0] if s else None), fmt(s[6] if len(s) > 6 else None),
             fmt(l.get(10.0)), fmt(l.get(100.0)), fmt(l.get(1000.0)),
             fmt(min(l.items(), key=lambda kv: abs(kv[0] - 3000))[1] if l else None)))
-    print("\nagainst 11 (TF), main session from START: mean y, drift /day, worst chunk-join misfit ps")
+    print("\nagainst 11 (TF), main session from START to END: mean y, drift /day, worst chunk-join misfit ps")
     for u in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13):
         k = "%d-11" % u
         if k in res["long"]:

@@ -62,8 +62,9 @@ REF = 11
 FREE = (10, 13)                                     # free-running: the HP and the Rb
 SPAN = "%s to %s PST" % (when(R["sessions"][0]["first"])[0].strftime("%H:%M"),
                          when(R["sessions"][-1]["last"])[0].strftime("%H:%M"))
+END = R.get("end")                                  # the stability analysis stops here
 MSPAN = "%s to %s PST" % (when(max(MAIN["first"], START))[0].strftime("%H:%M"),
-                          when(MAIN["last"])[0].strftime("%H:%M"))
+                          when(min(MAIN["last"], END or MAIN["last"]))[0].strftime("%H:%M"))
 
 
 def label(u):
@@ -95,9 +96,17 @@ VISITS = [(_u(23, 12), _u(23, 22)), (_u(23, 27), _u(23, 36)), (_u(0, 0), _u(0, 8
 VISITC = "#f6dfa4"
 
 
+# Settings changes (SETTINGS_TESTS.md): a dashed line at each; no stability figure crosses one.
+CHANGES = [(dt.datetime(2026, 12, 11, 6, 52, 57, tzinfo=dt.timezone.utc).timestamp(),
+            "TM-4 to Auto Survey")]
+
+
 def shade_visits(ax):
     for a, b in VISITS:
         ax.axvspan(when(a)[0], when(b)[0], color=VISITC, lw=0, zorder=0)
+    for t, what in CHANGES:
+        x = when(t)[0]
+        ax.axvline(x, color=MUTED, lw=0.8, ls="--", zorder=1)
 
 
 def shade_gaps(ax):
