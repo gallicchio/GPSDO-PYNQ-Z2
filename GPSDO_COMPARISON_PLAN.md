@@ -3,6 +3,11 @@
 Written 2026-11-26, after rev B's first two days on the bench (`REVC_NOTES.md`,
 `analysis/revb_*`). It is meant to be followed, then corrected as it meets reality.
 
+**Since then:** the campaign ran as [`CAMPAIGN_202612.md`](CAMPAIGN_202612.md) (a basement baseline,
+then the roof with an antenna per unit). The remaining measurements, from 2026-12-11, are in
+[`PAPER_PLAN.md`](PAPER_PLAN.md). That plan replaces the 10811B as phase 1's source: its output
+crosses twice per transition (`PAPER_PLAN.md` section 3).
+
 ## 0. In one page
 
 **The questions**, in Jason's words:
