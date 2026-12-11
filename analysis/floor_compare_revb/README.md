@@ -99,9 +99,10 @@ Read off the lower panels and the tables below:
     sits 1.6x under the black one.
 - **The floor may be pessimistic.** C3 predicts about 5 ps per transition, averaged over offsets,
   for a source with no 5 MHz component, against ~10 ps for this one. Whether a unit's output
-  has such a component is not known channel by channel. So for a clean unit, the true floor
-  could be up to about 1.8x below the black line at short tau. C3's test, a clean source
-  into two channels, has not been run.
+  has such a component is now known: only the two green PLL-GPSDO boards (units 2 and 4) carry
+  it ([`../../PAPER_PLAN.md`](../../PAPER_PLAN.md) section 3, from `parity_units.py`). So for
+  the other units the true floor could be up to about 1.8x below the black line at short tau.
+  C3's test, a clean source into two channels, is test F1 there.
 - **Inputs differ.** A unit whose own output drives the input differently could raise its own
   channel's short-tau noise. The HP 10811B's 15x is either that or its own noise: nothing here
   separates them.
