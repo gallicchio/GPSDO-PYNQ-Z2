@@ -15,7 +15,10 @@ Prices are in US dollars as paid. "Item" is the listed price. "Paid" adds this i
 discount or shipping where the receipt makes them separable. Order numbers, payment details and
 addresses are left out.
 
-Results from the campaign will be added as columns once the roof run is analysed.
+Results from the campaign will be added as columns once the roof run is analysed. They are meant to
+answer two questions, separately:
+1. Which GPSDOs are worth it, and what does extra money get you?
+2. Which are the best for operating on a drone and on a mobile cart?
 
 ## Purchases: the thirteen on the board
 
@@ -51,7 +54,8 @@ Notes:
   - Subtotal $1,623.00, sales tax $146.07, total $1,769.07.
 - (e) **ZYT:** one box. The listing gives it one 10 MHz sine output, two 10 MHz LVTTL/CMOS outputs
   and a 1 PPS. The bench notes list its BNC output (square, on channel 12) and its SMA output (sine,
-  not connected) as two rows, but they are the same unit.
+  not connected) as two rows because the RFSoC tests in DroneSDR `GPSDO-comparison` treated the two
+  outputs as separate units. Physically they are one unit.
 
 ## Specifications
 
