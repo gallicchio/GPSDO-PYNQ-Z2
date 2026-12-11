@@ -169,8 +169,9 @@ method: [`analysis/roof_20261210/`](analysis/roof_20261210/) (`roof.py`, `plot_r
 
 #### The antennas and the sky
 
-These come from the receivers' own serial logs (`sky.py`). The PLL-GPSDO boards and the Amazon
-unit are not logged. Each receiver has its own antenna, all on one steel sheet:
+These come from the receivers' own serial logs (`sky.py`). The LB Mini's come from its u-blox
+binary messages, logged from 07:37Z (23:37 PST). The PLL-GPSDO boards and the Amazon unit are not
+logged. Each receiver has its own antenna, all on one steel sheet:
 
 - The TM-4: the large white cone antenna bought with it.
 - The ZYT: the white UFO-shaped antenna.
@@ -183,7 +184,7 @@ are in [`GPSDO_UNITS.md`](GPSDO_UNITS.md#gnss-receivers-antennas-and-serial-comm
 
 ![Where each receiver puts its antenna: means, hourly means, 95 % ellipses, and heights](analysis/roof_20261210/fig6_positions.png)
 
-![The sky over the roof: every tracked satellite's track, coloured by C/N0, five receivers](analysis/roof_20261210/fig7_sky.png)
+![The sky over the roof: every tracked satellite's track, coloured by C/N0, six receivers](analysis/roof_20261210/fig7_sky.png)
 
 ![C/N0 against each receiver's own elevation curve, on the sky, and by azimuth below 30 degrees](analysis/roof_20261210/fig8_sky_residual.png)
 
@@ -193,12 +194,15 @@ are in [`GPSDO_UNITS.md`](GPSDO_UNITS.md#gnss-receivers-antennas-and-serial-comm
   - Every receiver places its antenna within 1.6 m of the ZYT's surveyed position, and each
     one's 95 % scatter is a few metres. The real antennas are 10-60 cm apart, so the spread is
     the receivers' own error.
+  - The LB Mini's scatter is the smallest, 0.26 by 0.20 m (and 0.3 m in height). It is a
+    stationary-model u-blox M8 holding its position, not surveying.
   - Heights agree within 4 m, except the TM-4's: 13 m high, with 7 m rms scatter.
 - **The sky:**
-  - All five receivers are 6-9 dB weak toward the ESE (azimuth 90-120 deg) below 30 deg
+  - All six receivers are 6-9 dB weak toward the ESE (azimuth 90-120 deg) below 30 deg
     elevation, and somewhat weak to the NE at 30-40 deg. Something on the roof is in the way
     there.
-  - The empty region to the north is normal at 34 deg N: no GPS satellite passes there.
+  - The empty region to the north is normal at 34 deg N: no GPS satellite passes there. The
+    Mini's GLONASS satellites cross part of it.
 
 ## What rev A got wrong
 
