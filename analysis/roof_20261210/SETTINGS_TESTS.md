@@ -22,8 +22,14 @@ difference or a burp.
 - **The TM-4 is already in Dynamic Timing Mode.** Every second it broadcasts `#57,0`, and in the
   manual (Message #57) 0 means Dynamic. It has run that way since before the roof run began.
   - The status line's `#64=4` is Message #64, the oscillator tuning mode: 4 is "fine adjust".
-  - So the useful TM-4 test runs the other way: Static, then back to Dynamic. That needs
-    Jason's yes (below).
+  - Why it was Dynamic: that is the factory default (the manual's set-up list), and on
+    2026-08-28, during the RFSoC tests, Static was set briefly and reverted.
+    `~/DroneSDR/GPSDO-comparison/RFSoC-MTS-GPSDO.md` §17.1 explains why. Plain Static freezes
+    whatever position the unit holds, and the cart came indoors every night. Auto Survey avoids
+    that: it measures the position first, where the antenna is.
+  - **Jason, 2026-12-11: Auto Survey now, and the TM-4 stays in Static from then on, in storage
+    too.** He can't see it being used any other way. Whether a 24 h Dynamic test is worth
+    running later is for later.
 - **The ZYT:** Locked, TFOM 0-1, FFOM 0 ("PLL stabilized"), EFC about +50.5 %.
 
 ## The rule: no data mixed across a change
@@ -42,7 +48,8 @@ difference or a burp.
 
 ## Schedule (UTC)
 
-This gives the roof three untouched days first, as PAPER_PLAN.md's week 1 asks. Times may move
+This gives the roof three untouched days first, as PAPER_PLAN.md's week 1 asks; the TM-4,
+changed on the first morning, is the exception. Times may move
 to fit Jason's roof visits, but the antenna-off holdover pairs should not include the unit under
 test that day.
 
@@ -52,7 +59,7 @@ test that day.
 | LBE drone (3) in FLL | 2026-12-14 00:00 | 2026-12-15 00:00 | 24 h | the cart (5) stays in PLL as the control |
 | LBE cart (5) in FLL | 2026-12-15 01:00 | 2026-12-16 01:00 | 24 h | the drone (3) back in PLL; the 1 h gap keeps the two transients apart |
 | ZYT (12) in holdover | 2026-12-16 02:00 | 2026-12-16 14:00 | 12 h | the night's cooling (18:00-06:00 local); then the recovery |
-| TM-4 (8) in Static | 2026-12-16 16:00 | 2026-12-17 16:00 | 24 h | if Jason agrees: Auto Survey first (~3 h), then Static by itself |
+| TM-4 (8) to Static, for good | 2026-12-11 06:53 | not restored (Jason) | | Auto Survey (~2.8 h), then Static by itself. The TM-4's record splits here: Dynamic before, Static from 2 h after the switch. It leaves the hat's references until then. A 24 h Dynamic test may come later. |
 
 24 h windows let each LBE see a whole day's temperature cycle. Windows of the same length, at the
 same time of day, keep the two LBEs comparable.
@@ -83,7 +90,7 @@ Everything goes through `gateware/board/pynq_ssh.sh`. Each change also gets a
     written).
   - The holdover and recovery show in the loop's own `SYNC:FFOM?`, `SYNC:TFOM?`, `LED:GPSL?` and
     EFC readings.
-- **TM-4, timing mode (only with Jason's yes):**
+- **TM-4, timing mode:**
   - `#07,3` starts Auto Survey: 10,000 positions averaged, about 3 h, and then the unit
     switches itself to Static.
   - `#07,0` restores Dynamic. Each is acknowledged by `#50,1`; check `#57` afterwards.
@@ -91,8 +98,13 @@ Everything goes through `gateware/board/pynq_ssh.sh`. Each change also gets a
     acknowledgement.
   - Everything the TM-4 is told goes to its NVRAM. Auto Survey overwrites the stored position
     with the roof's, and the position it held before is lost.
+  - **Once it is moved, it holds the roof's position.** At any new antenna site, run Auto Survey
+    again (`#07,3`) before trusting its time. Each metre of position error is up to about 3.3 ns
+    of time error. Frequency suffers less, but still some, because the error changes as the
+    satellites move. Without GPS (the basement), it makes no difference.
 
 ## Log
 
 | UTC | Unit | Change | Reply / check |
 |---|---|---|---|
+| 2026-12-11 06:52:57 | TM-4 (8) | `#07,3`, Auto Survey | `#50,1` at 06:52:57.853; `#57` 0 → 3 at 06:52:59.4. Still Time Valid (`#61,1`), phase lock (`#80,9`), no alarms (`#65,0,0,0`). |
