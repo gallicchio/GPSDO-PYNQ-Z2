@@ -97,9 +97,25 @@ def revb_floor(kind):
     return t, d, tc, dc, Q["2-1"]["hours"]
 
 
+def revb_cophased(kind, pair="10-1"):
+    """Rev B's one co-phased pair (REVC_NOTES C3), one channel, 10 ms bins throughout: the
+    like-for-like partner of rev A's 2-1."""
+    c = CONT["pairs"][pair]["bins10ms"][kind]
+    t, d = np.array(c[0]), np.array(c[1])
+    q = LONG["quiet"][pair][kind]
+    tq, dq = np.array(q[0]), np.array(q[1])
+    k, lq = t <= T_JOIN, tq > T_JOIN
+    if kind == "tdev":
+        dq = dq * 1e12
+    else:
+        a_w = float(np.median((d * t)[(t >= 1) & (t <= 100)]))
+        dq = np.sqrt(dq ** 2 + (a_w / tq) ** 2)
+    return np.r_[t[k], tq[lq]], np.r_[d[k], dq[lq]] / S2
+
+
 def reva_floor(kind):
     t, d = np.array(FC["ddmtd_short"]["2-1"][kind][0]), np.array(FC["ddmtd_short"]["2-1"][kind][1])
-    k = t >= 0.0095
+    k = (t >= 0.0095) & (t <= 30.0)        # a single 300 s recording: to T/10, past which it dips
     t, d = t[k], d[k]
     n = FC["ddmtd_logs"]["overnight_20261009T1714Z"]["2-1"][kind]
     t2, d2 = np.array(n[0]), np.array(n[1])
@@ -151,23 +167,28 @@ def figure(kind):
     tb, db, tc, dc, hrs = revb_floor(kind)
     ta, da, ta2, da2 = reva_floor(kind)
     tr, dr = rfsoc_floor(kind)
+    tp, dp = revb_cophased(kind)
     where = ("the basement, no GPS: each unit's own oscillator" if not SUFFIX
              else "the roof, GPS-locked")
-    fig, axs = plt.subplots(2, 3, figsize=(16, 9.6), dpi=130, sharex=True,
+    fig, axs = plt.subplots(2, 3, figsize=(16, 10.2), dpi=130, sharex=True,
                             gridspec_kw=dict(height_ratios=[2.4, 1], hspace=0.06, wspace=0.06))
+    fig.subplots_adjust(top=0.86)
     rows = []
     for col, (gname, us) in enumerate(GROUPS):
         ax, bx = axs[0, col], axs[1, col]
-        hs = []
-        hs += ax.plot(tb, db, color=INK, lw=2.6, zorder=2, label="rev B floor, one channel")
+        hs, hu = [], []
+        hs += ax.plot(tb, db, color=INK, lw=2.6, zorder=2,
+                      label="rev B floor: the median of six pairs, one channel")
         if kind == "adev":
             hs += ax.plot(tc[tc >= 1], dc[tc >= 1], color=INK, lw=1.0, ls="--", zorder=2,
-                          label="rev B floor kept at 10 ms bins, as the references")
-        href = ax.plot(tr, dr, color=RFC, lw=1.4, ls="--", zorder=1,
-                       label="ref.: RFSoC 4x2 null, 10 ms bins")
-        ax.plot(ta, da, color=MUTED, lw=1.2, ls=":", zorder=1)
-        href += ax.plot(ta2, da2, color=MUTED, lw=1.2, ls=":", zorder=1,
-                        label="ref.: rev A floor, a co-phased pair, 10 ms bins")
+                          label="the same at 10 ms bins: compare the thin lines with this")
+        href = ax.plot(tp, dp, color="#5a5953", lw=1.2, zorder=1,
+                       label="rev B's co-phased pair (10-1), 10 ms bins")
+        ax.plot(ta, da, color=MUTED, lw=1.4, ls=":", zorder=1)
+        href += ax.plot(ta2, da2, color=MUTED, lw=1.4, ls=":", zorder=1,
+                        label="rev A's co-phased pair (2-1), 10 ms bins")
+        href += ax.plot(tr, dr, color=RFC, lw=1.4, ls="--", zorder=1,
+                        label="RFSoC 4x2 null, 10 ms bins")
         bx.axhspan(0.3, 3.0, color="#e9e8e1", lw=0, zorder=0)
         bx.axhline(1.0, color=INK, lw=1.2, zorder=1)
         for u in us:
@@ -175,7 +196,7 @@ def figure(kind):
             ok = np.isfinite(v)
             if not ok.any():
                 continue
-            hs += ax.plot(t[ok], v[ok], color=COLOR[u], lw=1.6, marker="o", ms=2.5, zorder=3,
+            hu += ax.plot(t[ok], v[ok], color=COLOR[u], lw=1.6, marker="o", ms=2.5, zorder=3,
                           label="%d  %s" % (u, NAMES[u]) + ("" if long_ok(u) else "  (to 1 s)"))
             f = at(tb, db, t[ok])
             bx.plot(t[ok], v[ok] / f, color=COLOR[u], lw=1.4, marker="o", ms=2.2, zorder=3)
@@ -196,8 +217,11 @@ def figure(kind):
         bx.text(1.0e5, 0.62, "shaded: within 3x of the floor, board-limited", fontsize=7, color=MUTED,
                 ha="right", va="center")
         bx.set_xlabel("averaging time tau (s)")
-        ax.legend(handles=hs + href, loc="lower left" if kind == "adev" else "upper left",
-                  bbox_to_anchor=(0.0, 0.04) if kind == "adev" else None, fontsize=6.8)
+        ax.legend(handles=hu, loc="lower left" if kind == "adev" else "upper left",
+                  bbox_to_anchor=(0.0, 0.04) if kind == "adev" else None, fontsize=7)
+        if col == 0:
+            fig.legend(handles=hs + href, loc="upper left", bbox_to_anchor=(0.07, 0.935), ncol=3,
+                       fontsize=7.5, columnspacing=2.5)
         if col:
             ax.tick_params(labelleft=False); bx.tick_params(labelleft=False)
     axs[0, 0].set_ylabel("overlapping ADEV" if kind == "adev" else "TDEV (ps)")
@@ -211,7 +235,7 @@ def figure(kind):
         "Floor: one oscillator split into four channels, a pair's noise / sqrt 2 = one channel; "
         "4 h unbroken to %d s, then the bench run's %.0f h quiet stretch (20 s means every 5 min).\n%s"
         % (what, where, R["long"][next(iter(R["long"]))]["hours"], T_JOIN, hrs, bw),
-        x=0.07, y=1.0, ha="left", fontsize=10, color=INK)
+        x=0.07, y=1.02, ha="left", fontsize=10, color=INK)
     fn = os.path.join(HERE, "floor_revb_%s%s.png" % (kind, SUFFIX))
     fig.savefig(fn, bbox_inches="tight")
     plt.close(fig)
