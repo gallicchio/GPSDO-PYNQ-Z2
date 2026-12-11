@@ -1,0 +1,110 @@
+# The GPSDOs: what they are, when they were bought, what they cost
+
+The thirteen oscillators on the rev B board in the December 2026 campaign
+([`CAMPAIGN_202612.md`](CAMPAIGN_202612.md)), then the related units that are not in this test.
+Names are the ones in the bench notes (DroneSDR `GPSDO-comparison/GPSDO-PCB-Test-Setup.md`).
+
+Sources:
+- **Bought, from, price:** the order receipts and invoices.
+- **Maker's claims:** the manufacturer's manual where there is one (the TM-4, the HP 10811). For the rest,
+  the seller's listing as saved at the time of purchase. A listing's claims are the seller's, not
+  measurements.
+- **Measured:** our own bench notes and this campaign.
+
+Prices are in US dollars as paid. "Item" is the listed price. "Paid" adds this item's tax, and its
+discount or shipping where the receipt makes them separable. Order numbers, payment details and
+addresses are left out.
+
+Results from the campaign will be added as columns once the roof run is analysed.
+
+## Purchases: the thirteen on the board
+
+| Ch | Unit (bench name) | Maker / model | Bought | From | Item | Paid |
+|---|---|---|---|---|---|---|
+| 1 | TM4313 | TZT "TM4313 GNSS Disciplined OCXO" (the box's own label) | 2021-05-11 | AliExpress, TZT Direct Official Store | $89.86 | $98.39 |
+| 2 | PLL-GPSDO BG7TBL 20190504 tape | BG7TBL PLL-GPSDO-PCBA (bare board) | 2021-05-11 | AliExpress: one from HAM QRPCOM Store, one from Jorge's Electrical Store (a) | $82.54 / $91.96 | $90.38 / $100.66 |
+| 4 | PLL-GPSDO BG7TBL 20190504 no tape | BG7TBL PLL-GPSDO-PCBA (bare board) | 2021-05-11 | the other of the pair (a) | | |
+| 3 | LBE-1421 drone | Leo Bodnar LBE-1421 GPSDO locked clock source | 2025-05-12 | eBay, amrad.io (2 units in one order) | $239.75 | $270.94 |
+| 5 | LBE-1421 cart | Leo Bodnar LBE-1421 | 2025-05-12 | the same order | $239.75 | $270.94 |
+| 6 | Amazon knob screen | "GPSDO Disciplined Oscillator, NEO-6M, ±0.001Hz High Precision" | 2026-09-11 | Amazon, sold by GOOZEEZOO | $89.00 | ≈$97.68 (b) |
+| 7 | BG7TBL GPSDO green+silver 2019 | BG7TBL "10MHz output sine wave GPS disciplined clock GPSDO", with antenna and power supply | 2019-07-24 | eBay, flyxy2015 | $132.89 | $126.24 + shipping share (c) |
+| 8 | Spectrum Instruments TM-4 | Spectrum Instruments TM-4 Intelligent Reference, 10 MHz OCXO Option 1, IRIG-B option | ordered 2016-05-04, invoiced 2016-05-25 | Spectrum Instruments, San Dimas CA (hand delivered) | $1,295.00 (d) | $1,769.07 with accessories (d) |
+| 9 | PLL-GPSDO BG7TBL black box | BG7TBL PLL-GPSDO, boxed ("made by Bg7tbl PLL-GPSDO GPS tame disciplined clock") | 2021-05-11 | AliExpress, HamRadioshop Store | $85.39 | $93.14 |
+| 10 | HP 10811B | HP/Agilent 10811B 10 MHz oven crystal oscillator (no GPS: free-running) | 2026-08-24 | eBay, besttestus ("Tested!") | $103.20 | $113.26 |
+| 11 | TF-GNSSDO-10 IRIG-B module | "GPSDO GPS Disciplined Oscillator NTP Server TF-GNSSDO-10 IRIG-B", with OCXO and antenna | 2022-12-14 | AliExpress, Shenzhen Boss Digital Electronic Co. | $261.15 | $299.39 (incl. GST and delivery) |
+| 12 | ZYT GPSDO 2019 (Samsung) BNC | ZYT GPSDO-3: a Samsung STP 2878 LF (UCCM) GPSDO board in a box with an LCD (e) | 2019-07-24 | eBay, zyt_gps | $240.00 | $240.00 |
+| 13 | FE-5680A Rb | FEI FE-5680A rubidium frequency standard (no GPS: free-running) | 2019-07-15 | eBay, biotech-8866 | $110.00 | $118.00 |
+
+Notes:
+- (a) **The two small green boards** (channels 2 and 4) came from two orders on the same day. Which
+  board came from which order is not known.
+- (b) **Amazon:** the receipt gives tax only for the whole order (9.75 %).
+- (c) **eBay, 2019-07-24:** one order of 13 items from flyxy2015 (BG7TBL's eBay store), including the
+  OCXO distribution amplifier below. Each item was discounted 5 % ($6.65 off here), and the order's
+  $11.87 shipping was not split per item.
+- (d) **TM-4 invoice:**
+  - The TM-4 with 10 MHz OCXO Option 1: $1,195.00. The IRIG-B serial time code output option:
+    $100.00.
+  - Accessories: GPS timing antenna kit with cable and flange mount $185.00, power/control
+    "Y-style" cable $10.00, AC adapter $10.00, premium magnetic mobile GPS antenna $88.00, TM-4
+    breakout board $35.00.
+  - Subtotal $1,623.00, sales tax $146.07, total $1,769.07.
+- (e) **ZYT:** one box. The listing gives it one 10 MHz sine output, two 10 MHz LVTTL/CMOS outputs
+  and a 1 PPS. The bench notes list its BNC output (square, on channel 12) and its SMA output (sine,
+  not connected) as two rows, but they are the same unit.
+
+## Specifications
+
+Maker's claims are as written by the maker or seller, converted to fractional frequency where they
+gave Hz at 10 MHz. "Measured" values are from our own bench notes, 2026-12-09 and 10.
+
+| Ch | Unit | Oscillator | GNSS | Supply | 10 MHz out | PPS out | Interface | Maker's or seller's claims |
+|---|---|---|---|---|---|---|---|---|
+| 1 | TM4313 | Listing: "10MHz SC-cut high stability OCXO". Not confirmed: ours runs much cooler than the OCXO in a public teardown | GPS + BeiDou (its NMEA) | 5 V, 5 W | SMA, sine; measured 2 V p-p into 50 Ω | SMA | 9600 8N1: the GNSS module's NMEA only; micro-USB | ADEV < 5e-12 at 1 s (short term). Tracking GNSS (over 1 day): < 5e-11 at 1 s, < 2e-11 at 10 s, < 1e-11 at 100 s, < 5e-12 at 1000 s, < 2e-12 at 10 000 s |
+| 2, 4 | PLL-GPSDO BG7TBL 20190504 (tape, no tape) | OCXO: Vectron C4600A1-0106B (read off the cans) | GPS (NMEA) | 11.7-12.9 V, ≤ 5 W | SMA, sine, 6 dBm ± 2 dB; measured 2.6 V p-p into 50 Ω | SMA, 3.3 V p-p, 100 ms; coherent with the 10 MHz (measured) | RS-232: GPS NMEA, 9600 | p-p 0.03 Hz at 10 MHz (3e-9), mean 0.0001 Hz (1e-11). ALM LED when off by > 0.1 Hz (1e-8) |
+| 3, 5 | LBE-1421 drone, cart | not identified | GPS (NMEA on its USB CDC port) | 5 V USB | SMA, square, 3.3 V CMOS (OUT2); OUT1 programmable or PPS | SMA (OUT1 in PPS mode), 3.3 V, 100 ms | USB HID (status, settings) + CDC (NMEA) | no manual or listing saved |
+| 6 | Amazon knob screen | not identified | u-blox NEO-6M (per the listing title) | 12 V | BNC, sine | SMA | not checked | "±0.001 Hz" (1e-10 at 10 MHz) |
+| 7 | BG7TBL GPSDO green+silver 2019 | OCXO (not identified) | GPS (NMEA) | 11.7-12.9 V, ≤ 15 W | BNC, sine, 3.3 V p (listing); measured 2.6 V p-p into 50 Ω | BNC, 3.3 V p-p, 100 ms; coherent with the 10 MHz (measured) | RS-232 (DB9): GPS NMEA, 9600 | "accuracy two orders of magnitude better than the OCXO"; 107 × 55 × 122 mm |
+| 8 | Spectrum Instruments TM-4 | OCXO, Option 1 (Spectrum's "standard premium oscillator") | GPS | barrel; 3.2 W after warm-up | BNC, sine; measured 2 V p-p into 50 Ω | BNC, 5 V, 1 ms (FILPPS: from the OCXO) | DB9 control port, 9600 8N1, `#NN` messages | Manual, Option 1: phase noise < −124 / −139 / −149 / −151 / −155 dBc/Hz at 10 Hz / 100 Hz / 1 kHz / 10 kHz / 100 kHz. Short-term stability 1e-11. Long-term (tracking) 1e-12. Holdover 5e-10 per day (6e-9 over temperature). 1 PPS ± 5 ns tracking (sawtooth-corrected), ≤ 1.8 µs over 1 h of holdover after 3 days tracking. MTIE Stratum-1 compliant |
+| 9 | PLL-GPSDO BG7TBL black box | OCXO? (not opened) | GPS (NMEA) | 11.7-12.9 V, ≤ 5 W | BNC, sine, 6 dBm ± 2 dB | BNC, 3.3 V p-p. Without a fix it is NOT coherent with the 10 MHz (measured) | RS-232 on a 3.5 mm jack: GPS NMEA, 9600 | as the boards: p-p 0.03 Hz (3e-9), mean 0.0001 Hz (1e-11), ALM > 0.1 Hz; 138 × 25 × 65 mm |
+| 10 | HP 10811B | Quartz oven oscillator (single oven) | none | 11.0-13.5 V oscillator (30 mA) + 20-30 V oven (≈ 2 W steady) | SMB, sine, 0.55 V rms into 50 Ω (spec); measured 1.56 V p-p | none | none | Manual: aging < 5e-10 per day after 24 h warm-up, < 1e-7 per year. Temperature < 2.5e-9 over 0-71 °C. Within 5e-9 of final 10 min after turn-on. Harmonics < −25 dBc |
+| 11 | TF-GNSSDO-10 IRIG-B module | OCXO (per the listing title) | BeiDou, GPS, GLONASS, Galileo, QZSS (listing); our firmware reports GPS + BeiDou + GLONASS | 12 V | SMA, sine; measured 2.2 V p-p into 50 Ω | SMA, 3.3 V, 100 ms; coherent with the 10 MHz (measured) | 115200 8N1 console; Ethernet (NTP); IRIG-B | no listing saved; firmware 1.0.4 (Nov 2022) |
+| 12 | ZYT GPSDO 2019 (Samsung) | OCXO, in a Samsung STP 2878 LF (UCCM-LPK) GPSDO board | GPS | 10-24 V, typically 12 V / 1 A | 10 MHz sine (SMA) and two LVTTL/CMOS (one on the BNC used here); measured 1.5 V p-p into 50 Ω | yes; coherent with the 10 MHz (measured) | 57600 8N1, Samsung UCCM SCPI console | Seller: "full tested by Agilent 53220A with ex-ref from Trimble"; 5 V antenna |
+| 13 | FE-5680A Rb | rubidium | none | 15-18 V, 11 W steady (27 W peak) | BNC, sine, ≥ 0.5 V rms into 50 Ω; measured 720 mV p-p | 1 µs pulse, only at 2^23 Hz output | RS-232, 9600: set or read the frequency | From a published unit's data (the FEI datasheet is not saved): 1.4e-11/√τ (1-100 s); drift 2e-11 per day, 2e-9 per year; ± 3e-10 over −5 to 50 °C; phase noise −100 / −125 / −145 dBc/Hz at 10 Hz / 100 Hz / 1 kHz; lock in < 5 min at 25 °C |
+
+## First lock on the roof (2026-12-10)
+
+Everything was switched on together at 22:35:50Z, cold, on the roof of Parsons, after a day in
+the basement without GPS. "Locked" means its frequency against the TF-GNSSDO-10 (channel 11) stayed
+within 0.2 ppb for 3 consecutive 60 s chunks. Recording began at 22:40Z, so the first entries are
+upper limits. This is one cold start, not yet the planned power-cycle tests.
+
+| Ch | Unit | Locked by (UTC) | Minutes from power-on |
+|---|---|---|---|
+| 1 | TM4313 | ≤ 22:47 | ≤ 11 |
+| 12 | ZYT GPSDO 2019 (Samsung) | ≤ 22:47 | ≤ 11 |
+| 7 | BG7TBL GPSDO green+silver 2019 | 22:48 | 12 |
+| 8 | Spectrum Instruments TM-4 | 22:59 (its own "phase lock achieved" at 23:07) | 23 (31) |
+| 3 | LBE-1421 drone | 23:00 | 24 |
+| 6 | Amazon knob screen | 23:07 | 31 |
+| 9 | PLL-GPSDO BG7TBL black box | 23:13 | 37 |
+| 2 | PLL-GPSDO BG7TBL 20190504 tape | 23:22 | 46 |
+| 5 | LBE-1421 cart | 23:31 | 55 |
+| 4 | PLL-GPSDO BG7TBL 20190504 no tape | 23:37 | 61 |
+
+The Amazon unit did not stay locked. From 00:05Z it jumped by up to ±13 ppb, and by 03:43Z it was
+11 µs behind the TF.
+
+## Related units, not in this test
+
+| Unit (bench name) | Maker / model | Bought | From | Item | Notes |
+|---|---|---|---|---|---|
+| LB "Mini Precision GPS Reference Clock" | Leo Bodnar Mini Precision GPS Reference Clock | 2021-06-30 | Leo Bodnar Electronics (UK) | £99.00 (≈ $143) | On channel 1 until 2026-12-10, then replaced by the TM4313; its USB stays connected for monitoring. Si5328-based synthesiser; USB HID. One order with the next item, a pulse generator and an IC-9700 reference injection board: £387.97 with £23.97 shipping, no VAT, $560.60 in all |
+| LB "Precision GPS Reference Clock" (2021) | Leo Bodnar Precision GPS Reference Clock | 2021-06-30 | the same order | £150.00 (≈ $217) | BNC output, USB B; USB HID (1dd2:2210); not yet probed |
+| BG7TBL OCXO distro 2018 | BG7TBL "10MHz distribution amplifier OCXO frequency standard, 8 port output" | 2019-07-24 | eBay, flyxy2015 (the same order as channel 7) | $104.17 ($98.96 after the 5 % discount) | A free-running OCXO standard, or a distribution amplifier for an external 10 MHz. 11.7-12.9 V, 12 W max; 8 BNC outputs, 1 V rms (13 dBm). In the office |
+| ZED-F9T (x2) | SparkFun GNSS Timing Breakout, u-blox ZED-F9T | 2022-05-24 | SparkFun | $269.96 each | GNSS timing receivers, not disciplined oscillators: a PPS (adjustable) on SMA. Bought with two L1/L2 helical antennas ($90.95 each); order $790.39 |
+
+One more receipt matches the search: a "Satellite Synchronous Clock Module IRIG-B ... GPS Taming
+Clock NTP Module" (AliExpress, o-discovery Store, 2022-12-14, $178.00, $195.80 with GST). It was
+bought the same day as the TF-GNSSDO-10. Jason has only one unit that can do NTP, the
+TF-GNSSDO-10 on channel 11, so this one was probably never delivered, or someone else has it.
