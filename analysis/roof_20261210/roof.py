@@ -3,7 +3,7 @@
 GPS (antennas under cardboard boxes), recorded edge by edge by week_record.py.  The locked
 counterpart of the basement baseline (../baseline_20261210/), and the same analysis.
 
-    python3 roof.py [RUN_DIR] [MAIN_SESSION] [START] [END]   # -> roof.json + a summary
+    python3 roof.py [RUN_DIR] [MAIN_SESSION] [START] [END] [OUT]   # -> roof.json (or OUT) + a summary
     python3 plot_roof.py                               # -> the figures
 
 RUN_DIR defaults to gateware/board/gpsdo_units_20261209/roof_20261210; MAIN_SESSION is the
@@ -12,7 +12,9 @@ locked at 23:37Z) is where the stability analysis (short, long, the hats, the ti
 begins; the frequency against time (y) keeps every chunk, lock-in included.  END (UTC, same
 format, default 2026-12-11T06:52Z) is where it stops: the TM-4, one of the references, was set
 to Auto Survey at 06:52:57Z (SETTINGS_TESTS.md), so no data set crosses a settings change.
-"-" for START or END keeps the default; END "none" runs to the last chunk.
+"-" for any argument keeps the default; END "none" runs to the last chunk.  OUT (default
+roof.json) names the output, for a later stretch of the run: roof_b.json is 11:40Z on, after the
+TM-4's survey and the TM4313's messages put back (plot it with ROOF_JSON=roof_b.json).
 
 Changes from baseline.py: REFS starts with the TF (11), the analysis's reference on the roof,
 then the ZYT (12), the TM-4 (8) and the Rb (13, free-running).  CAUTION: the locked GPSDOs all
@@ -162,12 +164,13 @@ def hat_best(curves, getter):
 
 
 def main():
-    run = sys.argv[1] if len(sys.argv) > 1 else RUN
+    arg = lambda i: sys.argv[i] if len(sys.argv) > i and sys.argv[i] != "-" else None
+    run = arg(1) or RUN
     sessions = sorted(d for d in glob.glob(os.path.join(run, "cont_*")) if os.path.isdir(d))
     files = []
     for d in sessions:
         files += sorted(glob.glob(os.path.join(d, "chunk_*.npz.bz2")))
-    main_s = sys.argv[2] if len(sys.argv) > 2 else max(
+    main_s = arg(2) or max(
         sessions, key=lambda d: len(glob.glob(os.path.join(d, "chunk_*.npz.bz2"))))
     main_s = os.path.basename(main_s)
     t0 = time.time()
@@ -277,7 +280,7 @@ def main():
     tf = os.path.join(run, "temps.txt")
     if os.path.exists(tf):
         res["temps"] = N.temps(tf)
-    json.dump(res, open(os.path.join(HERE, "roof.json"), "w"))
+    json.dump(res, open(os.path.join(HERE, arg(5) or "roof.json"), "w"))
     summary(res)
 
 

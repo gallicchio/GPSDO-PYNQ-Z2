@@ -35,7 +35,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-R = json.load(open(os.path.join(HERE, "roof.json")))
+# ROOF_JSON=roof_b.json plots a later stretch (roof.py's OUT); its figures get that name's tag
+JSON = os.environ.get("ROOF_JSON", "roof.json")
+TAG = JSON[len("roof"):-len(".json")]                # "" or "_b"
+R = json.load(open(os.path.join(HERE, JSON)))
 FLOOR = json.load(open(os.path.join(HERE, "..", "revb_longrun", "cont_20261126T063133Z.json")))
 NAMES = {int(k): v for k, v in R["names"].items()}
 
@@ -101,7 +104,8 @@ CHANGES = [(dt.datetime(2026, 12, 11, 6, 52, 57, tzinfo=dt.timezone.utc).timesta
             "TM-4 to Auto Survey"),
            (dt.datetime(2026, 12, 11, 7, 15, 38, tzinfo=dt.timezone.utc).timestamp(), "extra NMEA (1, 7)"),
            (dt.datetime(2026, 12, 11, 7, 34, 1, tzinfo=dt.timezone.utc).timestamp(), "UBX on 7"),
-           (dt.datetime(2026, 12, 11, 9, 39, 39, tzinfo=dt.timezone.utc).timestamp(), "TM-4 Static (survey done)")]
+           (dt.datetime(2026, 12, 11, 9, 39, 39, tzinfo=dt.timezone.utc).timestamp(), "TM-4 Static (survey done)"),
+           (dt.datetime(2026, 12, 11, 10, 14, 35, tzinfo=dt.timezone.utc).timestamp(), "TM4313 messages put back")]
 
 
 def shade_visits(ax):
@@ -232,10 +236,13 @@ def fig_wander():
     fig.suptitle("On the roof of Parsons with GPS, %s: each unit's fractional frequency against "
                  "the TF-GNSSDO-10 (11), one point per 60 s chunk, each panel on its own scale "
                  "(1 ppb = 1e-9).\nShaded: not recorded.  Yellow: someone at the board.  %d chunks where "
-                 "the whole recording jumped are left out.  The HP (10) and the Rb (13) run free.  "
-                 "Unit 9's channel chatters (a loose connection)."
-                 % (MSPAN, len(bad)), x=0.06, y=0.955, ha="left", fontsize=10, color=INK)
-    fig.savefig(os.path.join(HERE, "fig1_freq_wander.png"), bbox_inches="tight")
+                 "the whole recording jumped are left out.  The HP (10) and the Rb (13) run free.%s"
+                 % (MSPAN, len(bad), "" if TAG else "  Unit 9's channel chatters (a loose connection)."), x=0.06, y=0.955, ha="left", fontsize=10, color=INK)
+    if TAG:                                         # a later stretch: its own span only
+        lo, hi = when(START - 600)[0], when((END or MAIN["last"]) + 600)[0]
+        for a in fig.axes:
+            a.set_xlim(lo, hi)
+    fig.savefig(os.path.join(HERE, "fig1_freq_wander%s.png" % TAG), bbox_inches="tight")
     plt.close(fig)
 
 
@@ -340,7 +347,7 @@ def fig_psd():
                  "(2 pi 10^7)^2 S_y(f) / (2 pi f)^2." % MSPAN,
                  x=0.06, y=1.03, ha="left", fontsize=9.5, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.94))
-    fig.savefig(os.path.join(HERE, "fig4_psd.png"), bbox_inches="tight")
+    fig.savefig(os.path.join(HERE, "fig4_psd%s.png" % TAG), bbox_inches="tight")
     plt.close(fig)
 
 
@@ -378,7 +385,11 @@ def fig_time_error():
                  "300 MHz and 540 deg at 1.5 GHz.  Yellow: someone at the board." % MSPAN,
                  x=0.06, y=1.03, ha="left", fontsize=9.5, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.94))
-    fig.savefig(os.path.join(HERE, "fig5_time_error.png"), bbox_inches="tight")
+    if TAG:                                         # a later stretch: its own span only
+        lo, hi = when(START - 600)[0], when((END or MAIN["last"]) + 600)[0]
+        for a in fig.axes:
+            a.set_xlim(lo, hi)
+    fig.savefig(os.path.join(HERE, "fig5_time_error%s.png" % TAG), bbox_inches="tight")
     plt.close(fig)
 
 
@@ -412,15 +423,16 @@ def fig_lock_in():
                  "begin.  The TF itself is still settling early on.",
                  x=0.06, y=1.04, ha="left", fontsize=9.5, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.94))
-    fig.savefig(os.path.join(HERE, "fig0_lock_in.png"), bbox_inches="tight")
+    fig.savefig(os.path.join(HERE, "fig0_lock_in%s.png" % TAG), bbox_inches="tight")
     plt.close(fig)
 
 
 if __name__ == "__main__":
-    fig_lock_in()
+    if not TAG:
+        fig_lock_in()
     fig_wander()
-    fig_dev("adev", "fig2_adev.png")
-    fig_dev("tdev", "fig3_tdev.png")
+    fig_dev("adev", "fig2_adev%s.png" % TAG)
+    fig_dev("tdev", "fig3_tdev%s.png" % TAG)
     fig_psd()
     fig_time_error()
     print("wrote fig0-fig5")
