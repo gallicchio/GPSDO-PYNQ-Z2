@@ -65,7 +65,9 @@ while True:
         low = [i + 1 for i, (e, r) in enumerate(zip(edges, ref_edges)) if e < 0.8 * r]
         alert("edges", bool(low), f"CHANNEL(S) {low} LOST EDGES (cable or unit output?) edges={edges}")
         base = sorted(edges)[6]                         # a locked unit's count (the median)
-        high = [i + 1 for i, e in enumerate(edges) if i != 9 and e > 1.05 * base]   # ch 10 (HP) always chatters
+        # ch 10 (HP) always chatters; ch 9 (unit 9) chatters intermittently (~4k extra a minute,
+        # 2026-12-10, even with its cable tightened): alert on it only past 25% extra
+        high = [i + 1 for i, e in enumerate(edges) if i != 9 and e > (1.25 if i == 8 else 1.05) * base]
         alert("chatter", bool(high), f"CHANNEL(S) {high} CHATTERING (extra edges: signal breaking up) edges={edges}")
     if pps:
         if pps < max_pps - 50:
