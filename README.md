@@ -163,7 +163,9 @@ method: [`analysis/roof_20261210/`](analysis/roof_20261210/) (`roof.py`, `plot_r
   - The PLL-GPSDO boards are about 2e-11 at 1 s.
 - **Not trustworthy at long tau:**
   - The Amazon unit's frequency jumps by up to ±20 ppb from minute to minute.
-  - Unit 9's channel chatters (a loose connection).
+  - Unit 9 (the black-box PLL-GPSDO) resets itself in daylight: its 10 MHz drops for ~1.1 s and its PPS
+    for ~5 s together, and its 10 MHz then wanders up to ~1 ppm for 10-30 min. 29 resets on the roof by
+    2026-12-11 15:30 PST, all in daylight. (This was first taken for a loose cable.)
 
 ![Rev B's floor under each unit on the roof, ADEV](analysis/floor_compare_revb/floor_revb_adev_roof.png)
 
