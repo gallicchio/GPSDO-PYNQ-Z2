@@ -166,6 +166,12 @@ How to read the stability plots (figs 2-3):
   lines, hat2's marks and the board's floor. A small key gives the line styles.
 - **Open triangles and circles, on a dotted line:** where the three-cornered hat cannot separate
   a unit from its references, hat2 (below) gives an upper bound (triangle) or a value (circle).
+- **The spectra (fig. 4)** change method at 0.1 Hz. Below it is the whole stretch as one record
+  of 100 ms means; above it are the 10 ms bins, each minute alone. A dotted line joins the two;
+  from 0.05 to 0.4 Hz they agree within 10-20 % for all but the TM4313. Where the hat's estimate
+  goes negative (the Rb at 0.5-12 mHz), an open triangle gives an upper bound: the unit's
+  quietest pair with a free-running unit, S_u <= S_u + S_b. For the Rb and the HP any partner
+  qualifies; for a GPSDO only the HP and the Rb do.
 
 ![How each unit locked after power-on: its frequency offset from the TF, one point a minute](analysis/roof_20261210/fig0_lock_in.png)
 
@@ -176,6 +182,8 @@ How to read the stability plots (figs 2-3):
 ![Time deviation of each unit alone, GPS-locked on the roof, every unit on one plot](analysis/roof_20261210/fig3_tdev_all.png)
 
 ![Time deviation of each unit alone, GPS-locked on the roof, in three groups](analysis/roof_20261210/fig3_tdev.png)
+
+![The frequency noise spectrum of each unit alone, every unit on one plot, each labelled](analysis/roof_20261210/fig4_psd_all.png)
 
 ![The frequency noise spectrum of each unit alone, in three groups](analysis/roof_20261210/fig4_psd.png)
 
@@ -224,6 +232,8 @@ refresh and ends at 60 h, at the first settings test (Dec 14 00:00Z, 16:00 PST D
 
 ![Time deviation of each unit alone, after the TM-4's survey, in three groups](analysis/roof_20261210/fig3_tdev_b.png)
 
+![The frequency noise spectrum of each unit alone, after the TM-4's survey, every unit on one plot](analysis/roof_20261210/fig4_psd_all_b.png)
+
 ![The frequency noise spectrum of each unit alone, after the TM-4's survey](analysis/roof_20261210/fig4_psd_b.png)
 
 ![Each unit's time error against the TF-GNSSDO-10, after the TM-4's survey](analysis/roof_20261210/fig5_time_error_b.png)
@@ -255,11 +265,21 @@ ADEV of each unit alone (the hat), at 1 s (10 ms bins) / 10 s / 100 s / 1000 s /
   separate it, and hat2 bounds it below 1.1-1.8e-12 (the dotted line).
 - **The TM4313's curve is its 01:23 PST jump** (Dec 12): 7e-10 at 10 s and 1e-9 at 100 s. After it, its 10
   MHz came back 1.2 µs (12 whole cycles) behind, while its PPS did not move
-  ([`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md)).
+  ([`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md)). In fig. 5 the jump is cut out and the rest moved back
+  by it, so that its panel keeps the other lab units' scale. It is marked there.
 - **The drone candidates, over a day and a night:**
   - The PLL-GPSDO boards are 2e-11 at 1 s, then 3-10e-11 at 10-100 s and 1-2e-11 at 1000 s.
     The taped one's time error dipped to -550 ns at 13:00 PST Dec 11 and came back. The untaped
     one climbed to +350 ns.
+  - **The LBE-1421s: at night the cart is still the quieter, as in the RFSoC test.** In
+    September (in a tent's shade) the drone unit was 6.4 times noisier at 20 s. On the roof
+    (ADEV against the TF, 3 h windows):
+    - at 20 s, the drone is 1.1-1.4e-10 day and night. The cart is 5-6e-11 at night (2-2.5 times
+      quieter), but 1.8-1.9e-10 from 11:00 to 17:00 PST, in the sun;
+    - at 100 s, the cart is 4.0-4.4e-10 in the day.
+    - That daytime noise is why the cart looks worse over the whole stretch: 905 ns peak to peak
+      of time error against the drone's 302 ns. The drone is not better; it is the same day and
+      night ([`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md), "noisy when warm").
   - The drone LBE-1421 is 5e-11 at 1 s, 1e-10 at 10-100 s and 4e-11 at 1000 s. At 01:58 PST
     Dec 12 its phase stepped by -27 ns, a minute before it missed two PPS pulses.
   - **The cart LBE-1421 is noisy when warm:** 0.05 ppb minute to minute at 17 °C, 0.4-0.7 ppb
@@ -334,8 +354,22 @@ free: it runs 7e-11 low, so its offset to every locked unit passes through 0-100
   the LBE-1421s, the Amazon unit) the pair's noise is 3.5-3.6 ps below about 0.1 ns and 4.0-4.1
   ps by 2-5 ns, then 3.9-4.0 ps to 50 ns. That is about 1.9 ps added in quadrature once the beat
   edges are more than ~1 us apart: the helper's fast (PLL-band) noise stops cancelling, while its
-  slower noise still cancels out to 0.4 ms. (The TM-4 and TM4313 pairs sit 0.3-0.4 ps higher at
-  every offset: their own noise.)
+  slower noise still cancels out to 0.4 ms.
+- **Why unit 7:** it is the old-firmware BG7TBL, which holds frequency but sits 7e-11 low and
+  never pulls its phase back. Every other locked unit holds a fixed phase against the rest, so
+  only unit 7's pairs pass through every offset.
+- **This is about the board, not the oscillators.** At 1 ms (per transition) and 10 ms (per bin)
+  the board's own noise is far above any of these units'.
+- **Some pairs sit higher at every offset.** The ZYT's and TM-4's pairs are 2.6 and 3.1 ps above
+  the others per transition (in quadrature). The TM-4's and TM4313's pairs are 1.5-1.9 ps above
+  per 10 ms bin.
+  - Being flat in offset, this is not the offset effect.
+  - It is probably not the oscillators either: at 10 ms the RFSoC put the TM-4 at 2.3e-11, about
+    0.2 ps.
+  - The cause is not known: each channel's input stage meeting each unit's waveform, or something
+    picked up on those cables. Swapping two units' cables for an hour would tell whether it
+    follows the unit or the channel.
+  - None of it shows from 1 s up, where the ZYT and the TM-4 are the best locked units.
 - **Per transition it is hidden** under unit 7's own ~12 ps.
 - **So a roof pair's floor at 10 ms can be up to about 20 % above the bench's,** whose pairs sat on the
   rising part. Nothing moves in the 1 min-1 h band. F1 should run at two offsets

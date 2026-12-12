@@ -199,11 +199,10 @@ def plot():
         ax.text(COUNT * 1.08, ax.get_ylim()[1] if False else 0.98, "one count (12.34 ps)",
                 transform=ax.get_xaxis_transform(), fontsize=7, color="#898781", va="top")
         ax.axvline(250, color="#898781", lw=0.7, ls="--")
-        ax.text(270, 0.9, "bench pairs: 2-22 counts (25-270 ps)", transform=ax.get_xaxis_transform(),
+        ax.text(270, 0.9 if kind == "tr" else 0.2, "bench pairs: 2-22 counts (25-270 ps)", transform=ax.get_xaxis_transform(),
                 fontsize=7, color="#898781", va="top")
         ax.set_xscale("log")
         ax.set_xlim(0.25, 6e4)
-        ax.set_xlabel("|phase offset| between the two inputs (ps)")
         sec = ax.secondary_xaxis("top", functions=(lambda d: d * 8.1e-3, lambda s: s / 8.1e-3))
         sec.set_xlabel("time between the two beat edges (us)", fontsize=7.5, color="#898781")
         sec.tick_params(labelsize=7, colors="#898781")
@@ -213,20 +212,29 @@ def plot():
     axs[0].legend(fontsize=7, loc="upper left")
     t0 = time.strftime("%b %-d %H:%M", time.gmtime(calendar.timegm(time.strptime(R["start"], "%Y-%m-%dT%H:%MZ"))
                                                      - 8 * 3600))
-    fig.suptitle("Noise of unit 7's pairs against their phase offset: unit 7 drifts 250 ns/h against the locked "
-                 "units, so each pair sweeps every offset every 24 min (roof, from %s PST, %d minutes)"
-                 % (t0, R["chunks"]), x=0.06, ha="left", fontsize=9.5)
-    note = dict(transform=None, fontsize=7, color="#5f5e58", va="bottom", linespacing=1.2,
-                bbox=dict(boxstyle="round,pad=0.35", fc="#fcfcfb", ec="#d9d9d4", lw=0.7))
-    note["transform"] = axs[0].transAxes
-    axs[0].text(0.98, 0.03, "mostly unit 7's own channel, ~12 ps; toward 50 ns the\npartner's share falls: each "
-                "value there interpolates\ntwo of its transitions", ha="right", **note)
-    note["transform"] = axs[1].transAxes
-    axs[1].text(0.02, 0.97, "from ~0.1 to ~3 ns the noise rises: about 1.9 ps added in\nquadrature once the beat "
-                "edges are over ~1 us apart\n(the helper's fast noise stops cancelling).  TM-4 and\n"
-                "TM4313 pairs sit higher at every offset: their own noise", ha="left",
-                **{**note, "va": "top"})
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.suptitle("The board's own noise against the phase offset between its two inputs: does a pair's floor depend "
+                 "on how far apart they sit?  (roof, %d minutes from %s PST)" % (R["chunks"], t0),
+                 x=0.06, ha="left", fontsize=10)
+    box = dict(fontsize=7, color="#3d3c38", linespacing=1.2,
+               bbox=dict(boxstyle="round,pad=0.35", fc="#fcfcfb", ec="#d9d9d4", lw=0.7))
+    axs[0].text(0.98, 0.03, "mostly unit 7's own channel, ~12 ps; toward 50 ns the partner's\nshare falls: each value "
+                "there interpolates two of its transitions", transform=axs[0].transAxes, ha="right", va="bottom",
+                **box)
+    axs[0].set_ylim(top=13.35)                          # room for the notes above the data
+    axs[1].set_ylim(top=5.15)
+    axs[0].text(0.98, 0.97, "ZYT, TM-4: 2.6 and 3.1 ps more,\nthe same at every offset", transform=axs[0].transAxes,
+                ha="right", va="top", **box)
+    axs[1].text(0.02, 0.97, "what to take from it: from ~0.1 to ~3 ns apart the noise rises by\nabout 1.9 ps (in "
+                "quadrature): once the two beat edges are over ~1 us\napart, the helper's fast noise stops cancelling. "
+                "So a roof pair's\nfloor at 10 ms is up to ~20 % above the bench's (pairs within\n0.3 ns). Nothing "
+                "changes from 1 min to 1 h.", transform=axs[1].transAxes, ha="left", va="top", **box)
+    axs[1].text(0.98, 0.03, "TM-4, TM4313: 1.5-1.9 ps more at every offset, so not\nthe offset; the ZYT's extra "
+                "averages away in 10 ms bins", transform=axs[1].transAxes, ha="right", va="bottom", **box)
+    for ax in axs:
+        ax.set_xlabel("|phase offset| between the two inputs (ps)\nunit 7 runs 7e-11 low (its pre-2020 firmware), so it "
+                      "passes every locked unit's\nphase at 250 ns/h: each of its pairs sweeps every offset every 24 min",
+                      fontsize=8.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(os.path.join(HERE, "fig14_offset_sweep.png"), bbox_inches="tight")
 
 

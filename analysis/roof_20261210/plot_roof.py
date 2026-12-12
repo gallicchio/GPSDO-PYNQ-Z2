@@ -58,6 +58,7 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": "#c3c2b7", "axes.labelcol
                      "axes.titlecolor": INK, "legend.frameon": False, "legend.fontsize": 7.5,
                      "figure.facecolor": "#fcfcfb", "axes.facecolor": "#fcfcfb",
                      "savefig.facecolor": "#fcfcfb"})
+SUNC = "#eda100"
 PST = dt.timezone(dt.timedelta(hours=-8), "PST")
 when = lambda t: [dt.datetime.fromtimestamp(float(x), PST) for x in np.atleast_1d(t)]
 PROBES = {"1C28": "ambient (table)", "3A28": "ZYT top", "0E28": "Vectron cans (2, 4)",
@@ -117,7 +118,11 @@ def pair_y(u, r):
 # jiggled, the boxes over the antennas, unit 9's cable tightened.
 _u = lambda h, m: dt.datetime(2026, 12, 10 + (h < 12), h, m, tzinfo=dt.timezone.utc).timestamp()
 VISITS = [(_u(23, 12), _u(23, 22)), (_u(23, 27), _u(23, 36)), (_u(0, 0), _u(0, 8))]
-VISITC = "#f6dfa4"
+VISITC = "#e4dcf2"                       # lilac, so that it is not taken for the sun
+
+
+def visits_in(t0, t1):
+    return any(b > t0 and a < t1 for a, b in VISITS)
 
 
 # Settings changes (SETTINGS_TESTS.md): a dashed line at each; no stability figure crosses one.
@@ -243,15 +248,18 @@ def fig_wander():
         axT.plot(when(mt[km]), mT[km], color=INK, lw=0.8, ls=":", label="outside air, Open-Meteo")
     if ks.any():
         axS = axT.twinx()
-        axS.fill_between(when(st[ks]), 0, sS[ks], color="#eda100", alpha=0.2, lw=0)
+        axS.fill_between(when(st[ks]), 0, sS[ks], color=SUNC, alpha=0.2, lw=0)
         axS.set_ylim(0, 1000)
         axS.set_ylabel("sun W/m2", fontsize=7, color=MUTED)
         axS.spines["right"].set_visible(True)
         axS.tick_params(labelsize=7)
     axT.set_ylabel("deg C")
     hh, ll = axT.get_legend_handles_labels()
-    hh += [Patch(color=SHADE), Patch(color=VISITC)]
-    ll += ["not recorded", "someone at the board"]
+    if ks.any():
+        hh.append(Patch(color=SUNC, alpha=0.2)); ll.append("sun on a flat surface\n(W/m2, right scale)")
+    hh.append(Patch(color=SHADE)); ll.append("not recorded")
+    if visits_in(max(MAIN["first"], START), min(MAIN["last"], END or MAIN["last"])):
+        hh.append(Patch(color=VISITC)); ll.append("someone at the board")
     axT.legend(hh, ll, loc="center left", bbox_to_anchor=(1.04, 0.5), fontsize=7)
     axT.set_title("Thermometers")
     time_axis(axT, max(MAIN["first"], START), min(MAIN["last"], END or MAIN["last"]))
@@ -474,36 +482,112 @@ def fig_dev(kind, fn):
 
 
 # ---------------------------------------------------------------------------
-def fig_psd():
+PSD_JOIN = 0.1          # Hz: below, the whole stretch as one record of 100 ms means; above, 10 ms bins
+
+
+def pair_psd(a, b, fl):
+    """S_y(f) of the pair a-b over the whole stretch, on the grid fl; None if the pair is missing
+    or its phase was not followed across the chunk joins."""
+    for k in ("%d-%d" % (a, b), "%d-%d" % (b, a)):
+        c = R["long"].get(k)
+        if c and c.get("psd") and c.get("worst_join_ps", 1e9) < JOIN_OK:
+            f, v = (np.asarray(q, float) for q in c["psd"])
+            return np.exp(np.interp(np.log(fl), np.log(f), np.log(v)))
+    return None
+
+
+def psd_bound(u):
+    """Where the hat cannot separate unit u (its estimate comes out negative), an upper bound:
+    its quietest pair with a unit whose noise is independent of its own, S_u <= S_(u-b) =
+    S_u + S_b.  For the HP and the Rb every partner qualifies; for a GPSDO only the two
+    free-running units do (in a pair of GPSDOs the GPS part they share cancels)."""
+    fl = np.array(R["hat"]["long"]["f"])
+    S = [v for v in (pair_psd(u, b, fl) for b in ([b for b in NAMES if b != u] if u in FREE else FREE))
+         if v is not None]
+    return np.nanmin(np.vstack(S), axis=0) if S else np.full(len(fl), np.nan)
+
+
+def psd_series(u):
+    """Unit u's spectrum: the long record below PSD_JOIN (the hat's value, else the bound), then
+    the 10 ms bins.  (f, S, what): what 0 = the hat, 2 = an upper bound, -1 nothing; a nan
+    between the two parts."""
     H = R["hat"]
     fs, fl = np.array(H["short"]["f"]), np.array(H["long"]["f"])
+    F, S, W = [], [], []
+    if long_ok(u):
+        pl = arr(H["long"]["psd"].get(str(u), [None] * len(fl))) ** 2     # the hat keeps sqrt(S_y)
+        ub = psd_bound(u)
+        for f, a, b in zip(fl, pl, ub):
+            if f < PSD_JOIN:
+                F.append(f)
+                S.append(a if np.isfinite(a) else b)
+                W.append(0 if np.isfinite(a) else (2 if np.isfinite(b) else -1))
+    F.append(np.nan); S.append(np.nan); W.append(-1)
+    ps = arr(H["short"]["psd"].get(str(u), [None] * len(fs))) ** 2
+    for f, a in zip(fs, ps):
+        if f >= PSD_JOIN:
+            F.append(f); S.append(a); W.append(0 if np.isfinite(a) else -1)
+    return np.array(F), np.array(S), np.array(W)
+
+
+def draw_psd(ax, u, ls="-", lw=1.3, ms=5, label=None):
+    """The hat's values as a line; upper bounds as open triangles, joined to each other and to the
+    line by a dotted line; and a dotted line from the long record's last point to the 10 ms bins'
+    first.  Returns (f, S, what)."""
+    f, v, w = psd_series(u)
+    y = np.where(w == 0, v, np.nan)
+    ax.plot(f, y, color=COLOR[u], lw=lw, ls=ls, zorder=3, label=label)
+    lone = [j for j in range(len(f)) if w[j] == 0 and (j == 0 or w[j - 1] != 0) and (j == len(f) - 1 or w[j + 1] != 0)]
+    ax.plot(f[lone], v[lone], "o", ms=2.5, color=COLOR[u], zorder=3)          # a hat value between two bounds
+    dot = dict(color=COLOR[u], lw=1.0, ls=(0, (1.2, 1.6)), zorder=2)
+    fin = np.isfinite(v)
+    for j in range(len(f) - 1):
+        if fin[j] and fin[j + 1] and (w[j] == 2 or w[j + 1] == 2):
+            ax.plot(f[j:j + 2], v[j:j + 2], **dot)
+    k = int(np.where(np.isnan(f))[0][0])
+    a = [j for j in range(k) if fin[j]]
+    b = [j for j in range(k + 1, len(f)) if fin[j]]
+    if a and b:
+        ax.plot([f[a[-1]], f[b[0]]], [v[a[-1]], v[b[0]]], **dot)
+    ax.plot(f[w == 2], v[w == 2], "v", ms=ms, mfc="#fcfcfb", mec=COLOR[u], mew=1.2, zorder=3)
+    return f, v, w
+
+
+def slope_guides(ax):
+    """Three-quarters of a decade long, in the empty lower left, so that neither they nor their
+    labels touch a curve or an axis.  Returns the artists."""
+    fk = np.array([1.2e-4, 1.2e-4 * 10 ** 0.75])
+    out = []
+    for alpha, txt in ((2, "f^2  white PM"), (0, "f^0  white FM"), (-1, "f^-1  flicker FM"),
+                       (-2, "f^-2  random-walk FM")):
+        g = 1.6e-25 * (fk / fk[0]) ** alpha
+        out += ax.plot(fk, g, color=MUTED, lw=0.9, zorder=0)
+        out.append(ax.text(fk[1] * 1.15, g[1], txt, fontsize=6.5, color=MUTED, ha="left", va="center"))
+    return out
+
+
+PSD_KEY = [("dotted: the two methods joined", dict(color="#0b0b0b", lw=1.0, ls=(0, (1.2, 1.6)))),
+           ("\u25bd upper bound where the hat cannot separate\nthe unit: its quietest pair with a free-running unit",
+            dict(color="#0b0b0b", ls="none", marker="v", mfc="none", ms=5))]
+
+
+def fig_psd():
     fig, axs = plt.subplots(1, 3, figsize=(15, 5.6), dpi=130, sharey=True)
     for col, (gname, us) in enumerate(GROUPS):
         ax = axs[col]
         for u in us:
-            ps = arr(H["short"]["psd"].get(str(u), [None] * len(fs))) ** 2     # the hat keeps sqrt(S_y)
-            pl = arr(H["long"]["psd"].get(str(u), [None] * len(fl))) ** 2
-            lo = (fl < 0.1) & long_ok(u)
-            f = np.r_[fl[lo], np.nan, fs[fs >= 0.1]]
-            p = np.r_[pl[lo], np.nan, ps[fs >= 0.1]]
-            ax.plot(f, p, color=COLOR[u], lw=1.3, zorder=3,
-                    label=label(u) + ("" if long_ok(u) else "  (above 0.1 Hz only)"))
-        # The slope guides: three-quarters of a decade long, in the empty lower left, so that neither
-        # they nor their labels touch a curve or an axis
-        fk = np.array([1.2e-4, 1.2e-4 * 10 ** 0.75])
-        for alpha, txt in ((2, "f^2  white PM"), (0, "f^0  white FM"), (-1, "f^-1  flicker FM"),
-                           (-2, "f^-2  random-walk FM")):
-            g = 1.6e-25 * (fk / fk[0]) ** alpha
-            ax.plot(fk, g, color=MUTED, lw=0.9, zorder=0)
-            ax.text(fk[1] * 1.15, g[1], txt, fontsize=6.5, color=MUTED, ha="left", va="center")
+            draw_psd(ax, u, label=label(u) + ("" if long_ok(u) else "  (above 0.1 Hz only)"))
+        slope_guides(ax)
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlim(3e-5, 60); ax.set_ylim(1e-27, 1e-12)
-        devplot.mark_split(ax, 0.1, "the whole stretch\n(100 ms means)", "10 ms bins,\neach minute",
+        devplot.mark_split(ax, PSD_JOIN, "the whole stretch\n(100 ms means)", "10 ms bins,\neach minute",
                            INK, MUTED, fontsize=7, y=0.955, span=2.6)
         grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
         ax.set_title(gname)
         ax.set_xlabel("Fourier frequency f (Hz)")
-        ax.legend(loc="upper right", fontsize=7, bbox_to_anchor=(1.0, 0.83))
+        ax.add_artist(ax.legend(loc="upper right", fontsize=7, bbox_to_anchor=(1.0, 0.83)))
+        if col == 0:
+            devplot.style_key(ax, [], "upper left", INK, fontsize=6.5, extra=PSD_KEY)
     axs[0].set_ylabel("S_y(f), fractional frequency PSD (1/Hz)\n"
                       "at 10 MHz, S_phi(f) = (2 pi 10^7)^2 S_y(f) / (2 pi f)^2", fontsize=8.5)
     fig.suptitle("The spectrum of each unit's frequency wander, alone (three-cornered hat), linear drift removed, "
@@ -513,11 +597,73 @@ def fig_psd():
     plt.close(fig)
 
 
+def fig_psd_all():
+    """Every unit's spectrum on one axes, labelled on its trace (labels.py), as fig_dev_all."""
+    import labels
+    fig, ax = plt.subplots(figsize=(13, 8.4), dpi=130)
+    curves, texts, colors, ranges, marks = {}, {}, {}, {}, {}
+    tm4 = " (Dynamic)" if TAG == "" else " (Static)"
+    for gi, (gname, us) in enumerate(GROUPS):
+        for u in us:
+            f, v, w = draw_psd(ax, u, ls=GROUP_LS[gi], lw=1.5)
+            curves[u] = (f, v)
+            texts[u] = "%d  %s%s%s" % (u, SHORT[u], tm4 if u == 8 else "", "" if long_ok(u) else " (above 0.1 Hz)")
+            colors[u] = COLOR[u]
+            ranges[u] = (None, None) if long_ok(u) else (PSD_JOIN, None)
+            if (w == 2).any():
+                marks[u] = (f[w == 2], v[w == 2])
+    avoid = slope_guides(ax)
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlim(3e-5, 60); ax.set_ylim(1e-27, 1e-12)
+    grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
+    ax.set_xlabel("Fourier frequency f (Hz)")
+    ax.set_ylabel("S_y(f), fractional frequency PSD (1/Hz)\n"
+                  "at 10 MHz, S_phi(f) = (2 pi 10^7)^2 S_y(f) / (2 pi f)^2")
+    avoid += devplot.mark_split(ax, PSD_JOIN, "the whole stretch as one\nrecord (100 ms means)",
+                                "10 ms bins, each\nminute alone", INK, MUTED, fontsize=8, y=0.955, span=3.2)
+    avoid.append(devplot.style_key(ax, [("drone candidates", "-"), ("lab GPSDOs and the Rb", "--"),
+                                        ("the others", "-.")], "lower right", INK, extra=PSD_KEY))
+    if marks:
+        u = 13 if 13 in marks else max(marks, key=lambda q: len(marks[q][0]))
+        curves["ub"], texts["ub"], colors["ub"] = marks[u], "upper bounds", MUTED
+    ax.set_title("The spectrum of each unit's frequency wander, alone (three-cornered hat), linear drift removed, "
+                 "on the roof: %s" % MSPAN, loc="left", fontsize=10.5, color=INK)
+    fig.tight_layout()
+    labels.place(ax, curves, texts, colors, ranges=ranges, avoid=avoid)
+    fig.savefig(os.path.join(HERE, "fig4_psd_all%s.png" % TAG), bbox_inches="tight")
+    plt.close(fig)
+
+
 # ---------------------------------------------------------------------------
+def cut_jumps(t, x, thr=300.0):
+    """Steps of more than thr ns between neighbouring 10 s means (the TM4313's lost cycles): the
+    minutes around each are cut out and everything after it is moved back by the step, so that
+    the rest of the trace stays on the same scale as the other units.  -> x, [(time, step ns)]."""
+    t, x = np.asarray(t, float), np.array(x, float)
+    ev = []
+    for i in np.where(np.abs(np.diff(x)) > thr)[0]:
+        if ev and t[i] - ev[-1][1] < 600:
+            ev[-1][1] = t[i + 1]
+        else:
+            ev.append([t[i], t[i + 1]])
+    out = []
+    for ta, tb in ev:
+        before = (t >= ta - 780) & (t < ta - 180)
+        after = (t > tb + 300) & (t <= tb + 900)
+        if before.sum() < 5 or after.sum() < 5:
+            continue
+        step = np.nanmedian(x[after]) - np.nanmedian(x[before])
+        x[(t >= ta - 180) & (t <= tb + 300)] = np.nan
+        x[t > tb + 300] -= step
+        out.append((ta, step))
+    return x, out
+
+
 def fig_time_error():
     fig, axs = plt.subplots(1, 3, figsize=(15, 5.2), dpi=130)
     for col, (gname, us) in enumerate(GROUPS):
         ax = axs[col]
+        room = False
         for u in us:
             if u == REF:
                 k, s, lab = "12-%d" % REF, -1.0, "11 TF minus 12 ZYT"
@@ -532,15 +678,28 @@ def fig_time_error():
             else:
                 x = s * np.array(c["x10_ps"]) / 1e3
                 x = x - x[0]
+                x, jumps = cut_jumps(c["t10"], x)
+                tr = mtransforms.blended_transform_factory(ax.transData, ax.transAxes)
+                for ta, step in jumps:
+                    ax.axvline(when(ta)[0], color=COLOR[u], lw=0.8, ls=(0, (2, 2)), zorder=1)
+                    ax.text(when(ta + 1800)[0], 0.975, "%s: %+.0f ns here (%.0f cycles\nlost), cut out, the rest moved\n"
+                            "back by it" % (SHORT[u], step, -step / 100), transform=tr, fontsize=6.5, color=INK,
+                            ha="left", va="top")
+                if jumps:
+                    lab += ", %d jump%s cut out" % (len(jumps), "s" if len(jumps) > 1 else "")
+                    room = True
             ax.plot(when(c["t10"]), x, color=COLOR[u], lw=1.0,
-                    label="%s  (p-p %.3g ns)" % (lab, np.ptp(x)))
+                    label="%s  (p-p %.3g ns)" % (lab, np.nanmax(x) - np.nanmin(x)))
         grid(ax)
         shade_visits(ax)
+        if room:                                     # headroom for the note on the jump
+            lo, hi = ax.get_ylim()
+            ax.set_ylim(lo, hi + 0.3 * (hi - lo))
         ax.set_title(gname)
         time_axis(ax, max(MAIN["first"], START), min(MAIN["last"], END or MAIN["last"]))
         ax.set_xlabel("PST")
         hh, ll = ax.get_legend_handles_labels()
-        if col == 0:
+        if col == 0 and visits_in(START, END or MAIN["last"]):
             hh.append(Patch(color=VISITC)); ll.append("someone at the board")
         ax.legend(hh, ll, loc="upper left", fontsize=6.5)
     axs[0].set_ylabel("time error against the TF (ns)\n1 ns = 108 deg at 300 MHz, 540 deg at 1.5 GHz",
@@ -706,6 +865,7 @@ if __name__ == "__main__":
     fig_dev_all("adev", "fig2_adev_all%s.png" % TAG)
     fig_dev_all("tdev", "fig3_tdev_all%s.png" % TAG)
     fig_psd()
+    fig_psd_all()
     fig_time_error()
     if "hat2" in R:
         fig_hat_methods("adev", "fig12_hat_adev%s.png" % TAG)

@@ -46,11 +46,11 @@ baseline (2026-12-10, 816 chunks).
 | 3, 5 LBE-1421 | GGA stamped at x.90 s; +20-24 ppb/°C; the cart unit is 10x noisier minute to minute at 30 °C than at 17 °C, the drone unit not; the drone unit drops two PPS pulses now and then, once with a 27 ns step of its 10 MHz phase a minute before | measured | none: a 27 ns step is not a cycle slip (the join check allows 20 ns) |
 | 6 Amazon | PPS pulses missing (1 %) or 100-300 ms off; frequency jumps of ±5-20 ppb a minute; never pulls its time error back | measured | not trustworthy beyond a few minutes; no PPS-based time error |
 | 7 BG7TBL green+silver | -7e-11 offset (the known pre-2020 bug); walks off ~250 ns/h, never pulled back; u-blox 7 sawtooth and hanging bridges | measured | report as found; the bridges do not reach its 10 MHz |
-| 8 TM-4 | at power-on its PPS is 284 ms off the second for ~5 min; Dynamic mode (as it came) is 5-8x noisier than Static | measured | segment at its 06:52Z Dec 11 change to Auto Survey; storage rule |
+| 8 TM-4 | at power-on its PPS is 284 ms off the second for ~5 min; Dynamic mode (as it came) is 5-8x noisier than Static; 3.1 ps extra jitter per transition on its channel | measured | segment at its 06:52Z Dec 11 change to Auto Survey; storage rule |
 | 9 PLL-GPSDO black box | resets itself in daylight on the roof (29 times); with no GPS, its frequency sweeps 1.6 ppm with a 27 min period | measured | drop each reset and the 30 min after; drop its basement data |
 | 10 HP 10811B | ~2.4-2.8 edges per beat on its channel; still settling after power-on | measured | needs its own deglitch; remove its drift |
 | 11 TF-GNSSDO-10 | none found | | the time-error reference |
-| 12 ZYT | none found | | the frequency reference |
+| 12 ZYT | 2.6 ps extra jitter per transition on its channel (fig. 14), gone by 1 s | measured | the frequency reference |
 | 13 FE-5680A Rb | 5-10 % extra edges, more when cold | measured | its own deglitch |
 | LB Mini (no channel) | standard u-blox M8, no timing mode, 97.6 kHz timepulse; its USB read hung once | measured | |
 | Recorder | FIFO overflows in 4 roof chunks (362, 1019, 1029, 2160), cause unknown | measured | drop those chunks |
@@ -185,7 +185,17 @@ baseline (2026-12-10, 816 chunks).
   board), or its loop. The FLL tests (Dec 14-16) run at the same time of day for both units.
 - **For the analysis:** the cart's statistics depend on the time of day. Give day and night
   separately, or at least say which.
-- **Evidence:** `roof_b.json` (`y["5-11"]`, `y["3-11"]`, probe 3928); `fig1_freq_wander_b.png`.
+- **Against the RFSoC test (2026-09-01):** the same two units by serial (drone `0C7BB80E50E2`,
+  cart `0C7BB8100134`, there called "Ground"). There, in a tent's shade, the drone unit was
+  6.4 times noisier at 20 s (2.9e-10 against 4.6e-11; `DroneSDR/GPSDO-comparison`
+  `sky-day-20260901-analysis.md` section 6). On the roof, ADEV against the TF in 3 h windows:
+  - at 20 s: the drone 1.1-1.4e-10, day and night; the cart 5-6e-11 at night (still the
+    quieter, by 2-2.5 times) and 1.8-1.9e-10 at 11:00-17:00 PST (in the sun);
+  - at 100 s: the drone 0.7-1.3e-10; the cart 4-8e-11 at night and 4.0-4.4e-10 in the day.
+  - So the September ranking holds at night. The cart's daytime noise is what makes it the
+    worse unit over the whole stretch (fig. 5, 905 ns p-p against the drone's 302 ns).
+- **Evidence:** `roof_b.json` (`y["5-11"]`, `y["3-11"]`, `long["3-11"]`, `long["5-11"]`, probe 3928);
+  `fig1_freq_wander_b.png`.
 - **Confidence:** measured.
 
 ### 6 Amazon (knob and screen)
@@ -267,6 +277,15 @@ baseline (2026-12-10, 816 chunks).
 - **Storage rule:** at the end-of-week cold start, if `#57` comes up 1, send `#07,0` before
   packing, so it goes back as it came.
 
+**Extra jitter on its channel.**
+- **What:** in the offset sweep (fig. 14) its pair with unit 7 reads 3.1 ps more per transition
+  and 1.7-1.9 ps more per 10 ms bin than the clean pairs (in quadrature), the same at every offset.
+- **Not its oscillator, probably:** at 10 ms the RFSoC put it at 2.3e-11 (about 0.2 ps over 10 ms).
+- **Cause:** unknown: the channel's input stage meeting its 2 V p-p sine, or something on its
+  cable. Swapping its cable with a clean unit's for an hour would tell unit from channel.
+- **For the analysis:** it matters only below ~1 s.
+- **Confidence:** measured; cause unknown.
+
 ### 9 PLL-GPSDO BG7TBL black box
 
 **It resets itself in daylight on the roof.**
@@ -337,6 +356,10 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
 ### 12 ZYT GPSDO 2019 (Samsung UCCM-LPK)
 
 - **Nothing found in the scan.** It is the scan's frequency and PPS reference.
+- **Extra jitter per transition:** in the offset sweep (fig. 14) its pair with unit 7 reads
+  2.6 ps more per transition than the clean pairs (in quadrature), at every offset. It averages
+  down to 0.7-0.9 ps per 10 ms bin and does not show from 1 s up. It drives the board from its
+  LVTTL output (1.5 V p-p into 50 ohm). Cause unknown, like the TM-4's.
 - **Position:** it holds its own surveyed position (`MODE fixed`).
 - **From the literature:** its hidden commands can wedge it (`PAPER_PLAN.md` 7.3). Only the
   approved holdover test is sent to it (Dec 16 02:00-14:00Z).
