@@ -1,0 +1,31 @@
+unit_events.py: 816 chunks of gateware/board/gpsdo_units_20261209/baseline_20261210/cont_20261210T075014Z, 12-09 23:51 to 12-10 13:33 PST
+
+Recorder glitches (an interval over 10 ms on 10 or more channels at once): cont_20261210T075014Z/chunk_00535 (12-10 08:51 PST)
+
+== unit 1 TM4313: 0 episodes, 0 chunks flagged (chatter limit 100 short intervals a chunk; PPS not checked: most chunks not on the reference's second)
+
+== unit 2 PLL-GPSDO tape: 0 episodes, 0 chunks flagged (chatter limit 100 short intervals a chunk; PPS not checked: most chunks not on the reference's second)
+
+== unit 3 LBE-1421 drone: 0 episodes, 0 chunks flagged (chatter limit 100 short intervals a chunk; PPS not checked: most chunks not on the reference's second)
+
+== unit 4 PLL-GPSDO no tape: 1 episodes, 2 chunks flagged (chatter limit 100 short intervals a chunk; PPS not checked: most chunks not on the reference's second)
+  12-10 11:13 PST to 11:15  chunks cont_20261210T075014Z/00676-00677  freq  | freq -10 ppb; freq -10 ppb
+
+== unit 5 LBE-1421 cart: 0 episodes, 0 chunks flagged (chatter limit 100 short intervals a chunk; PPS not checked: most chunks not on the reference's second)
+
+== unit 6 Amazon knob screen: 0 episodes, 0 chunks flagged (chatter limit 100 short intervals a chunk; PPS not checked: most chunks not on the reference's second)
+
+== unit 7 BG7TBL green+silver: 0 episodes, 0 chunks flagged (chatter limit 100 short intervals a chunk; PPS not checked: most chunks not on the reference's second)
+
+== unit 8 TM-4: 0 episodes, 0 chunks flagged (chatter limit 100 short intervals a chunk; PPS not checked: most chunks not on the reference's second)
+
+== unit 9 PLL-GPSDO black box: 1 episodes, 798 chunks flagged (chatter limit 89131 short intervals a chunk; PPS not checked: most chunks not on the reference's second)
+  12-09 23:56 PST to 13:34  chunks cont_20261210T075014Z/00005-00815  chatter, freq  | freq -742 ppb; freq +325 ppb; freq +791 ppb; freq +1176 ppb ...
+
+== unit 10 HP 10811B: 0 episodes, 0 chunks flagged (chatter limit 116510 short intervals a chunk)
+
+== unit 11 TF-GNSSDO-10: 0 episodes, 0 chunks flagged (chatter limit 100 short intervals a chunk; PPS not checked: most chunks not on the reference's second)
+
+== unit 12 ZYT (Samsung): 0 episodes, 0 chunks flagged (chatter limit 100 short intervals a chunk)
+
+== unit 13 FE-5680A Rb: 0 episodes, 0 chunks flagged (chatter limit 14663 short intervals a chunk)

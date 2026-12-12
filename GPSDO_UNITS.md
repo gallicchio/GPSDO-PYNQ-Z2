@@ -2,6 +2,7 @@
 
 The thirteen oscillators on the rev B board in the December 2026 campaign
 ([`CAMPAIGN_202612.md`](CAMPAIGN_202612.md)), then the related units that are not in this test.
+What each unit does wrong (PPS gaps, resets, jumps, chatter) is in [`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md).
 Names are the ones in the bench notes (DroneSDR `GPSDO-comparison/GPSDO-PCB-Test-Setup.md`).
 
 Sources:

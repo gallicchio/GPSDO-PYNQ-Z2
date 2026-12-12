@@ -89,7 +89,8 @@ pairs, since two independent oscillators sweep through every phase offset:
 
 Thirteen 10 MHz references, from drone-sized GPSDOs to a rubidium, all on one rev B board,
 every beat edge and every pps edge recorded. The plan is in [`CAMPAIGN_202612.md`](CAMPAIGN_202612.md); the
-units, with prices and specifications, are in [`GPSDO_UNITS.md`](GPSDO_UNITS.md).
+units, with prices and specifications, are in [`GPSDO_UNITS.md`](GPSDO_UNITS.md); their quirks, with the evidence, in
+[`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md).
 
 ### The set-up
 
@@ -352,6 +353,7 @@ Jason Gallicchio, with Claude (Anthropic's Opus 5, Fable 5.1 and Opus 5.5, in Cl
 | [`CAMPAIGN_202612.md`](CAMPAIGN_202612.md) | the December 2026 campaign: a basement baseline, then a week on a roof |
 | [`PAPER_PLAN.md`](PAPER_PLAN.md) | the month to the paper: what is in hand, the clean-source floor, the tests still to run |
 | [`GPSDO_UNITS.md`](GPSDO_UNITS.md) | the thirteen oscillators: maker, purchase date and price, specifications, first lock on the roof |
+| [`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md) | every odd behaviour of the units and of the measurement system, with evidence and what the analysis must do about it |
 | `gen/`, `pcb/`, `mfg/` | the scripts that generate the design (`python3 build.py`) |
 | [`analysis/`](analysis/floor_compare_revb/README.md) | rev B's floor under the units; the bench runs; the basement and roof runs |
 | [`REVA_RESULTS.md`](REVA_RESULTS.md) | rev A's floor, against the RFSoC 4x2 (October 2026) |
