@@ -19,6 +19,7 @@ How it chooses, in display pixels (so log axes are handled as drawn):
 - the most constrained label is placed first, then every label is re-placed against all the
   others until none moves (at most 6 rounds).
 obstacles=[(x, y), ...]: markers (not labelled) the boxes and lines keep clear of.
+avoid=[artist, ...]: drawn things (a note, a key) no box may cover; their edges count as traces.
 fix={key: (x_anchor, dx_px, dy_px)} pins a label by hand: the anchor at that x on its trace, the
 box's centre that far from it (dy up).
 """
@@ -95,7 +96,7 @@ def _anchors(xy, box, step=12.0):
 
 
 def place(ax, curves, texts, colors, fontsize=7.8, ranges=None, fix=None, text_color="#0b0b0b",
-          face="#fcfcfb", rounds=6, obstacles=None):
+          face="#fcfcfb", rounds=6, obstacles=None, avoid=None):
     """Draw a labelled box for each curve.  curves: key -> (x, y) in data coordinates (NaN breaks
     a trace); texts, colors: key -> str.  ranges: key -> (xmin, xmax) of the data x where its
     anchor may sit.  Returns key -> (anchor (x, y) data, box centre (x, y) data)."""
@@ -123,6 +124,12 @@ def place(ax, curves, texts, colors, fontsize=7.8, ranges=None, fix=None, text_c
         for px, py in P[np.isfinite(P).all(1)]:
             obst += [[px - 4, py, px + 4, py], [px, py - 4, px, py + 4]]
     obst = np.array(obst).reshape(-1, 4)
+    keep_out = []                                         # other artists (text, a key): no box on them
+    for art in (avoid or []):
+        e = art.get_window_extent(rend)
+        keep_out.append((e.x0 - 3, e.y0 - 3, e.x1 + 3, e.y1 + 3))
+        obst = np.vstack([obst, [[e.x0, e.y0, e.x1, e.y0], [e.x1, e.y0, e.x1, e.y1],
+                                 [e.x1, e.y1, e.x0, e.y1], [e.x0, e.y1, e.x0, e.y0]]])
     allsegs = np.vstack([segs[k] for k in keys] + [obst]) if keys else obst
     size = {}
     for k in keys:                                        # each box's size, as it will be drawn
@@ -152,6 +159,8 @@ def place(ax, curves, texts, colors, fontsize=7.8, ranges=None, fix=None, text_c
                 ex, ey = a[0] + d * c, a[1] + d * s
                 R = np.c_[cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
                 inside = (R[:, 0] > box[0]) & (R[:, 2] < box[2]) & (R[:, 1] > box[1]) & (R[:, 3] < box[3])
+                for q in keep_out:
+                    inside &= (R[:, 2] < q[0]) | (R[:, 0] > q[2]) | (R[:, 3] < q[1]) | (R[:, 1] > q[3])
                 if not inside.any():
                     continue
                 R = R[inside]

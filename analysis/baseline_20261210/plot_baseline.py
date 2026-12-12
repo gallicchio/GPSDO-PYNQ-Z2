@@ -22,12 +22,16 @@ fig5  the time error over the main session, each unit against the Rb, with its m
 import datetime as dt
 import json
 import os
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "roof_20261210"))
+import devplot  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = json.load(open(os.path.join(HERE, "baseline.json")))
@@ -51,9 +55,15 @@ when = lambda t: [dt.datetime.fromtimestamp(float(x), PST) for x in np.atleast_1
 PROBES = {"1C28": "ambient (table)", "3A28": "ZYT top", "0E28": "Vectron cans (2, 4)",
           "3928": "LBE-1421s (3, 5)", "6B28": "Rb case (13)"}
 MAIN = next(s for s in R["sessions"] if s["name"] == R["main_session"])
-SPAN = "%s to %s PST" % (when(R["sessions"][0]["first"])[0].strftime("%H:%M"),
-                         when(R["sessions"][-1]["last"])[0].strftime("%H:%M"))
-MSPAN = "%s to %s PST" % (when(MAIN["first"])[0].strftime("%H:%M"), when(MAIN["last"])[0].strftime("%H:%M"))
+def span_text(t0, t1):
+    a, b = when(t0)[0], when(t1)[0]
+    if a.date() == b.date():
+        return "%s to %s PST" % (a.strftime("%H:%M"), b.strftime("%H:%M"))
+    return "%s to %s PST" % (a.strftime("%b %-d %H:%M"), b.strftime("%b %-d %H:%M"))
+
+
+SPAN = span_text(R["sessions"][0]["first"], R["sessions"][-1]["last"])
+MSPAN = span_text(MAIN["first"], MAIN["last"])
 
 
 def label(u):
@@ -191,17 +201,28 @@ def long_ok(u):
 
 
 def dev_curve(u, kind):
+    """Bold parts: the 10 ms bins to 1 s, the 100 ms record from 1 s (a break between)."""
     H = R["hat"]
     sc = 1e12 if kind == "tdev" else 1.0
     ts, vs = np.array(H["short"]["taus"]), arr(H["short"][kind].get(str(u), [None] * len(H["short"]["taus"]))) * sc
     tl, vl = np.array(H["long"]["taus"]), arr(H["long"][kind].get(str(u), [None] * len(H["long"]["taus"]))) * sc
-    s, l = ts <= 1.0, (tl >= 1.0) & long_ok(u)
-    # both parts have 1 s: the line steps there from one to the other (BW_NOTE)
-    return np.r_[ts[s], tl[l]], np.r_[vs[s], vl[l]]
+    (t1, v1), _, (t2, v2) = devplot.split(ts, vs, tl, vl, long_ok(u))
+    return np.r_[t1, np.nan, t2], np.r_[v1, np.nan, v2]
 
 
-BW_NOTE = ("At 1 s each curve steps from one to the other: 10 ms bins pass ~50 Hz, 100 ms means ~5 Hz, so "
-           "where a unit's noise is white phase noise the left side reads up to ~3x higher.")
+def faint_curve(u, kind):
+    """The 10 ms-bin estimate from 1 to 10 s, drawn thin and faint (devplot)."""
+    if not long_ok(u):
+        return np.array([]), np.array([])
+    H = R["hat"]
+    sc = 1e12 if kind == "tdev" else 1.0
+    ts, vs = np.array(H["short"]["taus"]), arr(H["short"][kind].get(str(u), [None] * len(H["short"]["taus"]))) * sc
+    return devplot.split(ts, vs, [], [], False)[1]
+
+
+FAINT_NOTE = {"adev": "faint: the 10 ms bins carried on;\nabove the bold line = white phase noise",
+              "tdev": "faint: the 10 ms bins carried on;\nTDEV averages white phase noise,\nso the two agree"}
+GAP = ("a gap: the hat cannot separate the unit", dict(color="none"))
 
 
 def fig_dev(kind, fn):
@@ -214,8 +235,8 @@ def fig_dev(kind, fn):
         for u in us:
             t, v = dev_curve(u, kind)
             ax.plot(t, v, color=COLOR[u], lw=1.6, marker="o", ms=2.5, zorder=3,
-                    label=label(u) + ("" if long_ok(u) else "  (to 1 s: chunk joins ambiguous)"))
-        ax.axvline(1.0, color=MUTED, lw=0.6, ls=":")
+                    label=label(u) + ("" if long_ok(u) else "  (to 1 s)"))
+            devplot.draw_faint(ax, *faint_curve(u, kind), COLOR[u])
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlim(0.008, 2e4)
         if kind == "adev":
@@ -223,18 +244,20 @@ def fig_dev(kind, fn):
         else:
             ax.set_ylim(1e-1, 1e6)
         grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
+        devplot.mark_1s(ax, INK, MUTED, fontsize=7, small=True)
         ax.set_title(gname)
         ax.set_xlabel("tau (s)")
-        ax.legend(loc="upper left" if kind == "tdev" else "upper right", fontsize=7)
+        lg = ax.legend(loc="center left" if kind == "tdev" else "upper right", fontsize=6.8,
+                       bbox_to_anchor=(0.0, 0.72) if kind == "tdev" else (1.0, 0.86))
+        ax.add_artist(lg)
+        if col == 0:
+            devplot.style_key(ax, [], "lower left" if kind == "adev" else "lower right", INK, fontsize=6.8,
+                              extra=[devplot.faint_key(INK), GAP])
     axs[0].set_ylabel("overlapping ADEV" if kind == "adev" else "TDEV (ps)")
     what = "Overlapping ADEV" if kind == "adev" else "TDEV"
-    fig.suptitle(("%s of each unit alone (three-cornered hat, the quietest pair of references at "
-                 "each tau), undisciplined, main session %s (%.1f h unbroken).\nLeft of the dotted "
-                 "line: 10 ms bins, %d 60 s chunks averaged; right: the session as one record of "
-                 "100 ms means.  A gap: the hat cannot separate the unit there.\n" + BW_NOTE)
-                 % (what, MSPAN, R["long"]["8-13"]["hours"], R["short"]["8-13"]["n"]),
-                 x=0.06, y=1.03, ha="left", fontsize=9.5, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.suptitle("%s of each unit alone (three-cornered hat), undisciplined in the basement: %s, %.1f h"
+                 % (what, MSPAN, R["long"]["8-13"]["hours"]), x=0.06, y=0.99, ha="left", fontsize=10.5, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
     plt.close(fig)
 
@@ -246,24 +269,33 @@ GROUP_LS = ("-", (0, (5, 2.2)), (0, (6, 2, 1.2, 2)))    # drone candidates, lab,
 
 
 def fig_dev_all(kind, fn):
-    """Every unit on one axes, each labelled by a box with a line to its trace (../roof_20261210/labels.py)."""
-    import sys
-    sys.path.insert(0, os.path.join(HERE, "..", "roof_20261210"))
+    """Every unit on one axes, each labelled by a box with a line to its trace (../roof_20261210/labels.py);
+    what applies to a place on the plot is written there."""
     import labels
     fig, ax = plt.subplots(figsize=(13, 8.4), dpi=130)
     ft, fd = floor_curve(kind)
     ax.plot(ft, fd, color=FLOORC, lw=2.2, zorder=1)
     curves, texts, colors, ranges = {"floor": (ft, fd)}, {"floor": "board floor, one channel"}, \
         {"floor": FLOORC}, {"floor": (None, None)}
+    faint = {}
     for gi, (gname, us) in enumerate(GROUPS):
         for u in us:
             t, v = dev_curve(u, kind)
             ax.plot(t, v, color=COLOR[u], lw=1.6, ls=GROUP_LS[gi], marker="o", ms=2.2, zorder=3)
-            curves[u] = (t, v)
+            tf, vf = faint[u] = faint_curve(u, kind)
+            devplot.draw_faint(ax, tf, vf, COLOR[u])
+            curves[u] = (np.r_[t, np.nan, tf], np.r_[v, np.nan, vf])
             texts[u] = "%d  %s%s" % (u, SHORT[u], "" if long_ok(u) else " (to 1 s)")
             colors[u] = COLOR[u]
             ranges[u] = (1.0, None) if long_ok(u) else (None, 1.0)
-    ax.axvline(1.0, color=MUTED, lw=0.6, ls=":")
+    H, sc = R["hat"], (1e12 if kind == "tdev" else 1.0)
+    l1 = {u: (arr(H["long"][kind].get(str(u), [None]))[0] * sc) for u in faint}
+    step = {u: faint[u][1][0] / l1[u] for u in faint if len(faint[u][1]) and long_ok(u)}
+    step = {u: r for u, r in step.items() if np.isfinite(r)}
+    if step:
+        u = max(step, key=step.get) if kind == "adev" else (13 if 13 in step else min(step, key=step.get))
+        curves["faint"], texts["faint"], colors["faint"] = faint[u], FAINT_NOTE[kind], MUTED
+        ranges["faint"] = (1.6, 7.0)
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlim(0.008, 2e4)
     if kind == "adev":
@@ -273,15 +305,15 @@ def fig_dev_all(kind, fn):
     grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
     ax.set_xlabel("tau (s)")
     ax.set_ylabel("overlapping ADEV" if kind == "adev" else "TDEV (ps)")
+    avoid = devplot.mark_1s(ax, INK, MUTED)
+    avoid.append(devplot.style_key(ax, [("drone candidates", "-"), ("lab GPSDOs and the Rb", "--"),
+                                        ("the others", "-.")],
+                                   "lower left" if kind == "adev" else "lower right", INK, extra=[GAP]))
     what = "Overlapping ADEV" if kind == "adev" else "TDEV"
-    ax.set_title(("%s of each unit alone (three-cornered hat, the quietest pair of references at each tau), "
-                 "undisciplined,\nmain session %s (%.1f h unbroken).  Solid: the drone candidates; dashed: "
-                 "the lab GPSDOs and the Rb; dash-dot: the others.\nLeft of the dotted line: 10 ms bins, %d 60 s "
-                 "chunks averaged; right: one record of 100 ms means.  A gap: the hat cannot separate the unit there.\n"
-                 + BW_NOTE) % (what, MSPAN, R["long"]["8-13"]["hours"], R["short"]["8-13"]["n"]),
-                 loc="left", fontsize=9.5, color=INK)
+    ax.set_title("%s of each unit alone (three-cornered hat), undisciplined in the basement: %s, %.1f h"
+                 % (what, MSPAN, R["long"]["8-13"]["hours"]), loc="left", fontsize=10.5, color=INK)
     fig.tight_layout()
-    labels.place(ax, curves, texts, colors, ranges=ranges)
+    labels.place(ax, curves, texts, colors, ranges=ranges, avoid=avoid)
     fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
     plt.close(fig)
 

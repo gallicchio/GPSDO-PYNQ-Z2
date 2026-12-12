@@ -152,13 +152,18 @@ and 18:20. Every unit's quirks, with evidence: [`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.
 How to read the stability plots (figs 2-3):
 - **One plot per stretch has every unit on it,** each labelled by a box that points at its trace.
   The three-group plots below it show the same curves.
-- **Left of the dotted line at 1 s:** 10 ms phase bins, each 60 s chunk analysed alone and the
-  results averaged, which passes noise up to about 50 Hz. **Right of it:** the whole stretch as
-  one record of 100 ms means, which passes about 5 Hz.
-  - Both have 1 s, and each curve steps there from one to the other.
-  - Where a unit's noise is white phase noise (the ZYT, the TF, the Rb, the HP), the left side
-    reads 2-4 times higher at the same tau. Where it is frequency noise (the LBE-1421s, the
-    PLL-GPSDO boards, the TM-4), the two agree within a few per cent.
+- **Left of the line at 1 s:** 10 ms phase bins, each 60 s chunk analysed alone and the results
+  averaged, which passes noise up to about 50 Hz. **Right of it:** the whole stretch as one
+  record of 100 ms means, which passes about 5 Hz.
+  - Both exist from 1 to 10 s. The 10 ms version is carried on there as a faint line in the
+    unit's colour, and meets the bold one.
+  - In ADEV, where a unit's noise is white phase noise (the ZYT, the TF, the Rb, the HP), the
+    faint line starts 2-4 times above the bold one at 1 s: ADEV grows with the square root of
+    the bandwidth. Where the noise is frequency noise (the LBE-1421s, the PLL-GPSDO boards, the
+    TM-4), the two lie on each other.
+  - In TDEV they agree for every unit: it averages white phase noise away.
+- **Notes on the plot point at what they explain:** the change of method at 1 s, the faint
+  lines, hat2's marks and the board's floor. A small key gives the line styles.
 - **Open triangles and circles, on a dotted line:** where the three-cornered hat cannot separate
   a unit from its references, hat2 (below) gives an upper bound (triangle) or a value (circle).
 
