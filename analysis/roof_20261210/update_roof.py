@@ -14,6 +14,9 @@ What it runs:
 - sky.py (fig6-9, sky_summary.txt), bg7_ubx.py (fig11, bg7_ubx.txt), offset_sweep.py
   (fig14, offset_sweep.json, offset_sweep.txt) and unit_events.py (unit_events.txt, the
   evidence for GPSDO_QUIRKS.md), all over the whole run.
+- height_phase.py (fig19, height_phase.txt): phase against reported height, over its own fixed
+  windows (stretch a, and the first 12 h of b), so it changes only when its code does.
+- peacc_test.py (peacc_test.txt): PEACC's clock test (arXiv:2604.09859) on every pair, stretch b.
 Not rerun: nmea_check.py (fig10) and fig0 (the lock-in), whose windows are closed.
 
 STRETCHES never cross a settings change (SETTINGS_TESTS.md, "never mix data across a change").
@@ -87,6 +90,10 @@ def main():
         fails.append("offset_sweep.py")
     if run(["unit_events.py"], out=os.devnull):                 # it writes unit_events.txt itself
         fails.append("unit_events.py")
+    if run(["height_phase.py"], out=os.devnull):                # it writes height_phase.txt itself
+        fails.append("height_phase.py")
+    if run(["peacc_test.py"], out=os.devnull):                  # it writes peacc_test.txt itself
+        fails.append("peacc_test.py")
     print("done; failed: %s" % (", ".join(fails) or "none"))
     return 1 if fails else 0
 

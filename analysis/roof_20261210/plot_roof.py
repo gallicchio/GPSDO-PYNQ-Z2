@@ -105,6 +105,29 @@ def arr(v):
     return np.array([np.nan if q is None else q for q in v], dtype=float)
 
 
+SQ3 = np.sqrt(3.0)
+BASE = {"mdev": "tdev"}             # a plotted statistic -> the one roof.py stores (MDEV = sqrt(3) TDEV / tau)
+WHAT = {"adev": "Overlapping ADEV", "tdev": "TDEV", "mdev": "Modified ADEV", "hdev": "Overlapping Hadamard deviation"}
+YLAB = {"adev": "overlapping ADEV", "tdev": "TDEV (ps)", "mdev": "modified ADEV (MDEV)",
+        "hdev": "overlapping Hadamard deviation (HDEV)"}
+YLIM = {"adev": (1e-14, 1e-7), "tdev": (1e-1, 1e6), "mdev": (1e-15, 1e-7), "hdev": (1e-13, 1e-9)}
+
+
+def kscale(kind, t):
+    """From the stored statistic to the plotted one: TDEV in ps, MDEV = sqrt(3) TDEV / tau."""
+    t = np.asarray(t, float)
+    return {"tdev": np.full(len(t), 1e12), "mdev": SQ3 / t}.get(kind, np.ones(len(t)))
+
+
+def stat(part, kind, u):
+    """(taus, unit u's hat value of the plotted statistic), nan where absent (HDEV: long part only)."""
+    H = R["hat"][part]
+    t = np.array(H["taus"], float)
+    v = arr(H.get(BASE.get(kind, kind), {}).get(str(u), [None] * len(t)))
+    v = np.r_[v, np.full(max(0, len(t) - len(v)), np.nan)][:len(t)]
+    return t, v * kscale(kind, t)
+
+
 def pair_y(u, r):
     """(t, y) of unit u minus unit r, from whichever way round the pair was recorded."""
     k, s = ("%d-%d" % (u, r), 1.0) if "%d-%d" % (u, r) in R["y"] else ("%d-%d" % (r, u), -1.0)
@@ -279,12 +302,18 @@ def fig_wander():
 
 # ---------------------------------------------------------------------------
 def floor_curve(kind):
+    if kind == "hdev":                # the floor run has no HDEV
+        return np.array([]), np.array([])
+    b = BASE.get(kind, kind)
     P = FLOOR["pairs"]
     ks = [k for k in ("2-1", "11-10", "10-1", "11-1", "10-2", "11-2") if k in P]
-    t = np.array(P[ks[0]]["bins10ms"][kind][0])
-    d = np.median([np.interp(t, P[k]["bins10ms"][kind][0], P[k]["bins10ms"][kind][1]) for k in ks], axis=0)
+    t = np.array(P[ks[0]]["bins10ms"][b][0])
+    d = np.median([np.interp(t, P[k]["bins10ms"][b][0], P[k]["bins10ms"][b][1]) for k in ks], axis=0)
     k = t <= 300                      # the floor run's longest taus rest on too few samples
-    return t[k], d[k] / np.sqrt(2)
+    t, d = t[k], d[k] / np.sqrt(2)
+    if kind == "mdev":                # its TDEV is in ps
+        d = d * 1e-12 * SQ3 / t
+    return t, d
 
 
 JOIN_OK = 20e3          # ps: a chunk join this far off the line might hide a 100 ns cycle (as roof.py)
@@ -297,19 +326,15 @@ def long_ok(u):
 
 
 def dev_curve(u, kind):
-    H = R["hat"]
-    sc = 1e12 if kind == "tdev" else 1.0
-    ts, vs = np.array(H["short"]["taus"]), arr(H["short"][kind].get(str(u), [None] * len(H["short"]["taus"]))) * sc
-    tl, vl = np.array(H["long"]["taus"]), arr(H["long"][kind].get(str(u), [None] * len(H["long"]["taus"]))) * sc
+    ts, vs = stat("short", kind, u)
+    tl, vl = stat("long", kind, u)
     (t1, v1), _, (t2, v2) = devplot.split(ts, vs, tl, vl, long_ok(u))
     return np.r_[t1, np.nan, t2], np.r_[v1, np.nan, v2]
 
 
 def faint_curve(u, kind):
     """The 10 ms-bin estimate from 1 to 10 s (devplot): drawn thin and faint."""
-    H = R["hat"]
-    sc = 1e12 if kind == "tdev" else 1.0
-    ts, vs = np.array(H["short"]["taus"]), arr(H["short"][kind].get(str(u), [None] * len(H["short"]["taus"]))) * sc
+    ts, vs = stat("short", kind, u)
     if not long_ok(u):                   # only to 1 s: nothing on the right to carry it to
         return np.array([]), np.array([])
     return devplot.split(ts, vs, [], [], False)[1]
@@ -319,12 +344,9 @@ def full_series(u, kind):
     """Unit u's curve with the hat's gaps filled from hat2 ("own": the two quietest references at
     each tau, the HP among the candidates): (t, y, what), what = 0 the hat's value, 1 hat2's
     value, 2 hat2's upper bound; nan where neither has anything, and between the parts."""
-    H = R["hat"]
-    sc = 1e12 if kind == "tdev" else 1.0
     T, Y, W = [], [], []
     for part in ("short", "long"):
-        ts = np.array(H[part]["taus"], float)
-        old = arr(H[part][kind].get(str(u), [None] * len(ts))) * sc
+        ts, old = stat(part, kind, u)
         if "hat2" in R:
             t2, est, lo, hi, ub = hat2_series(u, kind, "own", part)
         else:
@@ -358,7 +380,8 @@ def draw_gap_marks(ax, u, kind, ms=5.5):
     return t, y
 
 
-FAINT_NOTE = {"adev": "faint: the 10 ms bins carried on;\nabove the bold line = white phase noise",
+FAINT_NOTE = {"mdev": "faint: the 10 ms bins carried on;\nMDEV averages white phase noise,\nso the two agree",
+              "adev": "faint: the 10 ms bins carried on;\nabove the bold line = white phase noise",
               "tdev": "faint: the 10 ms bins carried on;\nTDEV averages white phase noise,\nso the two agree"}
 HAT2_NOTE = "hat2, where the hat cannot\nseparate the unit: \u25bd upper bound, \u25cb value"
 
@@ -366,6 +389,26 @@ HAT2_NOTE = "hat2, where the hat cannot\nseparate the unit: \u25bd upper bound, 
 SHORT = {1: "TM4313", 2: "PLL-GPSDO tape", 3: "LBE-1421 drone", 4: "PLL-GPSDO no tape",
          5: "LBE-1421 cart", 6: "Amazon", 7: "BG7TBL green+silver", 8: "TM-4", 9: "PLL-GPSDO black box",
          10: "HP 10811B", 11: "TF-GNSSDO-10", 12: "ZYT", 13: "FE-5680A Rb"}
+HDEV_NOTE = ("dotted: the HP's ADEV.  HDEV ignores a linear\nfrequency drift, so the gap is its aging;"
+             "\nfor the GPSDOs the two agree within ~30 %")
+# slope guides, (exponent, label): MDEV separates white PM (tau^-3/2) from flicker PM (tau^-1)
+SLOPES = {"mdev": ((-1.5, "white PM"), (-1.0, "flicker PM"), (-0.5, "white FM"), (0.0, "flicker FM"))}
+
+
+def slope_key(ax, kind, small=False):
+    """Slope guides in the empty upper right, each labelled.  Returns the artists."""
+    t0, y0 = (300.0, 2e-8) if not small else (120.0, 1e-13)     # small: the empty lower right
+    t = np.array([t0, t0 * 10 ** 0.8])
+    out = [ax.text(t0, y0 * 2.2, "MDEV slopes" if kind == "mdev" else "slopes", fontsize=6.8 if small else 7.5,
+                   color=MUTED, ha="left", va="bottom")]
+    for a, lab in SLOPES[kind]:
+        g = y0 * (t / t0) ** a
+        out += ax.plot(t, g, color=MUTED, lw=0.9, zorder=1)
+        out.append(ax.text(t[1] * 1.12, g[1], "tau^%g  %s" % (a, lab), fontsize=6.3 if small else 7, color=MUTED,
+                           ha="left", va="center"))
+    return out
+
+
 GROUP_LS = ("-", (0, (5, 2.2)), (0, (6, 2, 1.2, 2)))    # drone candidates, lab, the others
 # labels pinned by hand where the automatic placement is not good enough:
 # (kind, TAG) -> {unit: (tau of the anchor, dx px, dy px)}
@@ -375,7 +418,21 @@ FIX = {                 # labels pinned by hand where the placer's choice was po
 }
 
 
-def fig_dev_all(kind, fn):
+def draw_dev(ax, t, v, color, ls="-", lw=1.6, ms=2.2, label=None, zorder=3):
+    """A deviation curve, thinner where tau > T/8 (T the stretch): few averages left, as SimpleClock
+    (arXiv:2611.16023) marks T/tau < 8 with hollow markers.  Ours are taken by hat2's values."""
+    t8 = R["long"]["12-11"]["hours"] * 3600 / 8
+    k = np.where(np.nan_to_num(t) > t8)[0]
+    j = k[0] if len(k) else len(t)
+    ax.plot(t[:j], v[:j], color=color, lw=lw, ls=ls, marker="o", ms=ms, zorder=zorder, label=label)
+    if j < len(t):
+        ax.plot(t[j - 1:], v[j - 1:], color=color, lw=lw * 0.45, ls=ls, marker="o", ms=ms * 0.55, zorder=zorder)
+
+
+THIN_KEY = ("thinner: tau > T/8 (few averages)", dict(color="#555555", lw=0.7))
+
+
+def fig_dev_all(kind, fn, extra=None, title=None):
     """Every unit on one axes, each labelled by a box with a line to its trace (labels.py).  What
     applies to a place on the plot is written there: the change of method at 1 s, the faint
     continuation, hat2's marks, the floor; the line styles get a small key."""
@@ -390,7 +447,9 @@ def fig_dev_all(kind, fn):
     for gi, (gname, us) in enumerate(GROUPS):
         for u in us:
             t, v = dev_curve(u, kind)
-            ax.plot(t, v, color=COLOR[u], lw=1.6, ls=GROUP_LS[gi], marker="o", ms=2.2, zorder=3)
+            if not np.isfinite(v).any():          # HDEV: units with no long record
+                continue
+            draw_dev(ax, t, v, COLOR[u], ls=GROUP_LS[gi])
             tf, vf = faint[u] = faint_curve(u, kind)
             devplot.draw_faint(ax, tf, vf, COLOR[u])
             tg, vg = draw_gap_marks(ax, u, kind)
@@ -403,8 +462,7 @@ def fig_dev_all(kind, fn):
             ranges[u] = (1.0, None) if long_ok(u) else (None, 1.0)   # the long part, where they part
     # notes that point at what they explain: the faint line where it stands furthest above the
     # bold one, and hat2's marks (the Rb's if it has any)
-    H, sc = R["hat"], (1e12 if kind == "tdev" else 1.0)
-    l1 = {u: (arr(H["long"][kind].get(str(u), [None]))[0] * sc) for u in faint}   # the long part at 1 s
+    l1 = {u: stat("long", kind, u)[1][0] for u in faint}                      # the long part at 1 s
     step = {u: faint[u][1][0] / l1[u] for u in faint if len(faint[u][1]) and long_ok(u)}
     step = {u: r for u, r in step.items() if np.isfinite(r)}
     if step:
@@ -416,21 +474,27 @@ def fig_dev_all(kind, fn):
         u = 13 if 13 in mk else max(mk, key=lambda q: len(marks[q][0]))
         curves["hat2"], texts["hat2"], colors["hat2"] = marks[u], HAT2_NOTE, MUTED
     ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlim(0.008, 2e4)
-    if kind == "adev":
-        ax.set_ylim(1e-14, 1e-7)
-    else:
-        ax.set_ylim(1e-1, 1e6)
+    ax.set_xlim(*((0.7, 3e4) if kind == "hdev" else (0.008, 2e4)))
+    ax.set_ylim(*YLIM[kind])
     grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
     ax.set_xlabel("tau (s)")
-    ax.set_ylabel("overlapping ADEV" if kind == "adev" else "TDEV (ps)")
-    avoid = devplot.mark_1s(ax, INK, MUTED)
+    ax.set_ylabel(YLAB[kind])
+    avoid = [] if kind == "hdev" else devplot.mark_1s(ax, INK, MUTED)
+    if kind in SLOPES:
+        avoid += slope_key(ax, kind)
     avoid.append(devplot.style_key(ax, [("drone candidates", "-"), ("lab GPSDOs and the Rb", "--"),
                                         ("the others", "-.")],
-                                   "lower left" if kind == "adev" else "lower right", INK))
-    what = "Overlapping ADEV" if kind == "adev" else "TDEV"
-    ax.set_title("%s of each unit alone (three-cornered hat), GPS-locked on the roof: %s, %.1f h"
-                 % (what, MSPAN, R["long"]["12-11"]["hours"]), loc="left", fontsize=10.5, color=INK)
+                                   "lower right" if kind == "tdev" else "lower left", INK, extra=[THIN_KEY]))
+    if kind == "hdev":                    # the two free-running units' ADEV, for comparison
+        for u, note in ((10, HDEV_NOTE), (13, "13's ADEV, dotted")):
+            t, v = stat("long", "adev", u)
+            ax.plot(t, v, color=COLOR[u], lw=1.1, ls=":", zorder=2)
+            m = t >= 100
+            curves["a%d" % u], texts["a%d" % u], colors["a%d" % u] = (t[m], v[m]), note, COLOR[u]
+    ax.set_title(title or "%s of each unit alone (three-cornered hat), GPS-locked on the roof: %s, %.1f h"
+                 % (WHAT[kind], MSPAN, R["long"]["12-11"]["hours"]), loc="left", fontsize=10.5, color=INK)
+    if extra:                             # more curves and notes (e.g. another paper's), labelled with the rest
+        extra(ax, kind, curves, texts, colors, ranges, avoid)
     fig.tight_layout()
     labels.place(ax, curves, texts, colors, ranges=ranges, fix=FIX.get((kind, TAG)), avoid=avoid)
     fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
@@ -446,36 +510,34 @@ def fig_dev(kind, fn):
                 label="board floor, one channel")
         for u in us:
             t, v = dev_curve(u, kind)
-            ax.plot(t, v, color=COLOR[u], lw=1.6, marker="o", ms=2.5, zorder=3,
-                    label=label(u) + ("" if long_ok(u) else "  (to 1 s)"))
+            draw_dev(ax, t, v, COLOR[u], ms=2.5, label=label(u) + ("" if long_ok(u) else "  (to 1 s)"))
             devplot.draw_faint(ax, *faint_curve(u, kind), COLOR[u])
             draw_gap_marks(ax, u, kind, ms=5)
         ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlim(0.008, 2e4)
-        if kind == "adev":
-            ax.set_ylim(1e-14, 1e-7)
-        else:
-            ax.set_ylim(1e-1, 1e6)
+        ax.set_xlim(*((0.7, 3e4) if kind == "hdev" else (0.008, 2e4)))
+        ax.set_ylim(*YLIM[kind])
         grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
-        devplot.mark_1s(ax, INK, MUTED, fontsize=7, small=True)
+        if kind != "hdev":
+            devplot.mark_1s(ax, INK, MUTED, fontsize=7, small=True)
         ax.set_title(gname)
         ax.set_xlabel("tau (s)")
         lg = ax.legend(loc="center left" if kind == "tdev" else "upper right", fontsize=6.8,
-                       bbox_to_anchor=(0.0, 0.72) if kind == "tdev" else (1.0, 0.86))
+                       bbox_to_anchor=(0.0, 0.72) if kind == "tdev" else (1.0, 0.86 if kind != "hdev" else 1.0))
         ax.add_artist(lg)
-        if col == 0:
-            devplot.style_key(ax, [], "lower left" if kind == "adev" else "lower right", INK, fontsize=6.8,
-                              extra=[devplot.faint_key(INK),
+        if col == 0 and kind != "hdev":
+            devplot.style_key(ax, [], "lower right" if kind == "tdev" else "lower left", INK, fontsize=6.8,
+                              extra=[devplot.faint_key(INK), THIN_KEY,
                                      ("hat2 upper bound", dict(color=INK, ls="none", marker="v", mfc="none", ms=5)),
                                      ("hat2 value", dict(color=INK, ls="none", marker="o", mfc="none", ms=4.5))])
+        if col == 0 and kind in SLOPES:
+            slope_key(ax, kind, small=True)
     tr = axs[1].transAxes
     axs[1].text(0.98, 0.03 if kind == "adev" else 0.97, "locked units share GPS,\nso at long tau the hat can\n"
                 "underestimate them (fig. 12)", transform=tr, ha="right", va="bottom" if kind == "adev" else "top",
                 fontsize=6.8, color=MUTED)
-    axs[0].set_ylabel("overlapping ADEV" if kind == "adev" else "TDEV (ps)")
-    what = "Overlapping ADEV" if kind == "adev" else "TDEV"
+    axs[0].set_ylabel(YLAB[kind])
     fig.suptitle("%s of each unit alone (three-cornered hat), GPS-locked on the roof: %s, %.1f h"
-                 % (what, MSPAN, R["long"]["12-11"]["hours"]), x=0.06, y=0.99, ha="left", fontsize=10.5, color=INK)
+                 % (WHAT[kind], MSPAN, R["long"]["12-11"]["hours"]), x=0.06, y=0.99, ha="left", fontsize=10.5, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
     plt.close(fig)
@@ -758,13 +820,13 @@ def fig_lock_in():
 def hat2_series(u, kind, rule, part):
     """(taus, est, lo, hi, ub) of hat2's estimate for unit u, as arrays (nan where absent)."""
     H = R["hat2"][part]
-    sc = 1e12 if kind == "tdev" else 1.0
-    d = H["%s_%s" % (rule, kind)].get(str(u))
+    d = H.get("%s_%s" % (rule, BASE.get(kind, kind)), {}).get(str(u))
     t = np.array(H["taus"], float)
     if not d:
         z = np.full(len(t), np.nan)
         return t, z, z, z, z
     n = len(d["est"])
+    sc = kscale(kind, t[:n])
     return (t[:n],) + tuple(arr(d[k]) * sc for k in ("est", "lo", "hi", "ub"))
 
 
@@ -856,6 +918,146 @@ def fig_hat_methods(kind, fn):
     plt.close(fig)
 
 
+COH_NAMES = (("3e+08", "300 MHz"), ("5e+08", "500 MHz"), ("1.6e+09", "1.6 GHz (the drone's band)"))
+
+
+def t99(T, C):
+    """The longest integration keeping >= 99 % mean coherence (log interpolation); 0 if even 1 s fails."""
+    T, C = np.array(T, float), arr(C)
+    ok = np.isfinite(C)
+    T, C = T[ok], C[ok]
+    j = np.where(C < 0.99)[0]
+    if not len(j):
+        return np.inf
+    if j[0] == 0:
+        return 0.0
+    j = j[0]
+    return float(np.exp(np.interp(0.99, [C[j], C[j - 1]], [np.log(T[j]), np.log(T[j - 1])])))
+
+
+LIKE_PAIRS = (("3-5", "3-5 LBE drone - cart", "-"), ("2-4", "2-4 PLL tape - no tape", "-."))
+
+
+def fig_coherence(fn):
+    """Coherence as Lau, Pollarolo & Mena-Parra (2026, arXiv:2611.16023) define it in their Eq. 4: for a
+    pair's unscaled phase x, |(1/T) integral exp(i 2 pi nu x) dt|, averaged over every window start, from
+    100 ms samples (theirs are 1 s), no trend removed.  Each unit against the ZYT, the quietest locked unit."""
+    import labels
+    fig, axs = plt.subplots(1, 3, figsize=(16, 6.0), dpi=130, sharey=True)
+    pairs = []
+    for u in [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 13]:
+        k = "%d-12" % u if "%d-12" % u in R["long"] else "12-%d" % u
+        if k in R["long"] and "coh" in R["long"][k]:
+            pairs.append((u, k))
+    rows = []
+    for ax, (nu, nname) in zip(axs, COH_NAMES):
+        curves, texts, colors = {}, {}, {}
+        for gi, (gname, us) in enumerate(GROUPS):
+            for u, k in pairs:
+                if u not in us:
+                    continue
+                c = R["long"][k]["coh"]
+                T, C = np.array(c["T"], float), arr(c["C"][nu])
+                L = np.clip(1 - C, 1e-5, 1)                      # the amplitude lost
+                ax.plot(T, L, color=COLOR[u], lw=1.5, ls=GROUP_LS[gi], marker="o", ms=2.4, zorder=3)
+                curves[u], texts[u], colors[u] = (T, L), "%d %s" % (u, SHORT[u]), COLOR[u]
+        for kk, lab, ls in LIKE_PAIRS:                           # like units against each other (B - C)
+            if kk in R.get("like", {}):
+                c = R["like"][kk]["coh"]
+                T, C = np.array(c["T"], float), arr(c["C"][nu])
+                L = np.clip(1 - C, 1e-5, 1)
+                ax.plot(T, L, color=INK, lw=1.4, ls=ls, marker="s", ms=2.4, zorder=4)
+                curves[kk], texts[kk], colors[kk] = (T, L), lab, INK
+        ax.axhline(0.01, color=INK, lw=0.9, ls="--", zorder=1)
+        ax.text(4500, 0.0115, "1 % lost (99 % coherence)", fontsize=7.5, color=INK, va="bottom", ha="right")
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.set_xlim(0.1, 5000)
+        ax.set_ylim(1e-4, 1.2)
+        grid(ax)
+        ax.set_xlabel("integration time T (s)")
+        ax.set_title(nname, loc="left", fontsize=10, color=INK)
+        fig.tight_layout()
+        labels.place(ax, curves, texts, colors, ranges={u: (0.2, 50.0) for u in curves})
+    axs[0].set_ylabel("amplitude lost against the ZYT, 1 - mean |<exp(i 2 pi nu x)>| over T")
+    fig.suptitle("How long each unit stays coherent with the ZYT, and like units with each other (black) (Eq. 4 of "
+                 "Lau et al. 2026: the pair's phase, 100 ms samples, no trend removed), on the roof: %s, %.1f h"
+                 % (MSPAN, R["long"]["12-11"]["hours"]), x=0.01, ha="left", fontsize=10.5, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
+    plt.close(fig)
+    out = ["longest integration with >= 99 %% mean coherence against the ZYT (s), %s, %.1f h"
+           % (MSPAN, R["long"]["12-11"]["hours"]),
+           "%-26s %8s %8s %8s" % ("unit", "300 MHz", "500 MHz", "1.6 GHz")]
+    for u, k in pairs:
+        c = R["long"][k]["coh"]
+        out.append("%-26s %8.1f %8.1f %8.1f" % (("%d %s" % (u, SHORT[u]),) + tuple(t99(c["T"], c["C"][nu])
+                                                                                for nu, _ in COH_NAMES)))
+    for kk, lab, _ in LIKE_PAIRS:
+        if kk in R.get("like", {}):
+            c = R["like"][kk]["coh"]
+            out.append("%-26s %8.1f %8.1f %8.1f" % ((lab[:26],) + tuple(t99(c["T"], c["C"][nu]) for nu, _ in COH_NAMES)))
+    out += ["", "SimpleClock (Lau, Pollarolo & Mena-Parra 2026, arXiv:2611.16023, sec. 6.1), B - C of two like units, "
+            "1 s samples, 200 000 s:", "%-26s %8s %8s" % ("PPP/HAS, unmasked", "156", "41"),
+            "%-26s %8s %8s" % ("standalone static, masked", "33", "17")]
+    open(os.path.join(HERE, "coherence%s.txt" % TAG), "w").write("\n".join(out) + "\n")
+
+
+BASE_JSON = os.path.join(HERE, "..", "baseline_20261210", "baseline.json")
+
+
+def fig_free_vs_locked(fn):
+    """Each unit free-running in the basement (no GPS, 13.7 h, the hat there) against GPS-locked on the
+    roof (this stretch's hat), ADEV: where the two part is where the receiver's steering takes over."""
+    B = json.load(open(BASE_JSON))
+    fig, axs = plt.subplots(4, 4, figsize=(16, 13), dpi=110, sharex=True, sharey=True)
+    order = [u for _, us in GROUPS for u in us]
+    hb = B["long"][next(iter(B["long"]))]["hours"]
+    for i, ax in enumerate(axs.flat):
+        if i >= len(order):
+            ax.axis("off")
+            continue
+        u = order[i]
+        bs = (np.array(B["hat"]["short"]["taus"], float), arr(B["hat"]["short"]["adev"].get(str(u), [])))
+        bl = (np.array(B["hat"]["long"]["taus"], float), arr(B["hat"]["long"]["adev"].get(str(u), [])))
+        parts = ((bs, lambda t: t <= 1.0),) + (() if u == 9 else ((bl, lambda t: t >= 1.0),))   # 9: chatter breaks its joins
+        for (t, v), keep in parts:
+            n = min(len(t), len(v))
+            t, v = t[:n], v[:n]
+            m = keep(t)
+            ax.plot(t[m], v[m], color=MUTED, lw=1.4, ls="--", marker="o", ms=1.8, zorder=2)
+        T, Y, W = full_series(u, "adev")
+        ax.plot(T, Y, color=COLOR[u], lw=1.6, marker="o", ms=2.0, zorder=3)
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.set_xlim(0.008, 3e4)
+        ax.set_ylim(1e-14, 1e-7)
+        grid(ax)
+        ax.set_title("%d  %s" % (u, SHORT[u]),
+                     loc="left", fontsize=9, color=INK)
+        if u in FREE:
+            ax.text(0.97, 0.95, "free-running in both", transform=ax.transAxes, ha="right", va="top",
+                    fontsize=7.5, color=MUTED)
+    for ax in axs[-1]:
+        ax.set_xlabel("tau (s)")
+    for ax in axs[:, 0]:
+        ax.set_ylabel("overlapping ADEV")
+    key = axs.flat[len(order)]
+    key.axis("off")
+    key.legend([plt.Line2D([], [], color=INK, lw=1.6, marker="o", ms=2.5),
+                plt.Line2D([], [], color=MUTED, lw=1.4, ls="--", marker="o", ms=2.0)],
+               ["GPS-locked on the roof, %s, %.1f h" % (MSPAN, R["long"]["12-11"]["hours"]),
+                "free-running in the basement (no GPS), %.1f h" % hb],
+               loc="upper left", fontsize=8.5, frameon=False)
+    key.text(0.0, 0.55, "Where the solid line leaves the dashed one\nis where the receiver's steering takes "
+             "over:\nbelow it, GPS helps; above it, the loop\nadds noise the oscillator alone does not have.\n"
+             "Both: each unit alone by the three-cornered\nhat; 10 ms bins to 1 s, 100 ms means after.",
+             transform=key.transAxes, fontsize=8.5, color=INK, va="top")
+    fig.suptitle("Each unit free-running (basement, no GPS) and GPS-locked (roof): overlapping ADEV",
+                 x=0.01, ha="left", fontsize=11, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     if not TAG:
         fig_lock_in()
@@ -864,10 +1066,18 @@ if __name__ == "__main__":
     fig_dev("tdev", "fig3_tdev%s.png" % TAG)
     fig_dev_all("adev", "fig2_adev_all%s.png" % TAG)
     fig_dev_all("tdev", "fig3_tdev_all%s.png" % TAG)
+    fig_dev_all("mdev", "fig15_mdev_all%s.png" % TAG)
+    if any("coh" in v for v in R["long"].values()):
+        fig_coherence("fig17_coherence%s.png" % TAG)
+    if os.path.exists(BASE_JSON):
+        fig_free_vs_locked("fig18_free_vs_locked%s.png" % TAG)
+    fig_dev("mdev", "fig15_mdev%s.png" % TAG)
+    if "hdev" in R["hat"]["long"]:
+        fig_dev_all("hdev", "fig16_hdev_all%s.png" % TAG)
     fig_psd()
     fig_psd_all()
     fig_time_error()
     if "hat2" in R:
         fig_hat_methods("adev", "fig12_hat_adev%s.png" % TAG)
         fig_hat_methods("tdev", "fig13_hat_tdev%s.png" % TAG)
-    print("wrote fig0-fig5, fig12, fig13")
+    print("wrote fig0-fig5, fig12, fig13, fig15, fig16")

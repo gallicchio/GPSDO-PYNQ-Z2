@@ -67,7 +67,8 @@ import night as N                                       # noqa: E402
 RUN = os.path.join(BOARD, "gpsdo_units_20261209", "roof_20261210")
 REFS = (11, 12, 8, 13, 10)        # pairs are formed against these; 10 (the HP) for hat2
 OLD_REFS = (11, 12, 8, 13)        # the first hat (hat_best) as published, unchanged
-GPSDO_REFS = (8, 11, 12)          # the GPSDOs whose pairs give the shared GPS part (hat2)
+GPSDO_REFS = (8, 11, 12)
+LIKE = ((3, 5), (2, 4))             # like units, compared directly (res["like"]): SimpleClock's B - C          # the GPSDOs whose pairs give the shared GPS part (hat2)
 START = "2026-12-10T23:40Z"
 END = "2026-12-11T06:52Z"           # the TM-4 to Auto Survey at 06:52:57Z (SETTINGS_TESTS.md)
 CYCLE = N.CYCLE
@@ -180,6 +181,38 @@ def join(segs):
         T.append(t)
         Xs.append(x)
     return np.concatenate(T), np.concatenate(Xs), mis
+
+
+def hdev(x_ps, rate, taus):
+    """Overlapping Hadamard deviation (s) of a phase series in ps at the given taus, None where too
+    long.  The 1/6 normalisation of SP 1065, Stable32 and allantools.  It ignores a linear
+    frequency drift, which matters for the free-running HP."""
+    import allantools as AT
+    x = x_ps * 1e-12
+    m = [int(round(t * rate)) for t in taus]
+    tt, dd, _, ns = AT.ohdev(x, rate=rate, data_type="phase", taus=list(taus))
+    got = {int(round(float(t) * rate)): float(d) for t, d, n in zip(tt, dd, ns) if n >= 3}
+    return [got.get(k) for k in m]
+
+
+COH_NU = (300e6, 500e6, 1.6e9)       # Hz: SimpleClock's two (CHARTS band), and the drone's L band
+COH_T = (0.1, 0.2, 0.3, 0.5, 0.7, 1, 1.5, 2, 3, 5, 7, 10, 15, 20, 30, 50, 70, 100, 150, 200, 300, 500, 700,
+         1000, 1500, 2000, 3000, 5000)
+
+
+def coherence(xg, rate):
+    """Lau, Pollarolo & Mena-Parra 2026 (SimpleClock, arXiv:2611.16023) Eq. 4: the retained amplitude
+    |(1/T) integral of exp(i 2 pi nu x(t)) dt| of the pair's unscaled phase x, averaged over every
+    window start, with no trend removed, as they do; but from our 100 ms samples, not 1 s, so that
+    integrations under a few seconds (1.6 GHz) are resolved.  {nu: [C(T)]}."""
+    x = xg * 1e-12                                       # s, on the 100 ms grid
+    ns = [int(round(T * rate)) for T in COH_T]
+    out = {}
+    for nu in COH_NU:
+        cs = np.r_[0, np.cumsum(np.exp(2j * np.pi * nu * x))]
+        out["%g" % nu] = [float(np.mean(np.abs(cs[n:] - cs[:-n]) / n)) if n < len(x) // 2 else None
+                          for n in ns]
+    return out
 
 
 def hat_best(curves, getter):
@@ -305,6 +338,8 @@ def main():
         gaps = np.diff(t)
         taus = sorted({round(float(v), 1) for v in N.FC.taus_log(1.0, span / 3)})
         dv = N.devs(xg, 10.0, taus)
+        dv["hdev"] = hdev(xg, 10.0, taus)
+        coh = coherence(xg, 10.0)
         fq, pq = N.ypsd(xg, 10.0)
         fo, po, no = N.logbin(fq, pq)
         # 10 s means of the phase, and with mean frequency + linear drift removed
@@ -314,13 +349,32 @@ def main():
         tt = g10 - g10.mean()
         q = np.polyfit(tt, x10, 2)
         res["long"][k] = dict(
-            taus=taus, dev=dv, psd=[fo, po], join_misfit_ps=[float(v) for v in mis],
+            taus=taus, dev=dv, psd=[fo, po], coh=dict(T=list(COH_T), C=coh), join_misfit_ps=[float(v) for v in mis],
             worst_join_ps=float(np.max(np.abs(mis))) if mis else 0.0,
             max_gap_s=float(gaps.max()), hours=span / 3600,
             t10=(g10 + M1[0]["off"]).tolist(), x10_ps=(x10 - x10[0]).tolist(),
             x10_resid_ps=(x10 - np.polyval(q, tt)).tolist(),
             y_mean=float(q[1]) * 1e-12, drift_per_day=float(2 * q[0]) * 1e-12 * 86400)
         T_main = span
+    # like units against each other (SimpleClock's B - C): the difference of their pairs against the
+    # ZYT on one 100 ms grid; kept apart in res["like"] so that nothing built on REFS sees them
+    res["like"] = {}
+    for a, b in LIKE:
+        ka, kb = "%d-12" % a, "%d-12" % b
+        if ka not in series or kb not in series:
+            continue
+        if max(res["long"][ka]["worst_join_ps"], res["long"][kb]["worst_join_ps"]) >= JOIN_OK:
+            continue
+        t0 = max(series[ka][0][0], series[kb][0][0])
+        t1 = min(series[ka][0][-1], series[kb][0][-1])
+        g = np.arange(t0, t1, 0.1)
+        xg = np.interp(g, *series[ka]) - np.interp(g, *series[kb])
+        taus = sorted({round(float(v), 1) for v in N.FC.taus_log(1.0, (t1 - t0) / 3)})
+        m = len(xg) // 100 * 100
+        res["like"]["%d-%d" % (a, b)] = dict(
+            taus=taus, dev=N.devs(xg, 10.0, taus), coh=dict(T=list(COH_T), C=coherence(xg, 10.0)),
+            hours=(t1 - t0) / 3600, t10=(g[:m].reshape(-1, 100).mean(axis=1) + M1[0]["off"]).tolist(),
+            x10_ps=(xg[:m].reshape(-1, 100).mean(axis=1) - xg[0]).tolist())
     # the hats
     def first(curves, sub):
         return {k: v[sub] for k, v in curves.items()}
@@ -335,6 +389,8 @@ def main():
         anyk = next(iter(C))
         res["hat"][part] = dict(taus=C[anyk]["taus"], adev=a, tdev=t_, adev_refs=ua,
                                 f=C[anyk]["psd"][0], psd=p, psd_refs=up)
+        if part == "long":                       # HDEV from 1 s up (the long record only)
+            res["hat"][part]["hdev"], res["hat"][part]["hdev_refs"] = hat_best(C, lambda c: c["dev"].get("hdev"))
     hat_two(res, series, M1[0]["off"])
     # temperatures
     tf = os.path.join(run, "temps.txt")

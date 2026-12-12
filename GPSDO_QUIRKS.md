@@ -49,9 +49,10 @@ baseline (2026-12-10, 816 chunks).
 | 8 TM-4 | at power-on its PPS is 284 ms off the second for ~5 min; Dynamic mode (as it came) is 5-8x noisier than Static; 3.1 ps extra jitter per transition on its channel | measured | segment at its 06:52Z Dec 11 change to Auto Survey; storage rule |
 | 9 PLL-GPSDO black box | resets itself in daylight on the roof (29 times); with no GPS, its frequency sweeps 1.6 ppm with a 27 min period | measured | drop each reset and the 30 min after; drop its basement data |
 | 10 HP 10811B | ~2.4-2.8 edges per beat on its channel; still settling after power-on | measured | needs its own deglitch; remove its drift |
-| 11 TF-GNSSDO-10 | none found | | the time-error reference |
+| 11 TF-GNSSDO-10 | none in the scan; its receiver navigates, and its 10 MHz follows its reported height at about -1/c | measured | the time-error reference; see "Height into time" |
 | 12 ZYT | 2.6 ps extra jitter per transition on its channel (fig. 14), gone by 1 s | measured | the frequency reference |
 | 13 FE-5680A Rb | 5-10 % extra edges, more when cold | measured | its own deglitch |
+| 1, 3, 11 (and 5, 7) | height into time: units whose receivers navigate (position not held) move their 10 MHz by about -1/c (-3.3 ns/m) with their reported height, within an hour; the LBE cart's position is filtered 4x harder than the drone's | measured | the hat's GPS-correlated part includes this; hold position where the unit allows |
 | LB Mini (no channel) | standard u-blox M8, no timing mode, 97.6 kHz timepulse; its USB read hung once | measured | |
 | Recorder | FIFO overflows in 4 roof chunks (362, 1019, 1029, 2160), cause unknown | measured | drop those chunks |
 | Temperatures | the I2C controller hangs; a watchdog now restarts the loop within ~2 min | measured | gaps of 2-15 min in temps.txt |
@@ -387,6 +388,49 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
   minute as FIFO overflow 362.
 - **Evidence:** [`GPSDO_UNITS.md`](GPSDO_UNITS.md), GNSS receivers; the 04:45:39Z note.
 - **Confidence:** measured.
+
+### Several units: height into time
+
+- **What:** a receiver that navigates (solves its position every second rather than holding a
+  surveyed one) solves its clock and its height together, and with all satellites above the
+  horizon an error in one shows up in the other: a height reported 1 m too high goes with a
+  time about 1 m / c = 3.34 ns off. On the roof, the 10 MHz of the units whose receivers
+  navigate follows their reported height at close to that rate. Each unit's phase against the
+  ZYT (which holds its surveyed position, so its own clock does not move with a height) against
+  its own reported height, minute means, linear trends removed from both (the counterpart of
+  SimpleClock's Fig. 10, arXiv:2611.16023, which plots receiver clock bias against height):
+
+  | Unit | Stretch a (7.2 h): r, slope over the span; within an hour | Stretch b (first 12 h): r, slope; within an hour |
+  |---|---|---|
+  | 1 TM4313 | -0.47, -1.8 ns/m; -0.26, -3.3 ns/m | -0.77, -4.5 ns/m (5 min lag); -0.19, -3.3 ns/m |
+  | 3 LBE drone | 0.14; -0.01 (nothing) | -0.60, -11 ns/m; -0.34, -3.5 ns/m |
+  | 11 TF-GNSSDO-10 | -0.41, -2.7 ns/m; -0.36, -5.3 ns/m | -0.30, -3.5 ns/m; -0.08 |
+  | 8 TM-4 (Dynamic) | -0.29, -0.4 ns/m | (Static: height held) |
+  | 7 BG7TBL green+silver | 0.11; -0.27, -1.4 ns/m | 0.07; 0.00 |
+  | 5 LBE cart | 0.51 over the span, but not a coupling (below) | 0.71 over the span, the same |
+
+  "Within an hour" is both series less their 61-minute running means.
+  - The TM4313 is the clearest: -3.3 ns/m within an hour in both stretches, and over 12 h a
+    +6 m height excursion at 16:40Z Dec 11 with its phase 25 ns early at the same time.
+  - The TM-4 in its factory Dynamic mode reported heights 7 m rms (one spike of 50 m at
+    03:28Z Dec 11) and its 10 MHz did not follow at minutes: its loop is slower than that.
+    Its Dynamic-mode excess noise is at 1-100 s (fig. 2), not here.
+  - The LBE cart's whole-span r is the morning's warming moving its phase by hundreds of ns
+    while its height moves by about 1 m; within an hour r is 0.14 and -0.12.
+  - The BG7TBL's loop (thousands of seconds) does not pass its height to its 10 MHz.
+- **The two LBE-1421s filter position differently:** the cart unit's 1 s fixes scatter 0.33 m
+  rms horizontally and its height 0.34 m sd over 12 h, the drone unit's 1.25 m and 3.1 m
+  (`sky_summary.txt`). The cart's is like the LB Mini's (0.28 m, dynamic model 1). Guess: the
+  units are set to different u-blox dynamic models (the drone unit's for flight).
+- **Evidence:** `analysis/roof_20261210/height_phase.py`, `height_phase.txt`,
+  `fig19_height_phase.png` (stretch a) and `fig19_height_phase_b.png` (the first 12 h of b);
+  heights from `sky.py`'s parser.
+- **Confidence:** measured; the dynamic-model cause is a guess (the LBE-1421's model can be read
+  with its configuration tool).
+- **For the analysis:** this is part of the GPS error that the GPSDO pairs share or do not
+  share. A drone receiver navigates by necessity, so in flight its height error goes into its
+  time at about 3.3 ns/m (a ZED-F9P/F9T in the next run would show this with its own clock
+  bias logged). On the ground, units that can hold a surveyed position should.
 
 ## The measurement system
 
