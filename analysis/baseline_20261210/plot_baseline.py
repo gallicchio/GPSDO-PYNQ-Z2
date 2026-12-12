@@ -195,8 +195,13 @@ def dev_curve(u, kind):
     sc = 1e12 if kind == "tdev" else 1.0
     ts, vs = np.array(H["short"]["taus"]), arr(H["short"][kind].get(str(u), [None] * len(H["short"]["taus"]))) * sc
     tl, vl = np.array(H["long"]["taus"]), arr(H["long"][kind].get(str(u), [None] * len(H["long"]["taus"]))) * sc
-    s, l = ts < 1.0, (tl >= 1.0) & long_ok(u)
-    return np.r_[ts[s], np.nan, tl[l]], np.r_[vs[s], np.nan, vl[l]]
+    s, l = ts <= 1.0, (tl >= 1.0) & long_ok(u)
+    # both parts have 1 s: the line steps there from one to the other (BW_NOTE)
+    return np.r_[ts[s], tl[l]], np.r_[vs[s], vl[l]]
+
+
+BW_NOTE = ("At 1 s each curve steps from one to the other: 10 ms bins pass ~50 Hz, 100 ms means ~5 Hz, so "
+           "where a unit's noise is white phase noise the left side reads up to ~3x higher.")
 
 
 def fig_dev(kind, fn):
@@ -223,13 +228,60 @@ def fig_dev(kind, fn):
         ax.legend(loc="upper left" if kind == "tdev" else "upper right", fontsize=7)
     axs[0].set_ylabel("overlapping ADEV" if kind == "adev" else "TDEV (ps)")
     what = "Overlapping ADEV" if kind == "adev" else "TDEV"
-    fig.suptitle("%s of each unit alone (three-cornered hat, the quietest pair of references at "
+    fig.suptitle(("%s of each unit alone (three-cornered hat, the quietest pair of references at "
                  "each tau), undisciplined, main session %s (%.1f h unbroken).\nLeft of the dotted "
                  "line: 10 ms bins, %d 60 s chunks averaged; right: the session as one record of "
-                 "100 ms means.  A gap: the hat cannot separate the unit there."
+                 "100 ms means.  A gap: the hat cannot separate the unit there.\n" + BW_NOTE)
                  % (what, MSPAN, R["long"]["8-13"]["hours"], R["short"]["8-13"]["n"]),
                  x=0.06, y=1.03, ha="left", fontsize=9.5, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
+    plt.close(fig)
+
+
+SHORT = {1: "TM4313", 2: "PLL-GPSDO tape", 3: "LBE-1421 drone", 4: "PLL-GPSDO no tape",
+         5: "LBE-1421 cart", 6: "Amazon", 7: "BG7TBL green+silver", 8: "TM-4", 9: "PLL-GPSDO black box",
+         10: "HP 10811B", 11: "TF-GNSSDO-10", 12: "ZYT", 13: "FE-5680A Rb"}
+GROUP_LS = ("-", (0, (5, 2.2)), (0, (6, 2, 1.2, 2)))    # drone candidates, lab, the others
+
+
+def fig_dev_all(kind, fn):
+    """Every unit on one axes, each labelled by a box with a line to its trace (../roof_20261210/labels.py)."""
+    import sys
+    sys.path.insert(0, os.path.join(HERE, "..", "roof_20261210"))
+    import labels
+    fig, ax = plt.subplots(figsize=(13, 8.4), dpi=130)
+    ft, fd = floor_curve(kind)
+    ax.plot(ft, fd, color=FLOORC, lw=2.2, zorder=1)
+    curves, texts, colors, ranges = {"floor": (ft, fd)}, {"floor": "board floor, one channel"}, \
+        {"floor": FLOORC}, {"floor": (None, None)}
+    for gi, (gname, us) in enumerate(GROUPS):
+        for u in us:
+            t, v = dev_curve(u, kind)
+            ax.plot(t, v, color=COLOR[u], lw=1.6, ls=GROUP_LS[gi], marker="o", ms=2.2, zorder=3)
+            curves[u] = (t, v)
+            texts[u] = "%d  %s%s" % (u, SHORT[u], "" if long_ok(u) else " (to 1 s)")
+            colors[u] = COLOR[u]
+            ranges[u] = (1.0, None) if long_ok(u) else (None, 1.0)
+    ax.axvline(1.0, color=MUTED, lw=0.6, ls=":")
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlim(0.008, 2e4)
+    if kind == "adev":
+        ax.set_ylim(1e-13, 1e-7)
+    else:
+        ax.set_ylim(1e-1, 1e6)
+    grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
+    ax.set_xlabel("tau (s)")
+    ax.set_ylabel("overlapping ADEV" if kind == "adev" else "TDEV (ps)")
+    what = "Overlapping ADEV" if kind == "adev" else "TDEV"
+    ax.set_title(("%s of each unit alone (three-cornered hat, the quietest pair of references at each tau), "
+                 "undisciplined,\nmain session %s (%.1f h unbroken).  Solid: the drone candidates; dashed: "
+                 "the lab GPSDOs and the Rb; dash-dot: the others.\nLeft of the dotted line: 10 ms bins, %d 60 s "
+                 "chunks averaged; right: one record of 100 ms means.  A gap: the hat cannot separate the unit there.\n"
+                 + BW_NOTE) % (what, MSPAN, R["long"]["8-13"]["hours"], R["short"]["8-13"]["n"]),
+                 loc="left", fontsize=9.5, color=INK)
+    fig.tight_layout()
+    labels.place(ax, curves, texts, colors, ranges=ranges)
     fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
     plt.close(fig)
 
@@ -312,6 +364,8 @@ if __name__ == "__main__":
     fig_wander()
     fig_dev("adev", "fig2_adev.png")
     fig_dev("tdev", "fig3_tdev.png")
+    fig_dev_all("adev", "fig2_adev_all.png")
+    fig_dev_all("tdev", "fig3_tdev_all.png")
     fig_psd()
     fig_time_error()
     print("wrote fig1-fig5")

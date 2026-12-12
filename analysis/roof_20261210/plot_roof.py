@@ -63,11 +63,28 @@ START = R["start"]
 POWER_ON = dt.datetime(2026, 12, 10, 22, 35, 50, tzinfo=dt.timezone.utc).timestamp()
 REF = 11
 FREE = (10, 13)                                     # free-running: the HP and the Rb
-SPAN = "%s to %s PST" % (when(R["sessions"][0]["first"])[0].strftime("%H:%M"),
-                         when(R["sessions"][-1]["last"])[0].strftime("%H:%M"))
+
+
+def span_text(t0, t1):
+    a, b = when(t0)[0], when(t1)[0]
+    if a.date() == b.date():
+        return "%s to %s PST" % (a.strftime("%H:%M"), b.strftime("%H:%M"))
+    return "%s to %s PST" % (a.strftime("%b %-d %H:%M"), b.strftime("%b %-d %H:%M"))
+
+
+def time_axis(ax, t0, t1):
+    """PST time ticks: every 2 h up to 12 h, else every 6 h (12 h past two days), midnight as the date."""
+    h = (t1 - t0) / 3600
+    loc = mdates.HourLocator(byhour=range(0, 24, 2 if h <= 12 else 6 if h <= 48 else 12), tz=PST)
+    fmt = mdates.ConciseDateFormatter(loc, tz=PST, formats=["%Y", "%b", "%b %-d", "%H:%M", "%H:%M", "%S.%f"],
+                                      offset_formats=["", "", "", "", "", ""])
+    ax.xaxis.set_major_locator(loc)
+    ax.xaxis.set_major_formatter(fmt)
+
+
+SPAN = span_text(R["sessions"][0]["first"], R["sessions"][-1]["last"])
 END = R.get("end")                                  # the stability analysis stops here
-MSPAN = "%s to %s PST" % (when(max(MAIN["first"], START))[0].strftime("%H:%M"),
-                          when(min(MAIN["last"], END or MAIN["last"]))[0].strftime("%H:%M"))
+MSPAN = span_text(max(MAIN["first"], START), min(MAIN["last"], END or MAIN["last"]))
 
 
 def label(u):
@@ -200,8 +217,7 @@ def fig_wander():
             ax.tick_params(labelsize=7)
             if col == 0:
                 ax.set_ylabel("%s\ny - median (ppb)" % gname, fontsize=7.5)
-            ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=PST))
-            ax.xaxis.set_major_locator(mdates.HourLocator(byhour=range(0, 24, 2), tz=PST))
+            time_axis(ax, max(MAIN["first"], START), min(MAIN["last"], END or MAIN["last"]))
     axT = fig.add_subplot(gs[3, :4], sharex=axs[0])
     shade_gaps(axT)
     T = R.get("temps", {})
@@ -230,8 +246,8 @@ def fig_wander():
     axT.set_ylabel("deg C")
     axT.legend(loc="center left", bbox_to_anchor=(1.04, 0.5), fontsize=7)
     axT.set_title("Thermometers")
-    axT.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=PST))
-    axT.set_xlabel("PST, from 2026-12-10")
+    time_axis(axT, max(MAIN["first"], START), min(MAIN["last"], END or MAIN["last"]))
+    axT.set_xlabel("PST, from %s" % when(max(MAIN["first"], START))[0].strftime("%Y-%m-%d"))
     grid(axT)
     fig.suptitle("On the roof of Parsons with GPS, %s: each unit's fractional frequency against "
                  "the TF-GNSSDO-10 (11), one point per 60 s chunk, each panel on its own scale "
@@ -256,7 +272,7 @@ def floor_curve(kind):
     return t[k], d[k] / np.sqrt(2)
 
 
-JOIN_OK = 10e3          # ps: a chunk join this far off the line (of 100 ns) is not trusted
+JOIN_OK = 20e3          # ps: a chunk join this far off the line might hide a 100 ns cycle (as roof.py)
 
 
 def long_ok(u):
@@ -270,8 +286,111 @@ def dev_curve(u, kind):
     sc = 1e12 if kind == "tdev" else 1.0
     ts, vs = np.array(H["short"]["taus"]), arr(H["short"][kind].get(str(u), [None] * len(H["short"]["taus"]))) * sc
     tl, vl = np.array(H["long"]["taus"]), arr(H["long"][kind].get(str(u), [None] * len(H["long"]["taus"]))) * sc
-    s, l = ts < 1.0, (tl >= 1.0) & long_ok(u)
-    return np.r_[ts[s], np.nan, tl[l]], np.r_[vs[s], np.nan, vl[l]]
+    s, l = ts <= 1.0, (tl >= 1.0) & long_ok(u)
+    # both parts have 1 s: the line steps there from one to the other (BW_NOTE)
+    return np.r_[ts[s], tl[l]], np.r_[vs[s], vl[l]]
+
+
+def full_series(u, kind):
+    """Unit u's curve with the hat's gaps filled from hat2 ("own": the two quietest references at
+    each tau, the HP among the candidates): (t, y, what), what = 0 the hat's value, 1 hat2's
+    value, 2 hat2's upper bound; nan where neither has anything.  Both parts have 1 s, as in
+    dev_curve."""
+    H = R["hat"]
+    sc = 1e12 if kind == "tdev" else 1.0
+    T, Y, W = [], [], []
+    for part in ("short", "long"):
+        ts = np.array(H[part]["taus"], float)
+        old = arr(H[part][kind].get(str(u), [None] * len(ts))) * sc
+        if "hat2" in R:
+            t2, est, lo, hi, ub = hat2_series(u, kind, "own", part)
+        else:
+            est = ub = np.full(len(ts), np.nan)
+        for j, t in enumerate(ts):
+            keep = t <= 1.0 if part == "short" else (t >= 1.0 and long_ok(u))
+            if not keep:
+                continue
+            if np.isfinite(old[j]):
+                y, w = old[j], 0
+            elif j < len(est) and np.isfinite(est[j]):
+                y, w = est[j], 1
+            elif j < len(ub) and np.isfinite(ub[j]):
+                y, w = ub[j], 2
+            else:
+                y, w = np.nan, -1
+            T.append(t); Y.append(y); W.append(w)
+    return np.array(T), np.array(Y), np.array(W)
+
+
+def draw_gap_marks(ax, u, kind, ms=5.5):
+    """hat2's values (open circles) and upper bounds (open triangles) in the hat's gaps, joined to
+    each other and to the hat's curve by a thin dotted line.  Returns the filled series."""
+    t, y, w = full_series(u, kind)
+    for j in range(len(t) - 1):
+        if np.isfinite(y[j]) and np.isfinite(y[j + 1]) and (w[j] > 0 or w[j + 1] > 0):
+            ax.plot(t[j:j + 2], y[j:j + 2], color=COLOR[u], lw=1.0, ls=(0, (1.2, 1.6)), zorder=2)
+    ax.plot(t[w == 2], y[w == 2], "v", ms=ms, mfc="#fcfcfb", mec=COLOR[u], mew=1.2, zorder=3)
+    ax.plot(t[w == 1], y[w == 1], "o", ms=ms - 1, mfc="#fcfcfb", mec=COLOR[u], mew=1.2, zorder=3)
+    return t, y
+
+
+BW_NOTE = ("At 1 s each curve steps from one to the other: 10 ms bins pass ~50 Hz, 100 ms means ~5 Hz, so "
+           "where a unit's noise is white phase noise (the quiet ones) the left side reads 2-4x higher.")
+GAP_NOTE = ("Where the hat cannot separate a unit, hat2 (the HP 10811B among the references) gives "
+            "an upper bound (open triangle) or a value (open circle), joined by a dotted line.")
+
+
+SHORT = {1: "TM4313", 2: "PLL-GPSDO tape", 3: "LBE-1421 drone", 4: "PLL-GPSDO no tape",
+         5: "LBE-1421 cart", 6: "Amazon", 7: "BG7TBL green+silver", 8: "TM-4", 9: "PLL-GPSDO black box",
+         10: "HP 10811B", 11: "TF-GNSSDO-10", 12: "ZYT", 13: "FE-5680A Rb"}
+GROUP_LS = ("-", (0, (5, 2.2)), (0, (6, 2, 1.2, 2)))    # drone candidates, lab, the others
+# labels pinned by hand where the automatic placement is not good enough:
+# (kind, TAG) -> {unit: (tau of the anchor, dx px, dy px)}
+FIX = {                 # labels pinned by hand where the placer's choice was poor
+    ("tdev", ""): {7: (3.0, 31, -166)},       # not straight up the 1 s line
+    ("tdev", "_b"): {4: (1.5, 20, -213)},
+}
+
+
+def fig_dev_all(kind, fn):
+    """Every unit on one axes, each labelled by a box with a line to its trace (labels.py)."""
+    import labels
+    fig, ax = plt.subplots(figsize=(13, 8.4), dpi=130)
+    ft, fd = floor_curve(kind)
+    ax.plot(ft, fd, color=FLOORC, lw=2.2, zorder=1)
+    curves, texts, colors, ranges = {"floor": (ft, fd)}, {"floor": "board floor, one channel"}, \
+        {"floor": FLOORC}, {"floor": (None, None)}
+    tm4 = " (Dynamic)" if TAG == "" else " (Static)"
+    for gi, (gname, us) in enumerate(GROUPS):
+        for u in us:
+            t, v = dev_curve(u, kind)
+            ax.plot(t, v, color=COLOR[u], lw=1.6, ls=GROUP_LS[gi], marker="o", ms=2.2, zorder=3)
+            curves[u] = draw_gap_marks(ax, u, kind)       # the labels see the dotted parts too
+            texts[u] = "%d  %s%s%s" % (u, SHORT[u], tm4 if u == 8 else "",
+                                       "" if long_ok(u) else " (to 1 s)")
+            colors[u] = COLOR[u]
+            ranges[u] = (1.0, None) if long_ok(u) else (None, 1.0)   # the long part, where they part
+    ax.axvline(1.0, color=MUTED, lw=0.6, ls=":")
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlim(0.008, 2e4)
+    if kind == "adev":
+        ax.set_ylim(1e-14, 1e-7)
+    else:
+        ax.set_ylim(1e-1, 1e6)
+    grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
+    ax.set_xlabel("tau (s)")
+    ax.set_ylabel("overlapping ADEV" if kind == "adev" else "TDEV (ps)")
+    what = "Overlapping ADEV" if kind == "adev" else "TDEV"
+    ax.set_title("%s of each unit alone (three-cornered hat, the quietest pair of references at each tau), "
+                 "GPS-locked on the roof,\n%s (%.1f h unbroken).  Solid: the drone candidates; dashed: the lab "
+                 "GPSDOs and the Rb; dash-dot: the others.\nLeft of the dotted line: 10 ms bins, %d 60 s chunks "
+                 "averaged; right: one record of 100 ms means.\n%s\n%s"
+                 % (what, MSPAN, R["long"]["12-11"]["hours"], R["short"]["12-11"]["n"], BW_NOTE, GAP_NOTE),
+                 loc="left", fontsize=9.5, color=INK)
+    fig.tight_layout()
+    labels.place(ax, curves, texts, colors, ranges=ranges, fix=FIX.get((kind, TAG)))
+    fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
+    plt.close(fig)
 
 
 def fig_dev(kind, fn):
@@ -285,6 +404,7 @@ def fig_dev(kind, fn):
             t, v = dev_curve(u, kind)
             ax.plot(t, v, color=COLOR[u], lw=1.6, marker="o", ms=2.5, zorder=3,
                     label=label(u) + ("" if long_ok(u) else "  (to 1 s: chunk joins ambiguous)"))
+            draw_gap_marks(ax, u, kind, ms=5)
         ax.axvline(1.0, color=MUTED, lw=0.6, ls=":")
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlim(0.008, 2e4)
@@ -301,11 +421,10 @@ def fig_dev(kind, fn):
     fig.suptitle("%s of each unit alone (three-cornered hat, the quietest pair of references at "
                  "each tau), GPS-locked on the roof, %s (%.1f h unbroken, all units locked).\nLeft of "
                  "the dotted line: 10 ms bins, %d 60 s chunks averaged; right: one record of 100 ms "
-                 "means.  A gap: the hat cannot separate the unit there.  The locked units all follow "
-                 "GPS, so at long tau the hat can underestimate them."
-                 % (what, MSPAN, R["long"]["12-11"]["hours"], R["short"]["12-11"]["n"]),
+                 "means.  The locked units all follow GPS, so at long tau the hat can underestimate them.\n%s\n%s"
+                 % (what, MSPAN, R["long"]["12-11"]["hours"], R["short"]["12-11"]["n"], BW_NOTE, GAP_NOTE),
                  x=0.06, y=1.03, ha="left", fontsize=9.5, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
     plt.close(fig)
 
@@ -375,7 +494,7 @@ def fig_time_error():
         grid(ax)
         shade_visits(ax)
         ax.set_title(gname)
-        ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=PST))
+        time_axis(ax, max(MAIN["first"], START), min(MAIN["last"], END or MAIN["last"]))
         ax.set_xlabel("PST")
         ax.legend(loc="upper left", fontsize=6.5)
     axs[0].set_ylabel("time error against the TF (ns)")
@@ -520,6 +639,8 @@ if __name__ == "__main__":
     fig_wander()
     fig_dev("adev", "fig2_adev%s.png" % TAG)
     fig_dev("tdev", "fig3_tdev%s.png" % TAG)
+    fig_dev_all("adev", "fig2_adev_all%s.png" % TAG)
+    fig_dev_all("tdev", "fig3_tdev_all%s.png" % TAG)
     fig_psd()
     fig_time_error()
     if "hat2" in R:

@@ -64,6 +64,7 @@ ANTENNA = {"zyt_samsung_bnc": "white UFO antenna", "tm4313": "small magnetic ant
            "lbe1421_cart": "u-blox puck antenna", "tm4": "large white cone antenna",
            "tf_gnssdo": "small magnetic antenna", "lbmini": "its own small antenna"}
 PST = dt.timezone(dt.timedelta(hours=-8), "PST")
+PST_OFFSET = -8 * 3600                  # s: PST minus UTC
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": "#c3c2b7", "axes.labelcolor": INK,
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False,
                      "axes.spines.right": False, "axes.titlesize": 9, "axes.titlelocation": "left",
@@ -238,13 +239,25 @@ def when(t):
     return [dt.datetime.fromtimestamp(float(x), PST) for x in np.atleast_1d(t)]
 
 
-def minute_means(pairs):
+def minute_means(pairs, step=60):
+    """Means over step seconds (a minute by default), at each step's middle."""
     if not pairs:
         return np.array([]), np.array([])
     a = np.array(pairs, dtype=float)
-    k = np.floor(a[:, 0] / 60)
+    k = np.floor(a[:, 0] / step)
     u, inv = np.unique(k, return_inverse=True)
-    return u * 60 + 30, np.bincount(inv, a[:, 1]) / np.bincount(inv)
+    return u * step + step / 2, np.bincount(inv, a[:, 1]) / np.bincount(inv)
+
+
+def shade_nights(ax, t0, t1):
+    """Grey bands from sunset to sunrise at Claremont in December (16:45-06:50 PST), roughly."""
+    day = 86400
+    d0 = math.floor((t0 + PST_OFFSET) / day) - 1
+    for d in range(d0, d0 + int((t1 - t0) / day) + 3):
+        a = d * day - PST_OFFSET + (16 * 3600 + 45 * 60)          # 16:45 PST
+        b = a + (14 * 3600 + 5 * 60)                               # to 06:50 PST
+        if b > t0 and a < t1:
+            ax.axvspan(when([max(a, t0)])[0], when([min(b, t1)])[0], color="#efeee9", lw=0, zorder=0)
 
 
 def enu(lat, lon, lat0, lon0):
@@ -259,11 +272,32 @@ def grid(ax):
     ax.set_axisbelow(True)
 
 
+def hourly(t, cols):
+    """Means of each clock hour with at least half the receiver's usual fixes an hour (the TF's
+    come every ~40 s, the others' every second): (n_hours, len(cols))."""
+    hk = np.floor(np.asarray(t) / 3600)
+    u, cnt = np.unique(hk, return_counts=True)
+    min_fixes = max(5, 0.5 * np.median(cnt))
+    out = []
+    for hh in u:
+        s = hk == hh
+        if s.sum() >= min_fixes:
+            out.append([float(np.mean(c[s])) for c in cols])
+    return np.array(out).reshape(-1, len(cols))
+
+
 def fig_positions(D):
+    """Each receiver's mean antenna position, with the standard error of that mean.
+
+    Fixes come once a second, but their errors wander over minutes to hours (multipath, the
+    satellites' geometry), so they are far from independent: sigma/sqrt(N) over ~10^5 fixes would
+    give millimetres and mean nothing.  The standard error here comes from the scatter of the
+    hourly means: cov(hourly means) / n_hours.  Consecutive hours are still somewhat alike, so
+    even this is, if anything, on the small side."""
     z = np.array(D["zyt_samsung_bnc"]["pos"])
     lat0, lon0, h0 = np.median(z[:, 1]), np.median(z[:, 2]), np.median(z[:, 3])
-    fig, (ax, axh) = plt.subplots(1, 2, figsize=(13, 5.6), gridspec_kw=dict(width_ratios=[1.6, 1]))
-    rows = []
+    fig, (ax, axh) = plt.subplots(1, 2, figsize=(13.5, 7.6), gridspec_kw=dict(width_ratios=[1.1, 1]))
+    rows, H, lim, allh = [], [], 1.0, []
     for name, ch, lab, col in UNITS:
         p = np.array(D[name]["pos"])
         if len(p) == 0:
@@ -271,55 +305,69 @@ def fig_positions(D):
         e, n = enu(p[:, 1], p[:, 2], lat0, lon0)
         h = p[:, 3]
         if name == "zyt_samsung_bnc":
-            ax.plot([0], [0], "+", color=INK, ms=12, mew=1.6, zorder=5, label="12  ZYT: its fixed survey (origin)")
-            rows.append((ch, lab, col, 0.0, 0.0, 0.0, 0.0, float(np.median(h)), 0.0, len(p)))
+            ax.plot([0], [0], "+", color=INK, ms=13, mew=1.8, zorder=5, label="12  ZYT: its fixed survey (origin)")
+            rows.append((ch, lab, col, 0.0, 0.0, 0.0, 0.0, float(np.median(h)), 0.0, len(p), 0, 0.0))
+            H.append((ch, lab, col, np.array([np.median(h)]), float(np.median(h)), 0.0))
             continue
-        me, mn = float(np.mean(e)), float(np.mean(n))
-        C = np.cov(np.vstack([e, n]))
+        hm = hourly(p[:, 0], (e, n, h))
+        nh = len(hm)
+        me, mn, mh = (float(np.mean(hm[:, i])) for i in range(3))
+        C = np.cov(hm[:, :2].T) / nh                              # the mean's covariance
         w, v = np.linalg.eigh(C)
         ang = math.degrees(math.atan2(v[1, 1], v[0, 1]))
-        k95 = math.sqrt(-2 * math.log(0.05))                   # 2-D 95 %: 2.45 sigma
-        ax.add_patch(Ellipse((me, mn), 2 * k95 * math.sqrt(w[1]), 2 * k95 * math.sqrt(w[0]), angle=ang,
-                             fill=False, ec=col, lw=1.6))
-        # hourly means: the slow wander of each receiver's solution
-        hk = np.floor(p[:, 0] / 3600)
-        for hh in np.unique(hk):
-            s = hk == hh
-            if s.sum() > 60:
-                ax.plot(np.mean(e[s]), np.mean(n[s]), "o", ms=2.6, color=col, alpha=0.55, mew=0)
-        ax.plot(me, mn, "o", ms=7, color=col, mec="#fcfcfb", mew=1.6, zorder=4,
-                label="%s  (%+.1f E, %+.1f N)" % (chlab(ch, lab), me, mn))
-        rows.append((ch, lab, col, me, mn, math.sqrt(w[1]), math.sqrt(w[0]), float(np.mean(h)),
-                     float(np.std(h)), len(p)))
+        se_e, se_n = math.sqrt(C[0, 0]), math.sqrt(C[1, 1])
+        se_h = float(np.std(hm[:, 2], ddof=1) / math.sqrt(nh))
+        ax.plot(hm[:, 0], hm[:, 1], "o", ms=2.6, color=col, alpha=0.35, mew=0, zorder=2)
+        ax.add_patch(Ellipse((me, mn), 2 * math.sqrt(w[1]), 2 * math.sqrt(w[0]), angle=ang,
+                             fc=col, alpha=0.22, ec="none", zorder=3))
+        ax.add_patch(Ellipse((me, mn), 2 * math.sqrt(w[1]), 2 * math.sqrt(w[0]), angle=ang,
+                             fill=False, ec=col, lw=1.8, zorder=4))
+        ax.plot(me, mn, "o", ms=4.5, color=col, mec="#fcfcfb", mew=1.0, zorder=5,
+                label="%s  %+.2f E, %+.2f N  (±%.2f, ±%.2f m; %d h)" % (chlab(ch, lab), me, mn, se_e, se_n, nh))
+        lim = max(lim, abs(me) + 2 * se_e, abs(mn) + 2 * se_n)
+        allh.append(hm[:, :2])
+        rows.append((ch, lab, col, me, mn, se_e, se_n, mh, se_h, len(p), nh,
+                     float(np.sqrt(np.mean(np.var(np.c_[e, n], axis=0))))))
+        H.append((ch, lab, col, hm[:, 2], mh, se_h))
+    lim = max(2.0, math.ceil(lim * 2) / 2 + 0.5)          # the means and their errors, not every hour
+    allh = np.vstack(allh)
+    out = int((np.abs(allh) > lim).any(axis=1).sum())
     ax.set_aspect("equal")
-    ax.set_xlim(-8, 8)
-    ax.set_ylim(-8, 8)
-    ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=7.5, handletextpad=0.3)
+    ax.set_xlim(-lim, lim)
+    ax.set_ylim(-lim, lim)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, fontsize=7.3, handletextpad=0.3,
+              columnspacing=1.2, frameon=False,
+              title="mean position (± its standard error east, north; hours of fixes)", title_fontsize=7.5)
     ax.axhline(0, color=GRID, lw=0.8, zorder=0)
     ax.axvline(0, color=GRID, lw=0.8, zorder=0)
     grid(ax)
     ax.set_xlabel("east of the ZYT's surveyed position (m)")
     ax.set_ylabel("north (m)")
-    ax.set_title("Where each receiver puts its antenna: mean (large dot), hourly means (small dots),\n"
-                 "and the ellipse holding 95 % of its fixes.  All the antennas are on one 1.2 x 0.9 m "
-                 "sheet,\n10-60 cm apart, so the spread of the means is the receivers' own error, "
-                 "not the layout.")
-    # heights
-    rows_h = [r for r in rows]
-    for i, (ch, lab, col, me, mn, a, b, hm, hs, npts) in enumerate(rows_h):
-        x = i
-        if hs > 0:
-            axh.errorbar([x], [hm], yerr=[[hs], [hs]], fmt="o", color=col, ms=6, capsize=3, lw=1.2)
+    ax.set_title("Where each receiver puts its antenna.  Small dots: hourly means.  Ellipse: one standard error\n"
+                 "of the mean position, from the scatter of the hourly means (not of the 1 s fixes, which are\n"
+                 "correlated over hours).  The antennas are 10-60 cm apart on one 1.2 x 0.9 m sheet, so the spread\n"
+                 "of the means is the receivers' own error.  The TM-4's fixes stop at 01:39 PST Dec 11 (Static).\n"
+                 "%d of the %d hourly means fall outside this view." % (out, len(allh)),
+                 loc="left", fontsize=9)
+    # heights: hourly means (dots), the mean and its standard error
+    for i, (ch, lab, col, hh, mh, se) in enumerate(H):
+        if se > 0:
+            jit = (np.arange(len(hh)) % 5 - 2) * 0.05
+            axh.plot(i + 0.22 + jit, hh, "o", ms=2.6, color=col, alpha=0.5, mew=0)
+            axh.errorbar([i], [mh], yerr=[[se], [se]], fmt="o", color=col, ms=6, capsize=4, lw=1.6)
         else:
-            axh.plot([x], [hm], "+", color=INK, ms=12, mew=1.6)
-        axh.annotate("%.1f" % hm, (x, hm), xytext=(6, -3), textcoords="offset points", fontsize=7, color=INK)
-    axh.set_xticks(range(len(rows_h)))
-    axh.set_xticklabels([chlab(r[0], r[1].split(" (")[0]) for r in rows_h], rotation=35, ha="right",
-                        fontsize=7.5)
+            axh.plot([i], [mh], "+", color=INK, ms=13, mew=1.8)
+    axh.set_xticks(range(len(H)))
+    axh.set_xticklabels(["%s\n%.1f%s m" % (chlab(r[0], r[1].split(" (")[0]), r[4],
+                                             (" ± %.2f" if r[5] < 0.1 else " ± %.1f") % r[5] if r[5] > 0 else "")
+                         for r in H],
+                        rotation=40, ha="right", fontsize=7.3)
+    axh.set_xlim(-0.9, len(H) - 0.4)
     grid(axh)
     axh.set_ylabel("height above the WGS84 ellipsoid (m)")
-    axh.set_title("Height: mean and standard deviation of the fixes.\nTF: MSL with the u-blox units' "
-                  "-32.1 m geoid separation added;\nTM4313, TM-4, ZYT and the LB Mini as reported.")
+    axh.set_title("Height: mean ± its standard error (from the hourly means),\nand the hourly means (dots).  "
+                  "TF: MSL with the u-blox units'\n-32.1 m geoid separation added; TM4313, TM-4, ZYT and the\n"
+                  "LB Mini as reported.", loc="left", fontsize=9)
     fig.tight_layout()
     fig.savefig(os.path.join(HERE, "fig6_positions.png"), dpi=130, bbox_inches="tight")
     plt.close(fig)
@@ -466,17 +514,19 @@ def fig_residual(D):
 
 
 def fig_time(D):
-    fig, axs = plt.subplots(3, 1, figsize=(11, 8.4), sharex=True)
+    fig, axs = plt.subplots(3, 1, figsize=(12, 8.4), sharex=True)
+    span = [np.inf, -np.inf]
     for name, ch, lab, col in UNITS:
         d = D[name]
         lw = 1.1
-        t, v = minute_means(d["nsat"])
+        t, v = minute_means(d["nsat"], 600)
         if len(t):
             axs[0].plot(when(t), v, color=col, lw=lw, label=chlab(ch, lab.replace(" (its fixed survey)", "")))
-        t, v = minute_means(d["hdop"])
+            span[0], span[1] = min(span[0], t[0]), max(span[1], t[-1])
+        t, v = minute_means(d["hdop"], 600)
         if len(t):
             axs[1].plot(when(t), v, color=col, lw=lw)
-        t, v = minute_means(d["top4"])
+        t, v = minute_means(d["top4"], 600)
         if len(t):
             axs[2].plot(when(t), v, color=col, lw=lw)
     axs[0].set_ylabel("satellites used\n(ZYT: tracked)")
@@ -489,11 +539,13 @@ def fig_time(D):
     axs[0].legend(ncol=4, fontsize=7, loc="lower left", bbox_to_anchor=(0, 1.02))
     for ax in axs:
         grid(ax)
+        shade_nights(ax, *span)
         ax.axvline(when(TM4_CHANGE)[0], color=MUTED, lw=0.8, ls="--")
-    axs[2].xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=PST))
-    axs[2].set_xlabel("PST (Dec 10-11).  Dashed: the TM-4 set to Auto Survey (06:52:57Z).  Its trace ends at 01:39 "
-                      "(09:39:39Z):\nsurvey done, Static by itself, its fix rows frozen from then.  One-minute means.")
-    fig.suptitle("What each receiver reports over the night (the TM-4: Dynamic mode until the dashed line)",
+    axs[2].xaxis.set_major_formatter(mdates.DateFormatter("%b %d %H:%M", tz=PST))
+    axs[2].set_xlabel("PST.  Dashed: the TM-4 set to Auto Survey (06:52:57Z Dec 11).  Its trace ends at 01:39 PST Dec 11 "
+                      "(09:39:39Z):\nsurvey done, Static by itself, its fix rows frozen from then.  Ten-minute means; "
+                      "grey: night (16:45-06:50 PST).")
+    fig.suptitle("What each receiver reports over the run (the TM-4: Dynamic mode until the dashed line)",
                  x=0.02, ha="left", fontsize=9.5)
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     fig.savefig(os.path.join(HERE, "fig9_gnss_time.png"), dpi=130, bbox_inches="tight")
@@ -513,9 +565,13 @@ def main():
             n, len(d["pos"]), len(d["sky"]), len(d["nsat"]), len(d["top4"])))
     rows, origin = fig_positions(D)
     print("\norigin (ZYT fixed survey): %.7f %.7f h %.2f m" % origin)
-    print("%-3s %-24s %8s %8s %8s %8s %8s %6s" % ("ch", "unit", "E m", "N m", "sig1 m", "sig2 m", "h m", "sd h"))
-    for ch, lab, col, me, mn, a, b, hm, hs, npts in rows:
-        print("%-3s %-24s %8.2f %8.2f %8.2f %8.2f %8.2f %6.2f" % (ch or "-", lab[:24], me, mn, a, b, hm, hs))
+    print("mean position (of the hourly means) and its standard error (sd of the hourly means / sqrt(hours));")
+    print("rms: the 1 s fixes' horizontal scatter about their mean")
+    print("%-3s %-24s %8s %8s %8s %8s %8s %6s %6s %6s" % ("ch", "unit", "E m", "N m", "se E", "se N", "h m", "se h",
+                                                       "hours", "rms m"))
+    for ch, lab, col, me, mn, a, b, hm, hs, npts, nh, rms in rows:
+        print("%-3s %-24s %8.2f %8.2f %8.2f %8.2f %8.2f %6.2f %6d %6.2f" % (ch or "-", lab[:24], me, mn, a, b, hm, hs,
+                                                                         nh, rms))
     fig_sky(D)
     fig_residual(D)
     fig_time(D)

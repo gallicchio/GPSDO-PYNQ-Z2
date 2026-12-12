@@ -84,7 +84,51 @@ def pairs():
     return out
 
 
+CACHE = os.path.join(HERE, "cache")      # chunk() results, one pickle a chunk (not in git)
+JOIN_OK = 20e3   # ps: a chunk join further off the line than this might hide a whole 100 ns cycle;
+                 # under a fifth of a cycle it cannot (the LBE drone's 14.6 ns at 09:58Z Dec 12
+                 # is its own phase step: it slewed ~27 ns as it lost two PPS pulses)
+KEY = None                                  # set by the first chunk(): _cache_key()
+
+
+def _cache_key():
+    """chunk()'s code and what it calls: a change to any of them invalidates the cache."""
+    import hashlib
+    import inspect
+    h = hashlib.sha1(inspect.getsource(_chunk).encode())
+    for m in (N, chunkio):
+        h.update(open(m.__file__, "rb").read())
+    h.update(repr((REFS, SHORT_TAUS, NFFT, CYCLE)).encode())
+    return h.hexdigest()[:12]
+
+
 def chunk(fn):
+    """_chunk(fn), cached under CACHE/<key>/<session>/ (a file's results never change)."""
+    import pickle
+    global KEY
+    if KEY is None:
+        KEY = _cache_key()
+    st = os.stat(fn)
+    cf = os.path.join(CACHE, KEY, os.path.basename(os.path.dirname(fn)),
+                      os.path.basename(fn) + ".%d.pkl" % st.st_size)
+    try:
+        with open(cf, "rb") as f:
+            out = pickle.load(f)
+        out["fn"] = fn
+        return out
+    except Exception:                                    # noqa: BLE001
+        pass
+    out = _chunk(fn)
+    if "error" not in out:
+        os.makedirs(os.path.dirname(cf), exist_ok=True)
+        tmp = cf + ".%d.tmp" % os.getpid()
+        with open(tmp, "wb") as f:
+            pickle.dump(out, f, protocol=pickle.HIGHEST_PROTOCOL)
+        os.replace(tmp, cf)
+    return out
+
+
+def _chunk(fn):
     try:
         z = chunkio.load(fn)
         h = float(z["helper_hz"][0])
@@ -306,7 +350,7 @@ def hat_two(res, series, off):
     hat by rule "own" (the quietest pair of references, GPSDOs allowed: each unit's own part)
     and rule "total" (a GPSDO against both free-running references: against true time), with
     error bars; and the part the GPSDOs share, cov(u - 13, b - 10)."""
-    ok = [k for k in series if res["long"][k]["worst_join_ps"] < 10e3]
+    ok = [k for k in series if res["long"][k]["worst_join_ps"] < JOIN_OK]
     span = max(series[k][0][-1] - series[k][0][0] for k in ok)
     ok = [k for k in ok if series[k][0][-1] - series[k][0][0] >= 0.95 * span]   # one common grid
     t0 = max(series[k][0][0] for k in ok)

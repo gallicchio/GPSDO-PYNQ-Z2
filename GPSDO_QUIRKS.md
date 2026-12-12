@@ -41,9 +41,9 @@ baseline (2026-12-10, 816 chunks).
 
 | Unit | Quirk | Confidence | For the analysis |
 |---|---|---|---|
-| 1 TM4313 | turns its PPS off for 1.5-2 min at each loop jump of 20-50 ppb, with its GPS fix kept; four jumps, all at night | measured | mark the four windows of ~5 min |
+| 1 TM4313 | turns its PPS off for 1.5-2 min at each loop jump of 20-50 ppb, with its GPS fix kept; four jumps, all at night; after the Dec 12 one its 10 MHz came back 12 cycles (1.2 µs) late while its PPS did not move | measured | mark the four windows of ~5 min; its 10 MHz time error has steps |
 | 2, 4 PLL-GPSDO boards | a 5 MHz component in every chunk; -25 and -52 ppb/°C free-running | measured | none (it shows at short tau only) |
-| 3, 5 LBE-1421 | GGA stamped at x.90 s; +20-24 ppb/°C; the drone unit drops a PPS pulse now and then | measured | none |
+| 3, 5 LBE-1421 | GGA stamped at x.90 s; +20-24 ppb/°C; the cart unit is 10x noisier minute to minute at 30 °C than at 17 °C, the drone unit not; the drone unit drops two PPS pulses now and then, once with a 27 ns step of its 10 MHz phase a minute before | measured | none: a 27 ns step is not a cycle slip (the join check allows 20 ns) |
 | 6 Amazon | PPS pulses missing (1 %) or 100-300 ms off; frequency jumps of ±5-20 ppb a minute; never pulls its time error back | measured | not trustworthy beyond a few minutes; no PPS-based time error |
 | 7 BG7TBL green+silver | -7e-11 offset (the known pre-2020 bug); walks off ~250 ns/h, never pulled back; u-blox 7 sawtooth and hanging bridges | measured | report as found; the bridges do not reach its 10 MHz |
 | 8 TM-4 | at power-on its PPS is 284 ms off the second for ~5 min; Dynamic mode (as it came) is 5-8x noisier than Static | measured | segment at its 06:52Z Dec 11 change to Auto Survey; storage rule |
@@ -79,8 +79,17 @@ baseline (2026-12-10, 816 chunks).
     716-718, 735-737 and 2062-2064.
   - Smaller kicks with no PPS lost: Dec 11 09:00Z (01:00 PST, -1.1 ppb) and 13:56Z
     (05:56 PST, -0.8 then +0.6 ppb).
+- **Whole cycles lost:** after the Dec 12 jump its 10 MHz did not come all the way back.
+  Against the TF it settled 1.21 µs behind where it was (01:15 PST: +39 ns; 01:30: -1188 ns;
+  then -1188 to -1219 ns through 09:50 PST). That is 12 whole cycles of 100 ns, within the
+  ±30 ns it wanders. Its PPS did not move: -0.1 µs from the ZYT's before and after, at the
+  scan's 100 ns resolution. So its loop puts the 10 MHz back in phase with its PPS only modulo
+  one cycle. A user who counts 10 MHz cycles for time sees a lasting 1.2 µs step; one who uses
+  its PPS does not. (Whether the Dec 11 jumps also lost cycles is not yet checked: no analysis
+  stretch covers 06:52Z-11:40Z Dec 11.)
 - **At power-on:** no PPS for the first ~2 min (chunks 0-1), until its first fix.
-- **Evidence:** `unit_events.txt`; the notes for 2026-12-11T11:03Z and 2026-12-12T09:40:00Z;
+- **Evidence:** `unit_events.txt`; `roof_b.json` (`long["1-11"]`, 10 s phase) and
+  `fig5_time_error_b.png`; the notes for 2026-12-11T11:03Z and 2026-12-12T09:40:00Z;
   `SETTINGS_TESTS.md` (10:14:35 and 10:43 Dec 11). The 07:16Z NMEA change was undone, and the
   10:43Z event came after the undo, so the extra messages were not the cause.
 - **Confidence:** measured. The cause is unknown. One forum user tied TM4313 lock-ups to the
@@ -136,18 +145,48 @@ baseline (2026-12-10, 816 chunks).
 - **Evidence:** `FINDINGS.md`; the 23:12:39Z note.
 - **Confidence:** measured.
 
-**The drone unit's PPS hiccups.**
-- **What:** on Dec 11 at 11:28Z (03:28 PST, chunk 760) its PPS gave a spurious pulse 0.16 s
-  after a good one, then missed the next two. On Dec 12 at 11:20Z (03:20 PST, chunk 2179) it
-  missed two.
-- **Not real:** chunk 2098 is flagged too, but it is one pulse short at the chunk's edge. A
-  count one or two short with no odd interval is the chunk boundary, not the unit.
-- **Evidence:** `unit_events.txt`.
+**The drone unit's PPS hiccups, and a phase step.**
+- **What:** three times so far its PPS has missed two pulses:
+  - Dec 11 at 11:28Z (03:28 PST, chunk 760): a spurious pulse 0.16 s after a good one, then the
+    next two missing.
+  - Dec 12 at 09:59:18Z and 09:59:19Z (01:59 PST, chunk 2098): the last two pulses of the chunk
+    missing. The ZYT's PPS has both in the same chunk, so this is the unit, not the chunk's edge
+    (an earlier version of this file said otherwise).
+  - Dec 12 at 11:20Z (03:20 PST, chunk 2179): two missing.
+- **The phase step:** a minute before the 09:59Z hiccup, from 09:58:20Z, its 10 MHz phase
+  against the TF stepped by about -27 ns in 20-30 s and stayed there (10 s means: 42, 34, 16,
+  14 ns). Its PPS, read at 100 ns resolution, shows nothing. Most likely the receiver lost
+  and regained its timing solution and the loop slewed. The other two hiccups show no step.
+- **For the analysis:** the step crosses the join of chunks 2097 and 2098 (misfit 14.6 ns).
+  The long-tau check took joins over 10 ns as possible 100 ns cycle slips and cut the unit off
+  at 1 s. A 14.6 ns misfit cannot hide a whole cycle, so the check now allows 20 ns
+  (`JOIN_OK` in `roof.py` and `plot_roof.py`). The step is in the unit's ADEV and TDEV.
+- **Evidence:** `unit_events.txt`; the raw PPS times of chunks 2096-2100; `roof_b.json`
+  (`long["3-11"]`, 10 s phase).
 - **Confidence:** measured.
 - **The cart unit:** no episodes.
 
 **Time walk.**
 - **What:** the cart unit fell to -800 ns at 00:40Z Dec 11 (16:40 PST Dec 10), then climbed back.
+
+**The cart unit is noisy when warm.**
+- **What:** its minute-to-minute frequency scatter follows its case temperature. Locked, against
+  the TF, the sd of its 1-min frequency in each hour is:
+  - 0.04-0.06 ppb at 16-18 °C (the Dec 11 night): the quietest of all 13 units;
+  - 0.1-0.2 ppb at 20-24 °C;
+  - 0.4-0.7 ppb at 27-33 °C (09:00-15:00 PST Dec 11, in the sun), with ±400 ns of time error
+    (`fig5_time_error_b.png`).
+  - Correlation over 43 hours: 0.89 with the temperature, 0.07 with its rate of change.
+- **The drone unit, side by side:** 0.09-0.20 ppb at every temperature. Same model, same
+  settings by its status report, the same probe (3928, on the pair).
+- **Not the GPS:** the two have the same satellites (7.7-10.7 an hour), the same HDOP, and the
+  cart's signals are 1-3 dB stronger (`skyD` hourly means, 2026-12-12).
+- **Cause:** unknown. Candidates: its oscillator (an activity dip, or a warmer spot on the
+  board), or its loop. The FLL tests (Dec 14-16) run at the same time of day for both units.
+- **For the analysis:** the cart's statistics depend on the time of day. Give day and night
+  separately, or at least say which.
+- **Evidence:** `roof_b.json` (`y["5-11"]`, `y["3-11"]`, probe 3928); `fig1_freq_wander_b.png`.
+- **Confidence:** measured.
 
 ### 6 Amazon (knob and screen)
 

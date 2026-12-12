@@ -71,7 +71,42 @@ def windows(t, x, w):
     return off[keep], v[keep] / 2, n[keep]
 
 
+CACHE = os.path.join(HERE, "cache")     # _one()'s results, one pickle a chunk (not in git)
+KEY = None
+
+
 def one(fn):
+    """_one(fn), cached under CACHE/sweep_<code hash>/<session>/ (a file's results never change)."""
+    import hashlib
+    import inspect
+    import pickle
+    global KEY
+    if KEY is None:
+        h = hashlib.sha1((inspect.getsource(_one) + inspect.getsource(windows)).encode())
+        for m in (N, chunkio):
+            h.update(open(m.__file__, "rb").read())
+        h.update(repr((SWEEP, PARTNERS, COUNT)).encode())
+        KEY = "sweep_" + h.hexdigest()[:12]
+    cf = os.path.join(CACHE, KEY, os.path.basename(os.path.dirname(fn)),
+                      os.path.basename(fn) + ".%d.pkl" % os.stat(fn).st_size)
+    try:
+        with open(cf, "rb") as f:
+            out = pickle.load(f)
+        out["fn"] = fn
+        return out
+    except Exception:                                    # noqa: BLE001
+        pass
+    out = _one(fn)
+    if "error" not in out:
+        os.makedirs(os.path.dirname(cf), exist_ok=True)
+        tmp = cf + ".%d.tmp" % os.getpid()
+        with open(tmp, "wb") as f:
+            pickle.dump(out, f, protocol=pickle.HIGHEST_PROTOCOL)
+        os.replace(tmp, cf)
+    return out
+
+
+def _one(fn):
     try:
         z = chunkio.load(fn)
         h = float(z["helper_hz"][0])

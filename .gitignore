@@ -83,3 +83,5 @@ mfg/_netlist.net
 /gateware/board/README_NETWORK.md
 /gateware/board/pynq_tunnel.sh
 /gateware/board/pynq_tunnel_ssh_config
+# roof.py keeps each chunk's results here (pickles, rebuilt when its code changes).
+/analysis/*/cache/

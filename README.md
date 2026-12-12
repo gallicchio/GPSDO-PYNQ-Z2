@@ -119,9 +119,15 @@ The control run: 13.7 h unbroken, no unit able to lock, so each shows its own os
 Findings: [`FINDINGS.md`](analysis/baseline_20261210/FINDINGS.md); data and method:
 [`analysis/baseline_20261210/`](analysis/baseline_20261210/DATASET.md).
 
+![Allan deviation of each unit alone (three-cornered hat), undisciplined, every unit on one plot, each labelled](analysis/baseline_20261210/fig2_adev_all.png)
+
+The same in three groups (drone candidates, lab GPSDOs and the Rb, the others), and the time deviation:
+
 ![Allan deviation of each unit alone (three-cornered hat), undisciplined, in three groups: drone candidates, lab GPSDOs and the Rb, the others](analysis/baseline_20261210/fig2_adev.png)
 
-![Time deviation of each unit alone, undisciplined](analysis/baseline_20261210/fig3_tdev.png)
+![Time deviation of each unit alone, undisciplined, every unit on one plot](analysis/baseline_20261210/fig3_tdev_all.png)
+
+Time deviation in three groups: [`fig3_tdev.png`](analysis/baseline_20261210/fig3_tdev.png).
 
 ![Each unit's frequency against the Rb over the night, one point a minute, with the thermometers](analysis/baseline_20261210/fig1_freq_wander.png)
 
@@ -138,9 +144,35 @@ settings change ([`SETTINGS_TESTS.md`](analysis/roof_20261210/SETTINGS_TESTS.md)
 method: [`analysis/roof_20261210/`](analysis/roof_20261210/) (`roof.py`, `plot_roof.py`,
 `sky.py`; summary in `roof_summary.txt`).
 
-![Allan deviation of each unit alone (three-cornered hat), GPS-locked on the roof, in three groups](analysis/roof_20261210/fig2_adev.png)
+**Status, 11:40 PST Dec 12:** all 13 units recording, nothing lost since the FIFO overflow at
+03:00 PST. Unit 9 has not reset today. The roof plots and this section are remade twice a day:
+`update_roof.py` starts at about 05:20 and 17:20 PST, and the results are pushed by about 06:20
+and 18:20. Every unit's quirks, with evidence: [`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md).
 
-![Time deviation of each unit alone, GPS-locked on the roof](analysis/roof_20261210/fig3_tdev.png)
+How to read the stability plots (figs 2-3):
+- **One plot per stretch has every unit on it,** each labelled by a box that points at its trace.
+  The three-group plots below it show the same curves.
+- **Left of the dotted line at 1 s:** 10 ms phase bins, each 60 s chunk analysed alone and the
+  results averaged, which passes noise up to about 50 Hz. **Right of it:** the whole stretch as
+  one record of 100 ms means, which passes about 5 Hz.
+  - Both have 1 s, and each curve steps there from one to the other.
+  - Where a unit's noise is white phase noise (the ZYT, the TF, the Rb, the HP), the left side
+    reads 2-4 times higher at the same tau. Where it is frequency noise (the LBE-1421s, the
+    PLL-GPSDO boards, the TM-4), the two agree within a few per cent.
+- **Open triangles and circles, on a dotted line:** where the three-cornered hat cannot separate
+  a unit from its references, hat2 (below) gives an upper bound (triangle) or a value (circle).
+
+![How each unit locked after power-on: its frequency offset from the TF, one point a minute](analysis/roof_20261210/fig0_lock_in.png)
+
+![Allan deviation of each unit alone (three-cornered hat), GPS-locked on the roof, every unit on one plot, each labelled](analysis/roof_20261210/fig2_adev_all.png)
+
+![Allan deviation of each unit alone, GPS-locked on the roof, in three groups](analysis/roof_20261210/fig2_adev.png)
+
+![Time deviation of each unit alone, GPS-locked on the roof, every unit on one plot](analysis/roof_20261210/fig3_tdev_all.png)
+
+![Time deviation of each unit alone, GPS-locked on the roof, in three groups](analysis/roof_20261210/fig3_tdev.png)
+
+![The frequency noise spectrum of each unit alone, in three groups](analysis/roof_20261210/fig4_psd.png)
 
 ![Each unit's time error against the TF-GNSSDO-10 over the night, 10 s means](analysis/roof_20261210/fig5_time_error.png)
 
@@ -170,32 +202,68 @@ method: [`analysis/roof_20261210/`](analysis/roof_20261210/) (`roof.py`, `plot_r
 
 ![Rev B's floor under each unit on the roof, ADEV](analysis/floor_compare_revb/floor_revb_adev_roof.png)
 
-#### After the TM-4's survey: Dec 11, 03:40 to 07:13 PST (11:40Z to 15:13Z)
+#### After the TM-4's survey: Dec 11 03:40 PST to Dec 12 11:13 PST (11:40Z Dec 11 to 19:13Z Dec 12), 31.6 h so far
 
-The second stretch with nothing changed: 3.5 h, after the TM-4 finished its survey and went to
-Static by itself (01:39 PST) and after the TM4313's serial messages were put back as it came
+The second stretch with nothing changed. It starts after the TM-4 finished its survey and went
+to Static by itself (01:39 PST), and after the TM4313's serial messages were put back as it came
 (02:14 PST). The BG7TBL green+silver keeps its extra NMEA and UBX messages, which made no
-difference to its 10 MHz (`nmea_check.txt`, fig. 10). Made by `roof.py` with OUT `roof_b.json`
-and `ROOF_JSON=roof_b.json plot_roof.py` (figures `*_b.png`).
+difference to its 10 MHz (`nmea_check.txt`, fig. 10). The stretch grows at each twice-daily
+refresh and ends at 60 h, at the first settings test (Dec 14 00:00Z, 16:00 PST Dec 13). Made by
+`roof.py` with OUT `roof_b.json` and `ROOF_JSON=roof_b.json plot_roof.py` (figures `*_b.png`).
 
-![Allan deviation of each unit alone, after the TM-4's survey](analysis/roof_20261210/fig2_adev_b.png)
+![Allan deviation of each unit alone, after the TM-4's survey, every unit on one plot](analysis/roof_20261210/fig2_adev_all_b.png)
+
+![Allan deviation of each unit alone, after the TM-4's survey, in three groups](analysis/roof_20261210/fig2_adev_b.png)
+
+![Time deviation of each unit alone, after the TM-4's survey, every unit on one plot](analysis/roof_20261210/fig3_tdev_all_b.png)
+
+![Time deviation of each unit alone, after the TM-4's survey, in three groups](analysis/roof_20261210/fig3_tdev_b.png)
+
+![The frequency noise spectrum of each unit alone, after the TM-4's survey](analysis/roof_20261210/fig4_psd_b.png)
 
 ![Each unit's time error against the TF-GNSSDO-10, after the TM-4's survey](analysis/roof_20261210/fig5_time_error_b.png)
 
-![Each unit's frequency against the TF-GNSSDO-10, after the TM-4's survey](analysis/roof_20261210/fig1_freq_wander_b.png)
+![Each unit's frequency against the TF-GNSSDO-10, after the TM-4's survey, with the thermometers](analysis/roof_20261210/fig1_freq_wander_b.png)
 
-- **The TM-4 in Static is 5-8 times quieter than it was in Dynamic** at every tau: 4.3e-11 at 1 s
-  (2.0e-10 before), 1.2e-11 at 10-100 s, and 7e-13 at 3000 s, near the ZYT's 5e-13. Its time
-  error stays within 28 ns peak to peak of the TF for the 3.5 h.
-- **The ZYT and the TF stay the quietest:** about 5e-12 at 1 s. The TM-4 and the ZYT move
-  together against the TF (fig. 5, middle): that shared wander is the TF's own.
-- **The TM4313** is a little noisier than in the first stretch (9e-11 at 100 s, against 5e-11).
-  Its four large jumps were all before this stretch (01:00 to 03:03 PST); at 05:56 PST it moved
-  only -0.8 then +0.6 ppb, with no PPS lost.
-- **The BG7TBL green+silver still walks off,** about 250 ns an hour, as it has every hour since
-  it locked.
-- **Unit 9's channel is clean in this stretch** (6e-12 at 1 s, against 7e-9 when it chattered).
-- **The Amazon unit's frequency still jumps:** one step of about 1.4 us in phase at 05:52 PST.
+ADEV of each unit alone (the hat), at 1 s (10 ms bins) / 10 s / 100 s / 1000 s / 3000 s:
+
+| Unit | 1 s | 10 s | 100 s | 1000 s | 3000 s |
+|---|---|---|---|---|---|
+| 12 ZYT | 4.9e-12 | 3.2e-12 | 6.7e-12 | 1.5e-12 | 7.8e-13 |
+| 8 TM-4 (Static) | 8.4e-11 | 4.4e-11 | 1.2e-11 | 2.2e-12 | 7.7e-13 |
+| 11 TF-GNSSDO-10 | 4.9e-12 | 3.7e-12 | 1.1e-11 | 8.6e-12 | 4.4e-12 |
+| 13 FE-5680A Rb (free) | 1.3e-11 | 1.6e-12 | <1.5e-12 | 1.2e-12 | 2.4e-12 |
+| 10 HP 10811B (free) | 3.7e-11 | 3.8e-12 | 5.1e-12 | 1.6e-11 | 3.9e-11 |
+| 7 BG7TBL green+silver | 8.1e-12 | 8.0e-12 | 2.0e-11 | 3.1e-11 | 2.0e-11 |
+| 2 PLL-GPSDO tape | 1.9e-11 | 4.5e-11 | 3.4e-11 | 1.9e-11 | 1.1e-11 |
+| 4 PLL-GPSDO no tape | 2.1e-11 | 9.5e-11 | 3.7e-11 | 1.5e-11 | 9.9e-12 |
+| 3 LBE-1421 drone | 5.1e-11 | 1.2e-10 | 9.1e-11 | 3.9e-11 | 2.0e-11 |
+| 5 LBE-1421 cart | 4.9e-11 | 8.2e-11 | 2.2e-10 | 1.0e-10 | 4.0e-11 |
+| 1 TM4313 | 2.0e-10 | 7.0e-10 | 9.6e-10 | 1.5e-10 | 7.3e-11 |
+
+- **The TM-4 in Static** is about twice as quiet as in Dynamic at 1-10 s (8.4e-11 at 1 s, against
+  2.0e-10) and 5-7 times at 100-3000 s. At 1000-3000 s it matches the ZYT, the quietest locked
+  unit. Its time error stays within 115 ns peak to peak of the TF over 31.6 h; the ZYT's within 125 ns.
+- **The TF-GNSSDO-10 has a bump:** 1.1e-11 at 100 s and 8.6e-12 at 1000 s, where the ZYT is
+  1.5e-12.
+- **The Rb is the quietest unit from 10 s to 1000 s.** Between 24 and 300 s the hat cannot
+  separate it, and hat2 bounds it below 1.1-1.8e-12 (the dotted line).
+- **The TM4313's curve is its 01:23 PST jump** (Dec 12): 7e-10 at 10 s and 1e-9 at 100 s. After it, its 10
+  MHz came back 1.2 µs (12 whole cycles) behind, while its PPS did not move
+  ([`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md)).
+- **The drone candidates, over a day and a night:**
+  - The PLL-GPSDO boards are 2e-11 at 1 s, then 3-10e-11 at 10-100 s and 1-2e-11 at 1000 s.
+    The taped one's time error dipped to -550 ns at 13:00 PST Dec 11 and came back. The untaped
+    one climbed to +350 ns.
+  - The drone LBE-1421 is 5e-11 at 1 s, 1e-10 at 10-100 s and 4e-11 at 1000 s. At 01:58 PST
+    Dec 12 its phase stepped by -27 ns, a minute before it missed two PPS pulses.
+  - **The cart LBE-1421 is noisy when warm:** 0.05 ppb minute to minute at 17 °C, 0.4-0.7 ppb
+    at 27-33 °C in the midday sun, with swings of several hundred ns in its time error. The drone unit, same model, same
+    settings, same sky, stays at 0.1-0.2 ppb at all temperatures. Hence the cart's 2.2e-10 at 100 s.
+- **The BG7TBL green+silver still walks off:** -8.6 µs in 31.6 h, about 270 ns an hour.
+- **Not trustworthy at long tau:** the Amazon unit (1.7e-9 at 100 s, its frequency jumping
+  minute to minute) and unit 9, which reset again in the sun on Dec 11 (fig. 1, 09:00-14:00
+  PST).
 
 #### The three-cornered hat, redone for units that all follow GPS (2026-12-11)
 
@@ -216,31 +284,34 @@ time, dashed the unit's own part).
 
 ![The three-cornered hat two ways, ADEV, 15:40 to 22:52 PST Dec 10](analysis/roof_20261210/fig12_hat_adev.png)
 
-![The same, 03:40 to 07:13 PST Dec 11](analysis/roof_20261210/fig12_hat_adev_b.png)
+![The same, Dec 11 03:40 to Dec 12 11:13 PST](analysis/roof_20261210/fig12_hat_adev_b.png)
 
-TDEV: [`fig13_hat_tdev.png`](analysis/roof_20261210/fig13_hat_tdev.png),
-[`fig13_hat_tdev_b.png`](analysis/roof_20261210/fig13_hat_tdev_b.png).
+![The three-cornered hat two ways, TDEV, 15:40 to 22:52 PST Dec 10](analysis/roof_20261210/fig13_hat_tdev.png)
+
+![The same, TDEV, Dec 11 03:40 to Dec 12 11:13 PST](analysis/roof_20261210/fig13_hat_tdev_b.png)
 
 - **Almost every unit comes out the same both ways, within its bars, up to 1000 s.** That
   covers the drone candidates, the TM4313, the BG7TBLs and the TM-4 in Dynamic. Their own noise
   is far above anything they share.
 - **The quiet lab units become upper bounds at 1000 s and beyond.** Against true time:
-  - the ZYT is below 1.9e-12 at 1000 s in stretch a and below 1.0e-12 in stretch b, where the
-    old hat said 1.1e-12 and 6.5e-13;
-  - the TF is below 3.9e-12 in stretch b, the TM-4 in Static below 3.0e-12.
-  - These are the limits of the two free-running references, not of the units: the Rb is 7.7e-13 at
+  - the ZYT is below 1.9e-12 at 1000 s in both stretches, where the old hat said 1.1e-12 (a)
+    and 1.5e-12 (b);
+  - in stretch b the TM-4 in Static is below 2.5e-12 at 1000-3000 s. The TF is resolved at
+    8.8e-12 at 1000 s and bounded below 4.9e-12 at 3000 s.
+  - These are the limits of the two free-running references, not of the units: the Rb is 1.2e-12 at
     1000 s in stretch b and only bounded, below 1.9e-12, in stretch a.
 - **The HP 10811B is still settling after being powered on for the roof.** Its drift was
-  +3.0e-9 per day in stretch a and +1.3e-9 in stretch b. With a linear drift removed it is
-  4e-12 at 3000 s in stretch b, but in stretch a its settling bends the line and it stays above
-  1e-11.
+  +3.0e-9 per day in stretch a and +7.6e-10 in stretch b. Even with a linear drift removed, it
+  stays above 1e-11 beyond 1000 s: in stretch a its settling bends the line, and over stretch
+  b's day its frequency also follows the temperature (fig. 1, about 1 ppb peak to peak).
 - **The shared GPS part is not resolved, so it is bounded:**
-  - stretch b: below 1.6e-12 at 10 s, 4.4e-12 at 100 s and 2.8e-12 at 1000-3000 s;
+  - stretch b: below 1.7e-12 at 10 s, 2.7e-12 at 100 s, 3.5e-12 at 1000 s and 6.9e-12 at
+    3000 s, where the HP's daily wander sets the limit;
   - stretch a, where the HP was drifting faster: below 3.7e-12, 7.5e-12 and 8.7e-12.
-- **TDEV beyond about 1000 s is now bounds for every unit.** In 3.5-7 h those taus rest on a
-  handful of samples (edf 2-10). The old curves' sharp drops at the longest taus were that.
-- **The 60 h untouched stretch** (to Dec 14 00:00Z) will tighten all of it: a pair's ADEV at
-  3000 s goes from about ±34 % (3.5 h) to about ±6 % (72 h).
+- **In stretch a's 7 h, TDEV beyond about 1000 s is bounds for every unit.** Those taus rest on
+  a handful of samples (edf 2-10). The old curves' sharp drops at the longest taus were that.
+- **Stretch b grows to 60 h** (to Dec 14 00:00Z), which tightens all of it: a pair's ADEV at
+  3000 s is known to about ±34 % from 3.5 h, about ±10 % from 31.6 h, and about ±7 % from 60 h.
 
 #### Does the board's noise depend on the offset between two inputs? (2026-12-11)
 
@@ -286,19 +357,59 @@ are in [`GPSDO_UNITS.md`](GPSDO_UNITS.md#gnss-receivers-antennas-and-serial-comm
 
 ![Satellites used, HDOP and C/N0 of each receiver over the night](analysis/roof_20261210/fig9_gnss_time.png)
 
-- **Positions:**
-  - Every receiver places its antenna within 1.6 m of the ZYT's surveyed position, and each
-    one's 95 % scatter is a few metres. The real antennas are 10-60 cm apart, so the spread is
-    the receivers' own error.
-  - The LB Mini's scatter is the smallest, 0.26 by 0.20 m (and 0.3 m in height). It is a
-    stationary-model u-blox M8 holding its position, not surveying.
-  - Heights agree within 4 m, except the TM-4's: 13 m high, with 7 m rms scatter.
+- **Positions** (the whole run so far; `sky_summary.txt`). The ellipses are one standard error of
+  each mean position. They come from the scatter of the hourly means, because the 1 s fixes' errors
+  wander for hours and are far from independent.
+  - Every receiver's mean is within 1.3 m of the ZYT's surveyed position.
+  - Each mean is known to ±0.04-0.18 m (44 hours; the TM-4 ±0.5 m, from its 11 h in Dynamic).
+    The receivers disagree by 0.3-2 m, far more than that, so the differences are each
+    receiver's own bias. The real antennas are only 10-60 cm apart.
+  - The LB Mini and the LBE-1421 cart scatter least: 0.28 and 0.34 m rms in their 1 s fixes,
+    against 1.0-1.4 m for the others. The Mini is a stationary-model u-blox M8 holding its
+    position, not surveying. The drone LBE-1421, on the same kind of receiver as the cart,
+    scatters 1.3 m.
+  - Heights agree within 3 m (±0.04-0.5 m each), except the TM-4's: 12 m high (±1.8 m). Its
+    positions stop at 01:39 PST Dec 11, when it went to Static.
 - **The sky:**
-  - All six receivers are 6-9 dB weak toward the ESE (azimuth 90-120 deg) below 30 deg
+  - All six receivers are 5-8 dB weak toward the ESE (azimuth 90-120 deg) below 30 deg
     elevation, and somewhat weak to the NE at 30-40 deg. Something on the roof is in the way
     there.
   - The empty region to the north is normal at 34 deg N: no GPS satellite passes there. The
     Mini's GLONASS satellites cross part of it.
+
+#### The receivers' messages: the extra NMEA, and the BG7TBL's u-blox (2026-12-11)
+
+Jason asked for any helpful NMEA messages the units can give, and a check that the 10 MHz did
+not change. At 07:15-07:34Z Dec 11 (23:15-23:34 PST Dec 10) the TM4313 got GST, losing GLL and VTG,
+and the BG7TBL green+silver got GST and then UBX binary messages. All are logged in
+[`SETTINGS_TESTS.md`](analysis/roof_20261210/SETTINGS_TESTS.md). `nmea_check.py` compares each
+changed unit with untouched controls over the two hours before and after.
+
+![Each changed unit's frequency and two controls against the TF, one point a minute, with the changes shaded](analysis/roof_20261210/fig10_nmea_check.png)
+
+- **The BG7TBL's 10 MHz did not change.** Its ADEV after/before is 1.00-1.04 from 10 ms to 1 s and
+  0.87 at 10 s. The controls' ratios are 0.97-1.09 and 0.78-1.17.
+- **The TM4313's ratios rose at 1 and 10 s** (1.24, 2.20) only because its first oscillator event
+  (09:00Z) fell in the "after" window. Its half-hours without an event are unchanged. Its
+  messages were put back as they came at 10:14:35Z all the same. Its events went on with the
+  original messages ([`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md)).
+
+The BG7TBL's u-blox 7 now reports its pulse's error (TIM-TP qErr) and its own crystal (NAV-CLOCK)
+every second (`bg7_ubx.py`, `bg7_ubx.txt`):
+- The pulse sits on an edge of the u-blox's 48 MHz clock, so its error is a ±10.4 ns sawtooth.
+- When the crystal runs at a whole number of ticks per second, the sawtooth stops (a "hanging
+  bridge"), and the error no longer averages out.
+
+![The BG7TBL green+silver's u-blox: its PPS error, the sawtooth's period, its crystal, and its jamming indicator and satellites](analysis/roof_20261210/fig11_bg7_timtp.png)
+
+- **Over 36 h** (to 11:15 PST Dec 12): qErr spans 20.88 ns, one tick. The sawtooth's period is
+  4 s at the median, and over 60 s in 77 of 2142 minutes. The longest, 4167 s, was at 00:07 PST
+  Dec 11.
+- **The u-blox's crystal moves between +1863 and +2174 ns/s.** It rises sharply at about 08:00 PST
+  each morning, so the sawtooth crosses many bridge points a day.
+- **The bridges do not reach its 10 MHz.** Its phase wander (6.4 ns rms) is several times the
+  slow part of its PPS error (0.7 ns rms), with no correlation (checked by hand at 13:30Z
+  Dec 11).
 
 ## What rev A got wrong
 

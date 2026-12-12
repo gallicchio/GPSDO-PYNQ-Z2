@@ -31,7 +31,8 @@ import ubx_log                                          # noqa: E402
 
 def load():
     S = glob.glob(os.path.join(roof.RUN, "serial_*"))[0]
-    hours = sorted({os.path.basename(f).split("_")[-1][:11] for f in glob.glob(os.path.join(S, "bg7tbl_green_silver_20261211T*"))})
+    hours = sorted({os.path.basename(f).split("_")[-1][:11] for f in glob.glob(os.path.join(S, "bg7tbl_green_silver_2026*T*"))})
+    hours = [h for h in hours if h >= "20261211T07"]          # UBX on from 07:34Z Dec 11
     tp, ck, hw, sv = [], [], [], []
     lost = 0
     for h in hours:
@@ -76,16 +77,19 @@ def main():
     mr = np.array([np.median(rate[mins == m]) for m in um])
     period = tick / np.maximum(np.abs(mr), 1e-3)
     out = ["BG7TBL green+silver UBX, %s to %s: %d TIM-TP, %d NAV-CLOCK, %d MON-HW, %d NAV-SVINFO; %d frames failed the checksum" % (
-        time.strftime("%H:%MZ", time.gmtime(tp[0, 0])), time.strftime("%H:%MZ", time.gmtime(tp[-1, 0])),
+        time.strftime("%m-%d %H:%MZ", time.gmtime(tp[0, 0])), time.strftime("%m-%d %H:%MZ", time.gmtime(tp[-1, 0])),
         len(tp), len(ck), len(hw), len(sv), lost),
         "qErr span %.2f ns (a 48 MHz tick is %.2f ns)" % (span, tick),
         "clkD (the u-blox crystal) %.0f to %.0f ns/s; tAcc median %.0f ns" % (ck[:, 2].min(), ck[:, 2].max(), np.median(ck[:, 3])),
         "sawtooth period per minute: median %.0f s; longest %.0f s at %s; minutes with a period over 60 s: %d of %d" % (
-            np.median(period), period.max(), time.strftime("%H:%MZ", time.gmtime(um[np.argmax(period)])), int((period > 60).sum()), len(um)),
+            np.median(period), period.max(), time.strftime("%m-%d %H:%MZ", time.gmtime(um[np.argmax(period)])), int((period > 60).sum()), len(um)),
         "MON-HW: noise %d-%d, jamInd %d-%d" % (hw[:, 1].min(), hw[:, 1].max(), hw[:, 2].min(), hw[:, 2].max())]
     txt = "\n".join(out)
     print(txt)
-    open(os.path.join(HERE, "bg7_ubx.txt"), "w").write(txt + "\n")
+    fn = os.path.join(HERE, "bg7_ubx.txt")
+    old = open(fn).read() if os.path.exists(fn) else ""
+    keep = old[old.find("\nDid the hanging bridges"):] if "\nDid the hanging bridges" in old else ""
+    open(fn, "w").write(txt + "\n" + keep)                     # the by-hand check below is kept
 
     fig, axs = plt.subplots(4, 1, figsize=(11, 10.5), sharex=True, gridspec_kw=dict(height_ratios=[1.3, 1, 1, 0.8]))
     W = sky.when
@@ -103,10 +107,11 @@ def main():
     ax.plot(W(ck[:, 0]), ck[:, 2], "-", color=sky.SLOT[1], lw=1)
     for k in range(int(ck[:, 2].min() // tick), int(ck[:, 2].max() // tick) + 2):
         if ck[:, 2].min() - 3 < k * tick < ck[:, 2].max() + 3:
-            ax.axhline(k * tick, color=sky.MUTED, lw=0.8, ls="--")
-            ax.text(W([ck[0, 0]])[0], k * tick + 0.3, "%d ticks/s: the sawtooth stops" % k, fontsize=7.5, color=sky.MUTED)
+            ax.axhline(k * tick, color=sky.MUTED, lw=0.6, ls="--")
+            if k % 5 == 0:                                  # every line labelled crowds a long run
+                ax.text(W([ck[0, 0]])[0], k * tick + 0.3, "%d ticks/s" % k, fontsize=7.5, color=sky.MUTED)
     ax.set_ylabel("clkD (ns/s = ppb)")
-    ax.set_title("NAV-CLOCK: the u-blox's own crystal against GPS (not the OCXO).  At a whole number of 48 MHz ticks per second, the PPS error stands still", fontsize=9.5)
+    ax.set_title("NAV-CLOCK: the u-blox's own crystal against GPS (not the OCXO).  Dashed: a whole number of 48 MHz ticks per second, where the PPS error stands still", fontsize=9.5)
     ax = axs[3]
     ax.plot(W(hw[:, 0]), hw[:, 2], ".", ms=2, color=sky.SLOT[2], label="jamming indicator (MON-HW)")
     ax.plot(W(sv[:, 0]), sv[:, 1], ".", ms=2, color=sky.SLOT[3], label="satellites used (NAV-SVINFO)")
@@ -114,8 +119,9 @@ def main():
     ax.set_ylabel("count")
     for a in axs:
         sky.grid(a)
-    axs[-1].xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=sky.PST))
-    axs[-1].set_xlabel("PST, 2026-12-10/11")
+    axs[-1].xaxis.set_major_formatter(mdates.DateFormatter("%b %d %H:%M", tz=sky.PST))
+    axs[-1].set_xlabel("PST, %s to %s" % (time.strftime("%b %d %H:%M", time.gmtime(tp[0, 0] - 8 * 3600)),
+                                          time.strftime("%b %d %H:%M", time.gmtime(tp[-1, 0] - 8 * 3600))))
     fig.tight_layout()
     fig.savefig(os.path.join(HERE, "fig11_bg7_timtp.png"), dpi=130, bbox_inches="tight")
 
