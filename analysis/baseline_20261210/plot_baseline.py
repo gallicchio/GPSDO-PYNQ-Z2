@@ -28,6 +28,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+import matplotlib.transforms as mtransforms
+from matplotlib.patches import Patch
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "roof_20261210"))
@@ -148,6 +150,10 @@ def fig_wander():
                 ax.plot(when(t), (y - m) * 1e9, ".", ms=1.8, color=COLOR[u])
                 ax.set_title("%s\nmedian %+.4g ppb vs Rb, p-p %.2g ppb" % (label(u), m * 1e9, np.ptp(y) * 1e9),
                              fontsize=8)
+                if u == 9:
+                    ax.text(0.03, 0.04, "swings not yet understood;\nits channel also chatters",
+                            transform=ax.transAxes, fontsize=6.5, color=INK, ha="left", va="bottom",
+                            bbox=dict(boxstyle="round,pad=0.3", fc="#fcfcfb", ec="#d9d9d4", lw=0.7))
             grid(ax)
             ax.tick_params(labelsize=7)
             if col == 0:
@@ -166,17 +172,23 @@ def fig_wander():
         d = np.array(T["board"])
         axT.plot(when(d[:, 0]), d[:, 1], color=MUTED, lw=1.2, label="board (mean of 8)")
     axT.set_ylabel("deg C")
-    axT.legend(loc="center left", bbox_to_anchor=(1.0, 0.5), fontsize=7)
+    hh, ll = axT.get_legend_handles_labels()
+    hh += [Patch(color=SHADE), Patch(color=VISITC)]
+    ll += ["not recorded (recorder\nrestarts while working on it)", "someone at the bench"]
+    axT.legend(hh, ll, loc="center left", bbox_to_anchor=(1.0, 0.5), fontsize=7)
+    v12 = next((x["first"] for x in sorted(R["sessions"], key=lambda x: x["first"]) if x["gateware"] == "1.2"), None)
+    if v12:
+        axT.text(when(v12)[0], 1.01, " gateware 1.2 from here", transform=mtransforms.blended_transform_factory(
+            axT.transData, axT.transAxes), fontsize=7, color=MUTED, ha="left", va="bottom")
     axT.set_title("Thermometers")
     axT.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=PST))
     axT.set_xlabel("2026-12-09/10, PST")
     grid(axT)
-    fig.suptitle("Undisciplined baseline (basement, no GPS signal), %s: each unit's fractional "
-                 "frequency against the FE-5680A Rb, one point per 60 s chunk, each panel on its own "
-                 "scale (1 ppb = 1e-9).\nShaded: not recorded (recorder restarts during work on it; "
-                 "gateware 1.2 from the dotted line).  Yellow: someone at the bench.  %d chunks where the whole recording jumped are "
-                 "left out.  Unit 9's swings are not yet understood (its channel also chatters)."
-                 % (SPAN, len(bad)), x=0.06, y=0.955, ha="left", fontsize=10, color=INK)
+    fig.suptitle("Each unit's frequency against the FE-5680A Rb, one point a minute, each panel on its own scale, "
+                 "undisciplined in the basement (no GPS): %s" % SPAN, x=0.06, y=0.955, ha="left", fontsize=10.5,
+                 color=INK)
+    fig.text(0.06, 0.005, "Left out: %d minutes in which the whole recording jumped.  1 ppb = 1e-9." % len(bad),
+             fontsize=7.5, color=MUTED, ha="left", va="bottom")
     fig.savefig(os.path.join(HERE, "fig1_freq_wander.png"), bbox_inches="tight")
     plt.close(fig)
 
@@ -341,20 +353,19 @@ def fig_psd():
             g = 1.6e-25 * (fk / fk[0]) ** alpha
             ax.plot(fk, g, color=MUTED, lw=0.9, zorder=0)
             ax.text(fk[1] * 1.15, g[1], txt, fontsize=6.5, color=MUTED, ha="left", va="center")
-        ax.axvline(0.1, color=MUTED, lw=0.6, ls=":")
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlim(3e-5, 60); ax.set_ylim(1e-27, 1e-12)
+        devplot.mark_split(ax, 0.1, "the whole session\n(100 ms means)", "10 ms bins,\neach minute",
+                           INK, MUTED, fontsize=7, y=0.955, span=2.6)
         grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
         ax.set_title(gname)
         ax.set_xlabel("Fourier frequency f (Hz)")
-        ax.legend(loc="upper right", fontsize=7)
-    axs[0].set_ylabel("S_y(f), fractional frequency PSD (1/Hz)")
-    fig.suptitle("The PSD of each unit's frequency wander, alone (three-cornered hat), linear drift "
-                 "removed, main session %s.\nAbove the dotted line: 10 ms bins, 60 s chunks "
-                 "averaged; below: the session as one record.  S_phi(f) at 10 MHz = "
-                 "(2 pi 10^7)^2 S_y(f) / (2 pi f)^2." % MSPAN,
-                 x=0.06, y=1.03, ha="left", fontsize=9.5, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+        ax.legend(loc="upper right", fontsize=7, bbox_to_anchor=(1.0, 0.83))
+    axs[0].set_ylabel("S_y(f), fractional frequency PSD (1/Hz)\n"
+                      "at 10 MHz, S_phi(f) = (2 pi 10^7)^2 S_y(f) / (2 pi f)^2", fontsize=8.5)
+    fig.suptitle("The spectrum of each unit's frequency wander, alone (three-cornered hat), linear drift removed, "
+                 "undisciplined in the basement: %s" % MSPAN, x=0.06, y=0.99, ha="left", fontsize=10.5, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(os.path.join(HERE, "fig4_psd.png"), bbox_inches="tight")
     plt.close(fig)
 
@@ -380,14 +391,18 @@ def fig_time_error():
         ax.set_title(gname)
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=PST))
         ax.set_xlabel("PST")
-        ax.legend(loc="upper left", fontsize=6.5)
-    axs[0].set_ylabel("time error against the Rb, offset + drift removed (ns)")
-    fig.suptitle("Phase (time error) over the main session %s, each unit against the Rb with its "
-                 "mean frequency and linear drift fitted out; 10 s means.\n1 ns is 108 deg of "
-                 "phase at 300 MHz and 540 deg at 1.5 GHz (CHORD's band).  Yellow: someone at the bench "
-                 "(the drone candidates follow the room's warming)." % MSPAN,
-                 x=0.06, y=1.03, ha="left", fontsize=9.5, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+        hh, ll = ax.get_legend_handles_labels()
+        if col == 0:
+            hh.append(Patch(color=VISITC)); ll.append("someone at the bench")
+            ax.text(0.03, 0.03, "the drone candidates follow\nthe room's warming", transform=ax.transAxes,
+                    fontsize=6.8, color=INK, ha="left", va="bottom",
+                    bbox=dict(boxstyle="round,pad=0.3", fc="#fcfcfb", ec="#d9d9d4", lw=0.7))
+        ax.legend(hh, ll, loc="upper left", fontsize=6.5)
+    axs[0].set_ylabel("time error against the Rb, offset + drift removed (ns)\n"
+                      "1 ns = 108 deg at 300 MHz, 540 deg at 1.5 GHz", fontsize=8.5)
+    fig.suptitle("Each unit's time error against the Rb, mean frequency and linear drift fitted out, 10 s means, "
+                 "undisciplined in the basement: %s" % MSPAN, x=0.06, y=0.99, ha="left", fontsize=10.5, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(os.path.join(HERE, "fig5_time_error.png"), bbox_inches="tight")
     plt.close(fig)
 
