@@ -80,6 +80,13 @@ and losses newer than 10 minutes before it started, so a restart does not repeat
     (`ch9_impact.py`).
   - In the analysis, drop channel 9's chattering minutes. The chunk log's edge count against
     channel 11 flags them.
+  - **Corrected 2026-12-12: it is the unit resetting, not the cable.** Every event drops its
+    10 MHz ~1.1 s (the channel's squarer oscillates meanwhile: the ~4k extra edges) and, at the
+    same moment, its PPS on the separate P9 cable (~5 pulses lost, then ~0.5 s off for a few
+    seconds). Afterwards its 10 MHz wanders up to ~1 ppm for 10-30 min with clean edges. 29
+    events by 2026-12-11 23:24Z, all in daylight (2026-12-10 23:16-00:10Z, 2026-12-11
+    17:52-23:24Z); none overnight. Heat or sun is the likely cause. Jason leaves it as is: it is
+    one channel, and touching it could disturb the others.
 - **PurpleAir:**
   - Bolted to the parapet about 10 m S-SE, QR id `a4:e5:7c:28:d3:9a`.
   - Still to come: its sensor index (from map.purpleair.com, `select=`) and perhaps a read key.
