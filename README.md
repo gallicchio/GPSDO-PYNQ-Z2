@@ -326,14 +326,16 @@ where their beat edges fall close together. Two inputs an offset d apart cross t
 d x 8100 apart in time, up to 0.4 ms. The bench floor used pairs 25-270 ps apart, but every
 roof pair sits at its own offset, up to 50 ns. The BG7TBL green+silver gives a sweep for
 free: it runs 7e-11 low, so its offset to every locked unit passes through 0-100 ns every
-24 minutes (`offset_sweep.py`, 1089 chunks).
+24 minutes (`offset_sweep.py`, 2605 chunks, to 11:00 PST Dec 12).
 
 ![Each of unit 7's pairs: noise per transition and per 10 ms bin, against the offset](analysis/roof_20261210/fig14_offset_sweep.png)
 
-- **Per 10 ms bin there is a modest real effect.** For every clean partner the pair's noise is
-  3.5-3.6 ps below about 0.1 ns and 3.9-4.0 ps by 2-5 ns, then flat to 50 ns. That is about
-  1.7 ps added in quadrature once the beat edges are more than ~1 us apart: the helper's fast
-  (PLL-band) noise stops cancelling, while its slower noise still cancels out to 0.4 ms.
+- **Per 10 ms bin there is a modest real effect.** For every clean partner (the TF, the ZYT,
+  the LBE-1421s, the Amazon unit) the pair's noise is 3.5-3.6 ps below about 0.1 ns and 4.0-4.1
+  ps by 2-5 ns, then 3.9-4.0 ps to 50 ns. That is about 1.9 ps added in quadrature once the beat
+  edges are more than ~1 us apart: the helper's fast (PLL-band) noise stops cancelling, while its
+  slower noise still cancels out to 0.4 ms. (The TM-4 and TM4313 pairs sit 0.3-0.4 ps higher at
+  every offset: their own noise.)
 - **Per transition it is hidden** under unit 7's own ~12 ps.
 - **So a roof pair's floor at 10 ms can be up to about 20 % above the bench's,** whose pairs sat on the
   rising part. Nothing moves in the 1 min-1 h band. F1 should run at two offsets

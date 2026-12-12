@@ -211,14 +211,22 @@ def plot():
         ax.set_title(title)
         ax.grid(True, which="both", color="#e1e0d9", lw=0.4)
     axs[0].legend(fontsize=7, loc="upper left")
-    fig.suptitle("Noise against phase offset: unit 7 (BG7TBL green+silver) drifts 250 ns/h against "
-                 "the other locked units, so each of its pairs sweeps every offset every 24 min "
-                 "(roof, %s to %s UTC, %d chunks).\nLeft: mostly unit 7's own channel, ~12 ps; toward "
-                 "50 ns the partner's share falls, as each value there interpolates two of its "
-                 "transitions.  Right: no such effect; the rise from ~0.1 to ~3 ns is the offset's "
-                 "own (about 1.7 ps added in quadrature)." % (R["start"], R["end"] or "last", R["chunks"]),
-                 x=0.06, ha="left", fontsize=9)
-    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    t0 = time.strftime("%b %-d %H:%M", time.gmtime(calendar.timegm(time.strptime(R["start"], "%Y-%m-%dT%H:%MZ"))
+                                                     - 8 * 3600))
+    fig.suptitle("Noise of unit 7's pairs against their phase offset: unit 7 drifts 250 ns/h against the locked "
+                 "units, so each pair sweeps every offset every 24 min (roof, from %s PST, %d minutes)"
+                 % (t0, R["chunks"]), x=0.06, ha="left", fontsize=9.5)
+    note = dict(transform=None, fontsize=7, color="#5f5e58", va="bottom", linespacing=1.2,
+                bbox=dict(boxstyle="round,pad=0.35", fc="#fcfcfb", ec="#d9d9d4", lw=0.7))
+    note["transform"] = axs[0].transAxes
+    axs[0].text(0.98, 0.03, "mostly unit 7's own channel, ~12 ps; toward 50 ns the\npartner's share falls: each "
+                "value there interpolates\ntwo of its transitions", ha="right", **note)
+    note["transform"] = axs[1].transAxes
+    axs[1].text(0.02, 0.97, "from ~0.1 to ~3 ns the noise rises: about 1.9 ps added in\nquadrature once the beat "
+                "edges are over ~1 us apart\n(the helper's fast noise stops cancelling).  TM-4 and\n"
+                "TM4313 pairs sit higher at every offset: their own noise", ha="left",
+                **{**note, "va": "top"})
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(os.path.join(HERE, "fig14_offset_sweep.png"), bbox_inches="tight")
 
 

@@ -29,26 +29,28 @@ def draw_faint(ax, t, v, color, lw=1.1):
         ax.plot(t[m], v[m], color=color, lw=lw, alpha=FAINT_ALPHA, zorder=2, solid_capstyle="round")
 
 
-def mark_1s(ax, ink, muted, fontsize=8.0, y=0.955, small=False):
-    """The change of method at 1 s: a short bar on the dotted line, an arrow away from it on each
+def mark_split(ax, x, lt, rt, ink, muted, fontsize=8.0, y=0.955, span=3.2):
+    """A change of method at data x: a short bar on a dotted line, an arrow away from it on each
     side, and a few words under each.  Returns the text artists (for labels.place to avoid)."""
     tr = mtransforms.blended_transform_factory(ax.transData, ax.transAxes)
-    ax.axvline(1.0, color=muted, lw=0.6, ls=":", zorder=1)
-    ax.plot([1.0, 1.0], [y - 0.03, y + 0.025], transform=tr, color=ink, lw=1.2, zorder=4)
+    ax.axvline(x, color=muted, lw=0.6, ls=":", zorder=1)
+    ax.plot([x, x], [y - 0.03, y + 0.025], transform=tr, color=ink, lw=1.2, zorder=4)
     ap = dict(arrowstyle="-|>,head_length=0.5,head_width=0.22", color=ink, lw=1.1, shrinkA=0, shrinkB=0)
-    span = 2.2 if small else 3.2
-    ax.annotate("", xy=(1.0 / span, y), xytext=(1.0, y), xycoords=tr, textcoords=tr, arrowprops=ap, zorder=4)
-    ax.annotate("", xy=(span, y), xytext=(1.0, y), xycoords=tr, textcoords=tr, arrowprops=ap, zorder=4)
-    if small:
-        lt, rt = "10 ms bins\n(~50 Hz)", "100 ms\n(~5 Hz)"
-    else:
-        lt = "10 ms bins, each\nminute alone (~50 Hz)"
-        rt = "100 ms means, the\nwhole stretch (~5 Hz)"
-    t1 = ax.text(0.88, y - 0.02, lt, transform=tr, ha="right", va="top", fontsize=fontsize, color=ink,
+    ax.annotate("", xy=(x / span, y), xytext=(x, y), xycoords=tr, textcoords=tr, arrowprops=ap, zorder=4)
+    ax.annotate("", xy=(x * span, y), xytext=(x, y), xycoords=tr, textcoords=tr, arrowprops=ap, zorder=4)
+    t1 = ax.text(x * 0.88, y - 0.02, lt, transform=tr, ha="right", va="top", fontsize=fontsize, color=ink,
                  linespacing=1.15, zorder=4)
-    t2 = ax.text(1.14, y - 0.02, rt, transform=tr, ha="left", va="top", fontsize=fontsize, color=ink,
+    t2 = ax.text(x * 1.14, y - 0.02, rt, transform=tr, ha="left", va="top", fontsize=fontsize, color=ink,
                  linespacing=1.15, zorder=4)
     return [t1, t2]
+
+
+def mark_1s(ax, ink, muted, fontsize=8.0, y=0.955, small=False):
+    """The change of method at 1 s in an ADEV/TDEV plot."""
+    if small:
+        return mark_split(ax, 1.0, "10 ms bins\n(~50 Hz)", "100 ms\n(~5 Hz)", ink, muted, fontsize, y, 2.2)
+    return mark_split(ax, 1.0, "10 ms bins, each\nminute alone (~50 Hz)", "100 ms means, the\nwhole stretch (~5 Hz)",
+                      ink, muted, fontsize, y, 3.2)
 
 
 def style_key(ax, styles, loc, ink, extra=(), fontsize=7.6, title=None):

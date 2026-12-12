@@ -32,6 +32,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+import matplotlib.transforms as mtransforms
+from matplotlib.patches import Patch
 import numpy as np
 
 import devplot
@@ -213,7 +215,8 @@ def fig_wander():
                 t, y = t[k], y[k]
                 m = np.median(y)
                 ax.plot(when(t), (y - m) * 1e9, ".", ms=1.8, color=COLOR[u])
-                ax.set_title("%s\nmedian %+.4g ppb vs TF, p-p %.2g ppb" % (label(u), m * 1e9, np.ptp(y) * 1e9),
+                ax.set_title("%s%s\nmedian %+.4g ppb vs TF, p-p %.2g ppb"
+                             % (label(u), "  (free-running)" if u in FREE else "", m * 1e9, np.ptp(y) * 1e9),
                              fontsize=8)
             grid(ax)
             ax.tick_params(labelsize=7)
@@ -246,16 +249,18 @@ def fig_wander():
         axS.spines["right"].set_visible(True)
         axS.tick_params(labelsize=7)
     axT.set_ylabel("deg C")
-    axT.legend(loc="center left", bbox_to_anchor=(1.04, 0.5), fontsize=7)
+    hh, ll = axT.get_legend_handles_labels()
+    hh += [Patch(color=SHADE), Patch(color=VISITC)]
+    ll += ["not recorded", "someone at the board"]
+    axT.legend(hh, ll, loc="center left", bbox_to_anchor=(1.04, 0.5), fontsize=7)
     axT.set_title("Thermometers")
     time_axis(axT, max(MAIN["first"], START), min(MAIN["last"], END or MAIN["last"]))
     axT.set_xlabel("PST, from %s" % when(max(MAIN["first"], START))[0].strftime("%Y-%m-%d"))
     grid(axT)
-    fig.suptitle("On the roof of Parsons with GPS, %s: each unit's fractional frequency against "
-                 "the TF-GNSSDO-10 (11), one point per 60 s chunk, each panel on its own scale "
-                 "(1 ppb = 1e-9).\nShaded: not recorded.  Yellow: someone at the board.  %d chunks where "
-                 "the whole recording jumped are left out.  The HP (10) and the Rb (13) run free.%s"
-                 % (MSPAN, len(bad), "" if TAG else "  Unit 9's channel chatters (a loose connection)."), x=0.06, y=0.955, ha="left", fontsize=10, color=INK)
+    fig.suptitle("Each unit's frequency against the TF-GNSSDO-10 (11), one point a minute, each panel on its "
+                 "own scale, on the roof: %s" % MSPAN, x=0.06, y=0.955, ha="left", fontsize=10.5, color=INK)
+    fig.text(0.06, 0.005, "Left out: %d minutes in which the whole recording jumped.  1 ppb = 1e-9." % len(bad),
+             fontsize=7.5, color=MUTED, ha="left", va="bottom")
     if TAG:                                         # a later stretch: its own span only
         lo, hi = when(START - 600)[0], when((END or MAIN["last"]) + 600)[0]
         for a in fig.axes:
@@ -491,20 +496,19 @@ def fig_psd():
             g = 1.6e-25 * (fk / fk[0]) ** alpha
             ax.plot(fk, g, color=MUTED, lw=0.9, zorder=0)
             ax.text(fk[1] * 1.15, g[1], txt, fontsize=6.5, color=MUTED, ha="left", va="center")
-        ax.axvline(0.1, color=MUTED, lw=0.6, ls=":")
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlim(3e-5, 60); ax.set_ylim(1e-27, 1e-12)
+        devplot.mark_split(ax, 0.1, "the whole stretch\n(100 ms means)", "10 ms bins,\neach minute",
+                           INK, MUTED, fontsize=7, y=0.955, span=2.6)
         grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
         ax.set_title(gname)
         ax.set_xlabel("Fourier frequency f (Hz)")
-        ax.legend(loc="upper right", fontsize=7)
-    axs[0].set_ylabel("S_y(f), fractional frequency PSD (1/Hz)")
-    fig.suptitle("The PSD of each unit's frequency wander, alone (three-cornered hat), linear drift "
-                 "removed, GPS-locked on the roof, %s.\nAbove the dotted line: 10 ms bins, 60 s chunks "
-                 "averaged; below: the session as one record.  S_phi(f) at 10 MHz = "
-                 "(2 pi 10^7)^2 S_y(f) / (2 pi f)^2." % MSPAN,
-                 x=0.06, y=1.03, ha="left", fontsize=9.5, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+        ax.legend(loc="upper right", fontsize=7, bbox_to_anchor=(1.0, 0.83))
+    axs[0].set_ylabel("S_y(f), fractional frequency PSD (1/Hz)\n"
+                      "at 10 MHz, S_phi(f) = (2 pi 10^7)^2 S_y(f) / (2 pi f)^2", fontsize=8.5)
+    fig.suptitle("The spectrum of each unit's frequency wander, alone (three-cornered hat), linear drift removed, "
+                 "on the roof: %s" % MSPAN, x=0.06, y=0.99, ha="left", fontsize=10.5, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(os.path.join(HERE, "fig4_psd%s.png" % TAG), bbox_inches="tight")
     plt.close(fig)
 
@@ -535,14 +539,15 @@ def fig_time_error():
         ax.set_title(gname)
         time_axis(ax, max(MAIN["first"], START), min(MAIN["last"], END or MAIN["last"]))
         ax.set_xlabel("PST")
-        ax.legend(loc="upper left", fontsize=6.5)
-    axs[0].set_ylabel("time error against the TF (ns)")
-    fig.suptitle("Phase (time error) on the roof, %s, each unit against the TF-GNSSDO-10, 10 s means, "
-                 "from zero at the start.\nLocked units: nothing else removed.  The free-running HP "
-                 "and Rb: mean frequency and linear drift fitted out.  1 ns is 108 deg of phase at "
-                 "300 MHz and 540 deg at 1.5 GHz.  Yellow: someone at the board." % MSPAN,
-                 x=0.06, y=1.03, ha="left", fontsize=9.5, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+        hh, ll = ax.get_legend_handles_labels()
+        if col == 0:
+            hh.append(Patch(color=VISITC)); ll.append("someone at the board")
+        ax.legend(hh, ll, loc="upper left", fontsize=6.5)
+    axs[0].set_ylabel("time error against the TF (ns)\n1 ns = 108 deg at 300 MHz, 540 deg at 1.5 GHz",
+                      fontsize=8.5)
+    fig.suptitle("Each unit's time error against the TF-GNSSDO-10, 10 s means, from zero at the start, "
+                 "on the roof: %s" % MSPAN, x=0.06, y=0.99, ha="left", fontsize=10.5, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
     if TAG:                                         # a later stretch: its own span only
         lo, hi = when(START - 600)[0], when((END or MAIN["last"]) + 600)[0]
         for a in fig.axes:
@@ -568,6 +573,13 @@ def fig_lock_in():
                     label=label(u))
         ax.axhline(0.2, color=MUTED, lw=0.6, ls=":")
         ax.axvline((START - POWER_ON) / 60, color=MUTED, lw=0.6, ls="--")
+        tr = mtransforms.blended_transform_factory(ax.transData, ax.transAxes)
+        ax.text((START - POWER_ON) / 60, 1.01, "stability figures start", transform=tr, fontsize=6.8,
+                color=MUTED, ha="center", va="bottom")
+        if col == 2:
+            tr = mtransforms.blended_transform_factory(ax.transAxes, ax.transData)
+            ax.text(1.01, 0.2, "0.2 ppb: locked\nonce 3 minutes\nin a row are\nwithin it", transform=tr,
+                    fontsize=6.8, color=MUTED, ha="left", va="center")
         ax.set_yscale("log")
         ax.set_ylim(1e-3, 1e4)
         grid(ax)
@@ -575,12 +587,10 @@ def fig_lock_in():
         ax.set_xlabel("minutes since power-on (22:35:50Z)")
         ax.legend(loc="upper right", fontsize=6.5)
     axs[0].set_ylabel("|frequency offset from the TF| (ppb)")
-    fig.suptitle("The lock-in on the roof: each unit's frequency against the TF-GNSSDO-10, one point "
-                 "per 60 s chunk, from a cold start (everything switched on together).\nDotted: 0.2 ppb, "
-                 "the lock criterion (3 chunks within it).  Dashed: START, where the stability figures "
-                 "begin.  The TF itself is still settling early on.",
-                 x=0.06, y=1.04, ha="left", fontsize=9.5, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.suptitle("The lock-in after a cold start (all switched on together): each unit's frequency against "
+                 "the TF-GNSSDO-10, one point a minute.  The TF is still settling early on.",
+                 x=0.06, y=0.99, ha="left", fontsize=10.5, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
     fig.savefig(os.path.join(HERE, "fig0_lock_in%s.png" % TAG), bbox_inches="tight")
     plt.close(fig)
 
@@ -611,6 +621,7 @@ def fig_hat_methods(kind, fn):
             ax = axs[row, col]
             ax.plot(ft, fd, color=FLOORC, lw=2.2, zorder=1, label="board floor, one channel")
             ax.axvline(1.0, color=MUTED, lw=0.6, ls=":")
+        devplot.mark_1s(axs[0, col], INK, MUTED, fontsize=7, small=True)
         ax = axs[0, col]
         for u in us:
             t, v = dev_curve(u, kind)
@@ -650,25 +661,38 @@ def fig_hat_methods(kind, fn):
             else:
                 ax.set_ylim(1e-1, 1e6)
             grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
-            ax.legend(loc="upper left" if kind == "tdev" else "upper right", fontsize=6.5)
+            if kind == "tdev":                  # under the 1 s marker
+                ax.legend(loc="upper left", fontsize=6.5, bbox_to_anchor=(0.0, 0.86 if row == 0 else 1.0))
+            else:
+                ax.legend(loc="upper right", fontsize=6.5)
         axs[1, col].set_xlabel("tau (s)")
     for row in (0, 1):
         axs[row, 0].set_ylabel("overlapping ADEV" if kind == "adev" else "TDEV (ps)")
     what = "Overlapping ADEV" if kind == "adev" else "TDEV"
     dr = R["hat2"]["long"]["drift_per_day"]
-    fig.suptitle("%s of each unit alone, two ways (roof, %s, %.1f h).\n"
-                 "Before (as in fig%s): the three-cornered hat with the quietest pair of references at "
-                 "each tau, GPSDOs allowed, no error bars.  With two GPSDO references the GPS part that "
-                 "every GPSDO shares cancels, so a GPSDO looks quieter than it is against true time.\n"
-                 "Now: dots with 1-sigma bars, a GPSDO against true time (both references free-running: "
-                 "the HP 10811B and the Rb, their drift of %+.1e and %+.1e per day removed); open "
-                 "triangles, an upper bound where the hat cannot\nseparate the unit; dashed, its own part "
-                 "(the quietest references, as before); black triangles, an upper bound on the shared GPS "
-                 "part.  Below 1 s only the dashed: the HP's and the Rb's channels have extra edges there."
-                 % (what, MSPAN, R["long"]["12-11"]["hours"], "2" if kind == "adev" else "3",
-                    dr["10"], dr["13"]),
-                 x=0.04, y=1.0, ha="left", fontsize=9, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    # what each row is, in its first panel, where the plot is empty
+    corner = dict(x=0.03, y=0.03, ha="left", va="bottom") if kind == "adev" else dict(x=0.97, y=0.03, ha="right",
+                                                                                         va="bottom")
+    axs[0, 0].text(s=("Before (as in fig. %s): the quietest pair of references at\neach tau, GPSDOs allowed.  "
+                      "With two GPSDO references\nthe GPS part every GPSDO shares cancels, so a GPSDO\n"
+                      "looks quieter than it is against true time." % ("2" if kind == "adev" else "3")),
+                   transform=axs[0, 0].transAxes, fontsize=6.8, color=INK, linespacing=1.2,
+                   bbox=dict(boxstyle="round,pad=0.4", fc="#fcfcfb", ec="#d9d9d4", lw=0.8), **corner)
+    ex = [("dots, 1-sigma bars: against true time (references: the HP and the Rb,\n"
+           "their drift of %+.1e and %+.1e a day removed)" % (dr["10"], dr["13"]),
+           dict(color=INK, marker="o", ms=3, lw=1.2)),
+          ("open triangle: an upper bound, where the hat cannot separate the unit",
+           dict(color=INK, ls="none", marker="v", mfc="none", ms=4.5)),
+          ("dashed: its own part (the quietest references, GPSDOs allowed);\nbelow 1 s only this: "
+           "the HP's and the Rb's channels have extra edges there", dict(color=INK, ls="--", lw=1.0)),
+          ("black: the GPS part the GPSDOs share (cov(u-Rb, b-HP)), here\nonly bounded", dict(color=INK, lw=1.4))]
+    from matplotlib.lines import Line2D
+    fig.legend([Line2D([], [], **kw) for _, kw in ex], [t for t, _ in ex], loc="lower center", ncol=2,
+               fontsize=7.2, title="Now (hat2), bottom row", title_fontsize=7.5, frameon=True, framealpha=0.95,
+               edgecolor="#d9d9d4", bbox_to_anchor=(0.5, 0.0), handlelength=2.6)
+    fig.suptitle("%s of each unit alone, the three-cornered hat two ways, on the roof: %s, %.1f h"
+                 % (what, MSPAN, R["long"]["12-11"]["hours"]), x=0.04, y=0.995, ha="left", fontsize=10.5, color=INK)
+    fig.tight_layout(rect=(0, 0.075, 1, 0.975))
     fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
     plt.close(fig)
 
