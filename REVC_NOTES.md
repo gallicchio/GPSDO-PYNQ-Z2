@@ -3,6 +3,8 @@
 Board #1 is on its PYNQ-Z2 on the bench (`bell`), from 2026-11-23. Each entry gives what
 was seen, the evidence, and its status. Measurements are in `analysis/revb_night1/`,
 `revb_night2/`, `revb_tests/` and `revb_longrun/`; the bring-up scripts are in `gateware/board/`.
+Which FPGA and computer rev C should use (the PYNQ-Z2, a Zynq module or its own ECP5) is in
+[`REVC_PLATFORM.md`](REVC_PLATFORM.md).
 
 ## Hardware, for rev C
 

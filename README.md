@@ -674,6 +674,8 @@ Jason Gallicchio, with Claude (Anthropic's Opus 5, Fable 5.1 and Opus 5.5, in Cl
 | `gen/`, `pcb/`, `mfg/` | the scripts that generate the design (`python3 build.py`) |
 | [`analysis/`](analysis/floor_compare_revb/README.md) | rev B's floor under the units; the bench runs; the basement and roof runs |
 | [`REVA_RESULTS.md`](REVA_RESULTS.md) | rev A's floor, against the RFSoC 4x2 (October 2026) |
+| [`REVC_NOTES.md`](REVC_NOTES.md) | what rev B's bring-up found, for rev C |
+| [`REVC_PLATFORM.md`](REVC_PLATFORM.md) | whether rev C should keep the PYNQ-Z2, move to a Zynq module, or carry its own ECP5; channel counts; ideas for rev C |
 | [`docs/DESIGN_LOG.md`](docs/DESIGN_LOG.md) | the design log: every prompt and answer |
 | [`photos/`](photos/README.md) | rev A on the bench |
 | [`analysis/photos/`](analysis/photos/README.md) | the December 2026 set-up, in the basement and on the roof |
