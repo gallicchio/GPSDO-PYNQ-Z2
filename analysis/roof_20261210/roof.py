@@ -402,7 +402,7 @@ def main():
 
 def trim(res):
     """Make the JSON smaller (2026-12-12: roof_b.json had reached 55 MB, over GitHub's 50 MB warning,
-    and it is committed twice a day).  load() undoes all of it, so readers see what they saw before.
+    and it was committed twice a day, now once).  load() undoes all of it, so readers see what they saw before.
     - the 10 s grid, the same for every pair, is stored once as res["grid10"] = (t0, step, n);
     - x10_resid_ps is not stored: it is x10_ps less its own quadratic fit, so load() recomputes it;
     - phase is rounded to 0.01 ps (a 10 s mean's floor is ~0.06 ps), join misfits to 0.1 ps,

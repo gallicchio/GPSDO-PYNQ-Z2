@@ -146,8 +146,8 @@ method: [`analysis/roof_20261210/`](analysis/roof_20261210/) (`roof.py`, `plot_r
 
 **Status, 17:20 PST Dec 12 (01:20Z Dec 13):** all 13 units recording, nothing lost since the FIFO
 overflow at 03:00 PST. Unit 9 reset about 10 times in today's sun (09:40-14:59 PST), as on Dec 10
-and 11. The roof plots and this section are remade twice a day: `update_roof.py` starts at about
-05:20 and 17:20 PST, and the results are pushed by about 06:20 and 18:20. Every unit's quirks, with evidence: [`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md).
+and 11. The roof plots and this section are remade once a day: `update_roof.py` starts at about
+05:20 PST, and the results are pushed by about 06:20. Every unit's quirks, with evidence: [`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md).
 
 How to read the stability plots (figs 2-3):
 - **One plot per stretch has every unit on it,** each labelled by a box that points at its trace.

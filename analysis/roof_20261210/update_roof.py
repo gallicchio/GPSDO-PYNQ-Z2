@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Every roof figure and summary again, from the data on bell (gpsdo_sync.sh's mirror).
 
-Jason, 2026-12-12: a new version of all the roof plots twice a day (about 06:20 and 18:20 PST),
-README.md kept up to date, committed and pushed.  This script makes the figures and the text
+Jason, 2026-12-12: a new version of all the roof plots, README.md kept up to date, committed and
+pushed: twice a day at first, then (the same evening) once a day, done by about 06:20 PST, to keep
+the figures' history in git small.  This script makes the figures and the text
 files; the README's words and numbers are then brought up to date from them by hand.
 
     python3 update_roof.py            # ~10-15 min with roof.py's cache warm (~1 h cold)
@@ -80,7 +81,7 @@ def main():
         if run(["roof.py", "-", "-", start, end_arg, js], out="roof_summary%s.txt" % tag):
             fails.append("roof.py" + tag)
             continue
-        # committed twice a day: GitHub warns at 50 MB and refuses 100 MB (roof.trim keeps stretch b
+        # committed once a day: GitHub warns at 50 MB and refuses 100 MB (roof.trim keeps stretch b
         # near 24 MB at 60 h; an open-ended stretch could still get there)
         mb = os.path.getsize(os.path.join(HERE, js)) / 1e6
         if mb > 45:
