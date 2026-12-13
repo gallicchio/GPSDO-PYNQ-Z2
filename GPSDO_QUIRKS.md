@@ -34,20 +34,20 @@ network. Add new quirks the day they are found, and correct an entry when it tur
 - *Chatter* is extra edges: a slow or noisy input crosses the squarer's threshold more than
   once per beat.
 
-Status: the roof run up to 2026-12-12 17:00Z (09:00 PST), 2515 chunks, and the basement
+Status: the roof run up to 2026-12-13 01:13Z (17:13 PST Dec 12), 3006 chunks, and the basement
 baseline (2026-12-10, 816 chunks).
 
 ## Summary
 
 | Unit | Quirk | Confidence | For the analysis |
 |---|---|---|---|
-| 1 TM4313 | turns its PPS off for 1.5-2 min at each loop jump of 20-50 ppb, with its GPS fix kept; four jumps, all at night; after the Dec 12 one its 10 MHz came back 12 cycles (1.2 µs) late while its PPS did not move | measured | mark the four windows of ~5 min; its 10 MHz time error has steps |
+| 1 TM4313 | turns its PPS off for 1.5-2 min at each loop jump of 20-50 ppb, with its GPS fix kept; four jumps, all at night; after each its 10 MHz came back 9-12 cycles (0.9-1.2 µs) late, 4.3 µs in all, while its PPS did not move | measured | mark the four windows of ~5 min; its 10 MHz time error has steps |
 | 2, 4 PLL-GPSDO boards | a 5 MHz component in every chunk; -25 and -52 ppb/°C free-running | measured | none (it shows at short tau only) |
 | 3, 5 LBE-1421 | GGA stamped at x.90 s; +20-24 ppb/°C; the cart unit is 10x noisier minute to minute at 30 °C than at 17 °C, the drone unit not; the drone unit drops two PPS pulses now and then, once with a 27 ns step of its 10 MHz phase a minute before | measured | none: a 27 ns step is not a cycle slip (the join check allows 20 ns) |
 | 6 Amazon | PPS pulses missing (1 %) or 100-300 ms off; frequency jumps of ±5-20 ppb a minute; never pulls its time error back | measured | not trustworthy beyond a few minutes; no PPS-based time error |
 | 7 BG7TBL green+silver | -7e-11 offset (the known pre-2020 bug); walks off ~250 ns/h, never pulled back; u-blox 7 sawtooth and hanging bridges | measured | report as found; the bridges do not reach its 10 MHz |
 | 8 TM-4 | at power-on its PPS is 284 ms off the second for ~5 min; Dynamic mode (as it came) is 5-8x noisier than Static; 3.1 ps extra jitter per transition on its channel | measured | segment at its 06:52Z Dec 11 change to Auto Survey; storage rule |
-| 9 PLL-GPSDO black box | resets itself in daylight on the roof (29 times); with no GPS, its frequency sweeps 1.6 ppm with a 27 min period | measured | drop each reset and the 30 min after; drop its basement data |
+| 9 PLL-GPSDO black box | resets itself in daylight on the roof (29 times Dec 10-11, ~10 more on Dec 12, all 09:40-16:30 PST); with no GPS, its frequency sweeps 1.6 ppm with a 27 min period | measured | drop each reset and the 30 min after; drop its basement data |
 | 10 HP 10811B | ~2.4-2.8 edges per beat on its channel; still settling after power-on | measured | needs its own deglitch; remove its drift |
 | 11 TF-GNSSDO-10 | none in the scan; its receiver navigates, and its 10 MHz follows its reported height at about -1/c | measured | the time-error reference; see "Height into time" |
 | 12 ZYT | 2.6 ps extra jitter per transition on its channel (fig. 14), gone by 1 s | measured | the frequency reference |
@@ -86,8 +86,15 @@ baseline (2026-12-10, 816 chunks).
   ±30 ns it wanders. Its PPS did not move: -0.1 µs from the ZYT's before and after, at the
   scan's 100 ns resolution. So its loop puts the 10 MHz back in phase with its PPS only modulo
   one cycle. A user who counts 10 MHz cycles for time sees a lasting 1.2 µs step; one who uses
-  its PPS does not. (Whether the Dec 11 jumps also lost cycles is not yet checked: no analysis
-  stretch covers 06:52Z-11:40Z Dec 11.)
+  its PPS does not.
+- **The Dec 11 jumps did the same** (checked 2026-12-12, `tm4313_cycles.py`: its phase against
+  the TF and the ZYT, 1 s means joined chunk to chunk, 4-minute means; the ZYT against the TF
+  stays within 20 ns over the same hours). Against the ZYT: -3 ns at 09:50Z, then
+  -1114 ns after the 10:00Z jump (-1.11 µs, 11 cycles), -2274 ns after 10:43Z (-1.16 µs, about
+  12) and -3142 ns after 11:02Z (-0.87 µs, about 9; that jump crosses a 35 ns chunk join, so
+  its count is uncertain by one cycle), steady to 12:20Z. Its PPS stayed at -0.1 µs from the
+  ZYT's in every chunk (`unit_events.json`). With Dec 12's, its 10 MHz has slipped about 4.3 µs
+  against its own PPS in four jumps.
 - **At power-on:** no PPS for the first ~2 min (chunks 0-1), until its first fix.
 - **Evidence:** `unit_events.txt`; `roof_b.json` (`long["1-11"]`, 10 s phase) and
   `fig5_time_error_b.png`; the notes for 2026-12-11T11:03Z and 2026-12-12T09:40:00Z;
@@ -297,7 +304,10 @@ baseline (2026-12-10, 816 chunks).
   - its 10 MHz then wanders up to ~1 ppm for 10-30 min while it re-locks.
 - **How many:** 29 resets, from 23:15Z Dec 10 (15:15 PST) to 23:23Z Dec 11 (15:23 PST).
   - The episodes run Dec 10 15:15-16:30 PST and Dec 11 09:51-15:53 PST: all in daylight.
-  - None on Dec 12 up to 09:00 PST.
+  - **Dec 12: about 10 more,** 09:40-14:59 PST (17:40-22:59Z), in three episodes: 09:40-10:38,
+    12:08-12:33 and 13:47-15:22 PST. Counted as chunks whose 10 MHz is absent for more than
+    0.5 s, gaps within 3 min taken as one reset (this rule gives 22 for Dec 10-11, where the
+    count above, made by eye from roofwatch, gives 29). None from 15:00 PST to the evening.
 - **Cause:** heat or sun on the box (guess).
 - **Corrected:** this was first taken for a loose cable. Tightening and taping both ends at
   00:07Z Dec 11 did not stop it.
