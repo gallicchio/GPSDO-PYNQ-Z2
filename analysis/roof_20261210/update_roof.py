@@ -80,6 +80,11 @@ def main():
         if run(["roof.py", "-", "-", start, end_arg, js], out="roof_summary%s.txt" % tag):
             fails.append("roof.py" + tag)
             continue
+        # committed twice a day: GitHub warns at 50 MB and refuses 100 MB (roof.trim keeps stretch b
+        # near 24 MB at 60 h; an open-ended stretch could still get there)
+        mb = os.path.getsize(os.path.join(HERE, js)) / 1e6
+        if mb > 45:
+            fails.append("%s is %.0f MB: split the stretch or trim more (GitHub warns at 50 MB)" % (js, mb))
         if run(["plot_roof.py"], env=dict(ROOF_JSON=js)):
             fails.append("plot_roof.py" + tag)
     if run(["sky.py"], out="sky_summary.txt"):

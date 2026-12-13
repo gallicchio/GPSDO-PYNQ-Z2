@@ -474,7 +474,7 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
   watchdog exits after 10 s in one transfer or 45 s in one read, and the supervisor restarts
   it. It fired at 06:49Z, 07:30Z and 13:54Z Dec 12, each a ~2 min gap.
 - **Cause:** guess: the low-level driver misses a short NACKed transfer when the process is
-  preempted (commit 043a70b).
+  preempted (commit 9d3a706).
 - **Evidence:** the `temps_loop.out` and `events.txt` lines on the PYNQ; the notes for 20:32:26Z
   Dec 11 and 01:59:21Z Dec 12.
 - **For the analysis:** gaps in `temps.txt`. The recording is not affected.
@@ -519,4 +519,4 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
 
 **Roofwatch's own false alarm.**
 - **What:** a "TF lost lock" at 16:00Z Dec 11 came from reading only the newest hourly log
-  (fixed in 92cba55).
+  (fixed in 30bc11c).
