@@ -745,13 +745,14 @@ def fig_time_error():
                 x = x - x[0]
                 x, jumps = cut_jumps(c["t10"], x)
                 tr = mtransforms.blended_transform_factory(ax.transData, ax.transAxes)
-                for ta, step in jumps:
+                for i, (ta, step) in enumerate(jumps):
                     ax.axvline(when(ta)[0], color=COLOR[u], lw=0.8, ls=(0, (2, 2)), zorder=1)
-                    # to the right of the legend, with a line back to the jump
-                    ax.annotate("%s: %+.0f ns here (%.0f cycles\nlost), cut out, the rest moved\n"
-                                "back by it" % (SHORT[u], step, -step / 100), xy=(mdates.date2num(when(ta)[0]), 0.86), xycoords=tr,
-                                xytext=(mdates.date2num(when(ta + 4 * 3600)[0]), 0.975), textcoords=tr, fontsize=6.5, color=INK,
-                                ha="left", va="top", arrowprops=dict(arrowstyle="-", color=COLOR[u], lw=0.7))
+                    # top right, clear of the legend (top left), with a line back to the jump below the
+                    # legend; a second jump's note goes under the first
+                    ax.annotate("%s: %+.0f ns here\n(%.0f cycles lost), cut out;\nthe rest moved back by it"
+                                % (SHORT[u], step, -step / 100), xy=(mdates.date2num(when(ta)[0]), 0.66), xycoords=tr,
+                                xytext=(0.985, 0.975 - 0.14 * i), textcoords="axes fraction", fontsize=6.5, color=INK,
+                                ha="right", va="top", arrowprops=dict(arrowstyle="-", color=COLOR[u], lw=0.7))
                 if jumps:
                     lab += ", %d jump%s cut out" % (len(jumps), "s" if len(jumps) > 1 else "")
                     room = True

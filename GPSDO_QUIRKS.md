@@ -34,7 +34,7 @@ network. Add new quirks the day they are found, and correct an entry when it tur
 - *Chatter* is extra edges: a slow or noisy input crosses the squarer's threshold more than
   once per beat.
 
-Status: the roof run up to 2026-12-13 01:13Z (17:13 PST Dec 12), 3006 chunks, and the basement
+Status: the roof run up to 2026-12-13 13:43Z (05:43 PST Dec 13), 3749 chunks, and the basement
 baseline (2026-12-10, 816 chunks).
 
 ## Summary
@@ -487,11 +487,17 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
 **Roof WiFi drops.**
 - **What:** the gateway stops answering about every 8 h 5 min, for ~6 min each. The
   wifi-watchdog re-joins.
-- **When:**
-  - Dec 11: 06:41Z, 14:46Z, 22:46Z;
-  - Dec 12: 06:51Z, 14:56Z;
-  - the next is due ~23:00Z Dec 12.
-- **Evidence:** the 06:42:58Z Dec 11 note; roofwatch.
+- **When** (the watchdog's re-joins, 3 min into each drop, from its `~/netdrop_auto_*` snapshots
+  on the PYNQ):
+  - Dec 11: 06:41:33Z, 14:46:27Z, 22:52:14Z;
+  - Dec 12: 06:57:00Z, 15:01:55Z, 23:06:34Z;
+  - Dec 13: 07:12:18Z, with the tunnel back at 07:13:35Z;
+  - 8 h 04 min 39 s to 8 h 05 min 47 s apart; the next are due ~15:17Z and ~23:22Z Dec 13.
+- **What each looks like:** the gateway stops answering ARP (`172.28.64.1 INCOMPLETE`) while the
+  PYNQ stays associated (Claremont-ETC, -67 dBm). The recorder carries on: chunks 3359-3361 around
+  the Dec 13 drop have 0 drops and 0 sequence gaps.
+- **Evidence:** the 06:42:58Z Dec 11 note; roofwatch (07:11:51Z Dec 13 alert, clear at 07:13:53Z);
+  the snapshots.
 - **Confidence:** measured. The cause is on the network's side (guess: a lease or session
   timer).
 - **For the analysis:** none. The recording is local, and the sync catches up.
