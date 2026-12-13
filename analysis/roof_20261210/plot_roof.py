@@ -26,6 +26,7 @@ fig5  the time error from START, each unit against the TF, 10 s means.  Locked u
 import datetime as dt
 import json
 import os
+import sys
 import time
 
 import matplotlib
@@ -39,10 +40,12 @@ import numpy as np
 import devplot
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import roof                                             # noqa: E402  (roof.load undoes roof.trim)
 # ROOF_JSON=roof_b.json plots a later stretch (roof.py's OUT); its figures get that name's tag
 JSON = os.environ.get("ROOF_JSON", "roof.json")
 TAG = JSON[len("roof"):-len(".json")]                # "" or "_b"
-R = json.load(open(os.path.join(HERE, JSON)))
+R = roof.load(os.path.join(HERE, JSON))               # undoes roof.trim()
 FLOOR = json.load(open(os.path.join(HERE, "..", "revb_longrun", "cont_20261126T063133Z.json")))
 NAMES = {int(k): v for k, v in R["names"].items()}
 

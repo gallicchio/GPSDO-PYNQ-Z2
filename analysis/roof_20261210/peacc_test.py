@@ -89,7 +89,7 @@ def main():
     files = sorted(glob.glob(os.path.join(sess, "chunk_*.npz.bz2")))
     with multiprocessing.get_context("fork").Pool(min(24, os.cpu_count() or 4)) as pool:
         got = [g for g in pool.map(one, files, chunksize=4) if g]
-    names = json.load(open(os.path.join(HERE, "roof_b.json")))["names"]
+    names = R.load(os.path.join(HERE, "roof_b.json"))["names"]
     lines = [__doc__.split("\n\n")[0].replace("\n", " "), "",
              "%s to %s, %d chunks: 200 ms means less each second's mean (ps)" % (a, b, len(got)),
              "%-46s %9s %9s %10s %12s %12s" % ("pair", "sd", "largest", "seconds", ">= 0.1 ns", ">= 1.7 ns")]
@@ -106,7 +106,7 @@ def main():
             "%d (%.3g%%)" % (c[0], 100.0 * c[0] / ns), "%d (%.3g%%)" % (c[1], 100.0 * c[1] / ns)))
     lines += ["", "For reference, not PEACC's metric: the largest excursion (peak to peak) of the 10 s phase means in "
               "13 h windows sliding by 10 min, ns (best / median / worst window), roof_b.json"]
-    J = json.load(open(os.path.join(HERE, "roof_b.json")))
+    J = R.load(os.path.join(HERE, "roof_b.json"))
     L = J["long"]
 
     def ser(u, r):

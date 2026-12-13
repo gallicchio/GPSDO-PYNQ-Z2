@@ -396,8 +396,69 @@ def main():
     tf = os.path.join(run, "temps.txt")
     if os.path.exists(tf):
         res["temps"] = N.temps(tf)
-    json.dump(res, open(os.path.join(HERE, arg(5) or "roof.json"), "w"))
+    json.dump(trim(res), open(os.path.join(HERE, arg(5) or "roof.json"), "w"))
     summary(res)
+
+
+def trim(res):
+    """Make the JSON smaller (2026-12-12: roof_b.json had reached 55 MB, over GitHub's 50 MB warning,
+    and it is committed twice a day).  load() undoes all of it, so readers see what they saw before.
+    - the 10 s grid, the same for every pair, is stored once as res["grid10"] = (t0, step, n);
+    - x10_resid_ps is not stored: it is x10_ps less its own quadratic fit, so load() recomputes it;
+    - phase is rounded to 0.01 ps (a 10 s mean's floor is ~0.06 ps), join misfits to 0.1 ps,
+      each chunk's time to 0.01 s and frequency to 6 significant figures;
+    - each chunk's session name is kept as runs, [[first chunk, name], ...]."""
+    def r(v, nd):
+        return [None if x is None else round(float(x), nd) for x in v]
+    grid = None
+    for part in ("long", "like"):
+        for d in res.get(part, {}).values():
+            t = np.asarray(d.get("t10", []), float)
+            if len(t) > 1:
+                g = (float(t[0]), 10.0, len(t)) if grid is None else grid
+                if len(t) == g[2] and np.allclose(t, g[0] + g[1] * np.arange(g[2]), atol=1e-3):
+                    grid = g
+                    d["t10"] = "grid10"
+                else:
+                    d["t10"] = r(t, 2)
+            d.pop("x10_resid_ps", None)
+            if "x10_ps" in d:
+                d["x10_ps"] = r(d["x10_ps"], 2)
+            if "join_misfit_ps" in d:
+                d["join_misfit_ps"] = r(d["join_misfit_ps"], 1)
+    if grid is not None:
+        res["grid10"] = list(grid)
+    for d in res.get("y", {}).values():
+        d["t"] = r(d["t"], 2)
+        d["y"] = [float("%.6g" % x) for x in d["y"]]
+        if "s" in d:
+            runs = []
+            for n, name in enumerate(d.pop("s")):
+                if not runs or runs[-1][1] != name:
+                    runs.append([n, name])
+            d["s_runs"] = runs
+    return res
+
+
+def load(path):
+    """Read a JSON that main() wrote, undoing trim(): every pair gets its t10 back, the long pairs
+    their x10_resid_ps, and each chunk its session name."""
+    res = json.load(open(path))
+    grid = res.get("grid10")
+    for part in ("long", "like"):
+        for d in res.get(part, {}).values():
+            if d.get("t10") == "grid10":
+                d["t10"] = (grid[0] + grid[1] * np.arange(int(grid[2]))).tolist()
+            if part == "long" and "x10_ps" in d and "x10_resid_ps" not in d:
+                t = np.asarray(d["t10"], float)
+                x = np.asarray(d["x10_ps"], float)
+                tt = t - t.mean()
+                d["x10_resid_ps"] = (x - np.polyval(np.polyfit(tt, x, 2), tt)).tolist()
+    for d in res.get("y", {}).values():
+        if "s_runs" in d and "s" not in d:
+            runs = d["s_runs"] + [[len(d["t"]), None]]
+            d["s"] = [name for (a, name), (b, _) in zip(runs, runs[1:]) for _ in range(b - a)]
+    return res
 
 
 def hat_two(res, series, off):
