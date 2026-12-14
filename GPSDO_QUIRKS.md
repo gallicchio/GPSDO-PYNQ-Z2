@@ -185,6 +185,11 @@ baseline (2026-12-10, 816 chunks).
   - 0.4-0.7 ppb at 27-33 °C (09:00-15:00 PST Dec 11, in the sun), with ±400 ns of time error
     (`fig5_time_error_b.png`).
   - Correlation over 43 hours: 0.89 with the temperature, 0.07 with its rate of change.
+  - In the sun it goes past roofwatch's 1 ppb "left lock" line for tens of minutes, either way:
+    - -1.57 ppb at 23:13Z Dec 12 (15:13 PST), back by 23:59Z;
+    - -1.16 ppb at 19:52Z Dec 13 (11:52 PST, its case at 27.6 °C), back by 20:28Z;
+    - +1.01 ppb at 22:59Z Dec 13 (14:59 PST, case 27.7 °C), back by 23:06Z.
+    - The drone unit has not done this since the first evening.
 - **The drone unit, side by side:** 0.09-0.20 ppb at every temperature. Same model, same
   settings by its status report, the same probe (3928, on the pair).
 - **Not the GPS:** the two have the same satellites (7.7-10.7 an hour), the same HDOP, and the
@@ -491,8 +496,9 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
   on the PYNQ):
   - Dec 11: 06:41:33Z, 14:46:27Z, 22:52:14Z;
   - Dec 12: 06:57:00Z, 15:01:55Z, 23:06:34Z;
-  - Dec 13: 07:12:18Z, with the tunnel back at 07:13:35Z;
-  - 8 h 04 min 39 s to 8 h 05 min 47 s apart; the next are due ~15:17Z and ~23:22Z Dec 13.
+  - Dec 13: 07:12:18Z, with the tunnel back at 07:13:35Z; 15:17:06Z, tunnel back at 15:18:21Z; 23:22:14Z, tunnel
+    back at 23:23:17Z;
+  - 8 h 04 min 39 s to 8 h 05 min 47 s apart; the next is due ~07:27Z Dec 14.
 - **What each looks like:** the gateway stops answering ARP (`172.28.64.1 INCOMPLETE`) while the
   PYNQ stays associated (Claremont-ETC, -67 dBm). The recorder carries on: chunks 3359-3361 around
   the Dec 13 drop have 0 drops and 0 sequence gaps.
