@@ -8,7 +8,8 @@ mean is removed; the requirement is that this stays within 1.7 ns.  Over 13 h th
 before the means are removed.  (Their Time-Only figure, 0.15 ns, is that clock against the board
 it disciplines.)
 
-    python3 peacc_test.py [START] [END]     # UTC, default stretch b to its last chunk -> peacc_test.txt
+    python3 peacc_test.py [START] [END] [TAG]  # UTC, default stretch b (to 2026-12-14T00:00Z) -> peacc_test.txt
+                                                # with TAG (_c, _d, ...): -> peacc_test_c.txt, from roof_c.json
 
 The same for our pairs, from roof.py's cached chunks (100 ms means of each pair's phase):
 200 ms means (the nearest to their 170 ms), less each second's mean, every second of the stretch;
@@ -18,7 +19,7 @@ means), which is what PEACC's mean subtraction leaves in.
 Pairs: every unit against the ZYT (12), the ZYT against the TF, and the two pairs of like units
 (3 - 5 and 2 - 4: the nearest to PEACC's two Furunos).  Ours have separate antennas.
 Also, for reference (not PEACC's metric): the largest excursion of the 10 s phase means over 13 h
-windows, from roof_b.json.
+windows, from the stretch's roof JSON (roof_b.json by default).
 """
 import calendar
 import glob
@@ -34,7 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import roof as R                                         # noqa: E402
 
-START, END = "2026-12-11T11:40Z", "none"
+START, END = "2026-12-11T11:40Z", "2026-12-14T00:00Z"   # stretch b, the untouched one (it ended at the first settings test)
 PAIRS = [(u, 12) for u in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13)] + [(3, 5), (2, 4)]
 THR = (100.0, 1700.0)                                    # ps
 T0 = T1 = None
@@ -82,6 +83,8 @@ def main():
     global T0, T1
     a = sys.argv[1] if len(sys.argv) > 1 else START
     b = sys.argv[2] if len(sys.argv) > 2 else END
+    tag = sys.argv[3] if len(sys.argv) > 3 else "_b"
+    js = "roof%s.json" % tag
     T0 = calendar.timegm(time.strptime(a, "%Y-%m-%dT%H:%MZ"))
     T1 = None if b == "none" else calendar.timegm(time.strptime(b, "%Y-%m-%dT%H:%MZ"))
     sess = max((d for d in glob.glob(os.path.join(R.RUN, "cont_*")) if os.path.isdir(d)),
@@ -105,8 +108,8 @@ def main():
             ("%s - %s" % (names[str(u)], names[str(r)]))[:46], np.sqrt(ss / n), mx, ns,
             "%d (%.3g%%)" % (c[0], 100.0 * c[0] / ns), "%d (%.3g%%)" % (c[1], 100.0 * c[1] / ns)))
     lines += ["", "For reference, not PEACC's metric: the largest excursion (peak to peak) of the 10 s phase means in "
-              "13 h windows sliding by 10 min, ns (best / median / worst window), roof_b.json"]
-    J = R.load(os.path.join(HERE, "roof_b.json"))
+              "13 h windows sliding by 10 min, ns (best / median / worst window), %s" % js]
+    J = R.load(os.path.join(HERE, js))
     L = J["long"]
 
     def ser(u, r):
@@ -133,7 +136,7 @@ def main():
             lines.append("%-46s %8.1f %8.1f %8.1f" % (("%s - %s" % (names[str(u)], names[str(r)]))[:46],
                                                        min(w), np.median(w), max(w)))
     txt = "\n".join(lines) + "\n"
-    open(os.path.join(HERE, "peacc_test.txt"), "w").write(txt)
+    open(os.path.join(HERE, "peacc_test.txt" if tag == "_b" else "peacc_test%s.txt" % tag), "w").write(txt)
     print(txt)
 
 

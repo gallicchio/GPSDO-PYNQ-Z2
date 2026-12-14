@@ -144,11 +144,24 @@ settings change ([`SETTINGS_TESTS.md`](analysis/roof_20261210/SETTINGS_TESTS.md)
 method: [`analysis/roof_20261210/`](analysis/roof_20261210/) (`roof.py`, `plot_roof.py`,
 `sky.py`; summary in `roof_summary.txt`).
 
-**Status, 05:20 PST Dec 13 (13:20Z):** all 13 units recording, nothing lost since the FIFO
-overflow at 03:00 PST Dec 12. A quiet, cold night (6 °C on the roof by 05:00): no unit event but
-the Amazon unit's PPS dropouts, and the roof WiFi's six-minute drop at 23:07 PST, which comes every
-8 h 5 min and does not touch the recording. Unit 9 reset about 10 times in the sun on Dec 12
-(09:40-14:59 PST), as on Dec 10 and 11. The roof plots and this section are remade once a day: `update_roof.py` starts at about
+**Status, 05:20 PST Dec 14 (13:20Z):** all 13 units recording, nothing lost since the FIFO
+overflow at 03:00 PST Dec 12.
+- **The first settings test began at 16:00 PST Dec 13:** the drone LBE-1421 went from PLL to FLL,
+  and goes back at 16:00 PST Dec 14; the cart then gets the same day in FLL
+  ([`SETTINGS_TESTS.md`](analysis/roof_20261210/SETTINGS_TESTS.md)). So stretch b ended there,
+  final at 60.3 h, and stretch c (the drone in FLL, below) began.
+- **Overnight the TM4313 lost 10 MHz phase three times,** 1.1-1.2 µs each, at 17:59 and 19:25 PST
+  Dec 13 and 05:50 PST Dec 14, its PPS steady. Its earlier jump times in
+  [`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md) were a minute late (a chunk's time stamp is its end, not its
+  start) and are corrected: none began on the hour.
+- Unit 9 reset 9 times in the sun on Dec 13 (10:14-15:05 PST), as every day, and not at night. The
+  roof WiFi dropped at 07:17, 15:22 and 23:26 PST Dec 13, every 8 h 5 min, without touching the
+  recording.
+- **Fig. 1 of stretches a and b is fixed:** it plotted the minutes after the stretch's end too,
+  which moved its panels' medians, peak-to-peak values and scales (the drone's FLL step gave stretch
+  b's drone panel 37 ppb). Now each shows its own stretch only.
+
+The roof plots and this section are remade once a day: `update_roof.py` starts at about
 05:20 PST, and the results are pushed by about 06:20. Every unit's quirks, with evidence: [`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md).
 
 How to read the stability plots (figs 2-3):
@@ -232,13 +245,13 @@ The same night's MDEV, HDEV, coherence, free-against-locked and height-against-p
 
 ![Rev B's floor under each unit on the roof, ADEV](analysis/floor_compare_revb/floor_revb_adev_roof.png)
 
-#### After the TM-4's survey: Dec 11 03:40 PST to Dec 13 05:13 PST (11:40Z Dec 11 to 13:13Z Dec 13), 49.6 h so far
+#### After the TM-4's survey: Dec 11 03:40 PST to Dec 13 16:00 PST (11:40Z Dec 11 to 00:00Z Dec 14), 60.3 h
 
 The second stretch with nothing changed. It starts after the TM-4 finished its survey and went
 to Static by itself (01:39 PST), and after the TM4313's serial messages were put back as it came
 (02:14 PST). The BG7TBL green+silver keeps its extra NMEA and UBX messages, which made no
-difference to its 10 MHz (`nmea_check.txt`, fig. 10). The stretch grows at each daily
-refresh and ends at 60 h, at the first settings test (Dec 14 00:00Z, 16:00 PST Dec 13). Made by
+difference to its 10 MHz (`nmea_check.txt`, fig. 10). The stretch ended at 60.3 h, at the first
+settings test (Dec 14 00:00Z, 16:00 PST Dec 13); it is final. Made by
 `roof.py` with OUT `roof_b.json` and `ROOF_JSON=roof_b.json plot_roof.py` (figures `*_b.png`).
 
 ![Allan deviation of each unit alone, after the TM-4's survey, every unit on one plot](analysis/roof_20261210/fig2_adev_all_b.png)
@@ -261,35 +274,36 @@ ADEV of each unit alone (the hat), at 1 s (10 ms bins) / 10 s / 100 s / 1000 s /
 
 | Unit | 1 s | 10 s | 100 s | 1000 s | 3000 s |
 |---|---|---|---|---|---|
-| 12 ZYT | 4.9e-12 | 3.6e-12 | 7.4e-12 | 1.7e-12 | 7.2e-13 |
-| 8 TM-4 (Static) | 7.6e-11 | 4.0e-11 | 1.1e-11 | 2.1e-12 | 7.0e-13 |
-| 11 TF-GNSSDO-10 | 4.8e-12 | 3.6e-12 | 1.1e-11 | 8.1e-12 | 3.9e-12 |
-| 13 FE-5680A Rb (free) | 1.3e-11 | 1.5e-12 | <1.3e-12 | 1.0e-12 | 2.1e-12 |
-| 10 HP 10811B (free) | 3.7e-11 | 3.7e-12 | 5.0e-12 | 1.5e-11 | 3.8e-11 |
-| 7 BG7TBL green+silver | 8.1e-12 | 8.0e-12 | 2.0e-11 | 2.9e-11 | 2.1e-11 |
-| 2 PLL-GPSDO tape | 1.9e-11 | 4.5e-11 | 3.5e-11 | 2.0e-11 | 1.1e-11 |
-| 4 PLL-GPSDO no tape | 2.2e-11 | 9.5e-11 | 3.9e-11 | 1.5e-11 | 9.3e-12 |
-| 3 LBE-1421 drone | 5.1e-11 | 1.2e-10 | 8.8e-11 | 3.7e-11 | 1.8e-11 |
-| 5 LBE-1421 cart | 4.9e-11 | 8.2e-11 | 2.2e-10 | 1.0e-10 | 3.7e-11 |
-| 1 TM4313 | 1.6e-10 | 5.6e-10 | 7.7e-10 | 1.2e-10 | 5.7e-11 |
+| 12 ZYT | 4.9e-12 | 3.6e-12 | 7.4e-12 | 1.7e-12 | 6.3e-13 |
+| 8 TM-4 (Static) | 7.2e-11 | 4.1e-11 | 1.2e-11 | 2.1e-12 | 8.1e-13 |
+| 11 TF-GNSSDO-10 | 4.9e-12 | 3.7e-12 | 1.1e-11 | 8.8e-12 | 4.1e-12 |
+| 13 FE-5680A Rb (free) | 1.3e-11 | 1.5e-12 | <1.2e-12 | 1.0e-12 | 2.1e-12 |
+| 10 HP 10811B (free) | 3.7e-11 | 3.8e-12 | 5.0e-12 | 1.6e-11 | 4.0e-11 |
+| 7 BG7TBL green+silver | 8.1e-12 | 8.0e-12 | 2.0e-11 | 3.0e-11 | 2.2e-11 |
+| 2 PLL-GPSDO tape | 1.9e-11 | 4.7e-11 | 3.5e-11 | 1.9e-11 | 1.1e-11 |
+| 4 PLL-GPSDO no tape | 2.3e-11 | 9.7e-11 | 3.9e-11 | 1.5e-11 | 8.9e-12 |
+| 3 LBE-1421 drone | 5.1e-11 | 1.2e-10 | 8.8e-11 | 3.5e-11 | 1.8e-11 |
+| 5 LBE-1421 cart | 4.9e-11 | 8.6e-11 | 2.6e-10 | 1.2e-10 | 4.0e-11 |
+| 1 TM4313 | 1.4e-10 | 5.1e-10 | 7.0e-10 | 1.1e-10 | 5.2e-11 |
 
-- **The TM-4 in Static** is two to three times as quiet as in Dynamic at 1-10 s (7.6e-11 at 1 s, against
+- **The TM-4 in Static** is about three times as quiet as in Dynamic at 1-10 s (7.2e-11 at 1 s, against
   2.0e-10) and 5-7 times at 100-3000 s. At 1000-3000 s it matches the ZYT, the quietest locked
-  unit. Its time error stays within 115 ns peak to peak of the TF over 49.6 h; the ZYT's within 125 ns.
-- **The TF-GNSSDO-10 has a bump:** 1.1e-11 at 100 s and 8.1e-12 at 1000 s, where the ZYT is
+  unit. Its time error stays within 123 ns peak to peak of the TF over 60.3 h; the ZYT's within 127 ns.
+- **The TF-GNSSDO-10 has a bump:** 1.1e-11 at 100 s and 8.8e-12 at 1000 s, where the ZYT is
   1.7e-12.
 - **The Rb is the quietest unit from 10 s to 1000 s.** Between 32 and 316 s the hat cannot
-  separate it, and hat2 bounds it below 1.1-1.7e-12 (the dotted line).
-- **The TM4313's curve is its 01:23 PST jump** (Dec 12): 5.6e-10 at 10 s and 7.7e-10 at 100 s. After it, its 10
+  separate it, and hat2 bounds it below 1.2e-12 at 100 s (the dotted line).
+- **The TM4313's curve is its 01:21 PST jump** (Dec 12): 5.1e-10 at 10 s and 7.0e-10 at 100 s. After it, its 10
   MHz came back 1.2 µs (12 whole cycles) behind, while its PPS did not move. Its three jumps of
-  Dec 11 (02:00-03:05 PST, before this stretch) did the same: 4.3 µs of 10 MHz lost against its
+  Dec 11 (01:59-03:03 PST, before this stretch) did the same: 4.3 µs of 10 MHz lost against its
   own PPS in four jumps ([`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md), `tm4313_cycles.py`). In fig. 5 the jump is cut out and the rest moved back
   by it, so that its panel keeps the other lab units' scale. It is marked there.
 - **The drone candidates, over a day and a night:**
   - The PLL-GPSDO boards are 2e-11 at 1 s, then 4-10e-11 at 10-100 s and 1.5-2e-11 at 1000 s.
-    The taped one's time error dipped to -550 ns at 13:00 PST Dec 11 and to -350 ns at 13:00 PST
-    Dec 12, coming back each time, then climbed to +280 ns overnight (835 ns peak to peak). The
-    untaped one climbed to +350 ns.
+    The taped one's time error dipped to -550 ns at 13:20 PST Dec 11 and to -350 ns at 13:00 PST
+    Dec 12, coming back each time, climbed to +305 ns by 06:20 PST Dec 13, and ended at -80 ns
+    (858 ns peak to peak). The untaped one climbed to +494 ns by 08:40 PST Dec 13 (530 ns peak to
+    peak).
   - **The LBE-1421s: at night the cart is still the quieter, as in the RFSoC test.** In
     September (in a tent's shade) the drone unit was 6.4 times noisier at 20 s. On the roof
     (ADEV against the TF, 3 h windows):
@@ -297,17 +311,96 @@ ADEV of each unit alone (the hat), at 1 s (10 ms bins) / 10 s / 100 s / 1000 s /
       quieter), but 1.8-1.9e-10 from 11:00 to 17:00 PST, in the sun;
     - at 100 s, the cart is 4.0-4.4e-10 in the day.
     - That daytime noise is why the cart looks worse over the whole stretch: 905 ns peak to peak
-      of time error against the drone's 302 ns (1008 ns against 312 ns over 49.6 h). The drone is not better; it is the same day and
+      of time error against the drone's 302 ns (1008 ns against 312 ns over all 60.3 h). The drone is not better; it is the same day and
       night ([`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md), "noisy when warm").
-  - The drone LBE-1421 is 5e-11 at 1 s, 1e-10 at 10-100 s and 4e-11 at 1000 s. At 01:58 PST
+  - The drone LBE-1421 (in PLL) is 5e-11 at 1 s, 1e-10 at 10-100 s and 3.5e-11 at 1000 s. At 01:58 PST
     Dec 12 its phase stepped by -27 ns, a minute before it missed two PPS pulses.
   - **The cart LBE-1421 is noisy when warm:** 0.05 ppb minute to minute at 17 °C, 0.4-0.7 ppb
     at 27-33 °C in the midday sun, with swings of several hundred ns in its time error. The drone unit, same model, same
-    settings, same sky, stays at 0.1-0.2 ppb at all temperatures. Hence the cart's 2.2e-10 at 100 s.
-- **The BG7TBL green+silver still walks off:** -14.5 µs in 49.6 h, about 290 ns an hour (-8.4e-11).
-- **Not trustworthy at long tau:** the Amazon unit (1.4e-9 at 100 s, its frequency jumping
-  minute to minute) and unit 9, which reset again in the sun on Dec 11 and Dec 12 (fig. 1,
-  09:40-15:30 PST).
+    settings, same sky, stays at 0.1-0.2 ppb at all temperatures. Hence the cart's 2.6e-10 at 100 s.
+- **The BG7TBL green+silver still walks off:** -18.4 µs in 60.3 h, about 305 ns an hour (-8.5e-11).
+- **Not trustworthy at long tau:** the Amazon unit (1.3e-9 at 100 s, its frequency jumping
+  minute to minute) and unit 9, which reset again in the sun on Dec 11, 12 and 13 (fig. 1,
+  09:40-15:35 PST).
+
+#### The drone LBE-1421 in FLL: Dec 13 16:02 PST to Dec 14 05:58 PST (00:02Z to 13:58Z Dec 14), 13.9 h so far
+
+The first settings test ([`SETTINGS_TESTS.md`](analysis/roof_20261210/SETTINGS_TESTS.md)). At
+16:00:00 PST Dec 13 (00:00:00Z Dec 14) the drone LBE-1421 (unit 3) went from PLL to FLL. FLL
+(frequency-locked loop) steers the oscillator's frequency to GPS and lets its phase go; PLL
+(phase-locked loop), as it came, also pulls the phase back. Everything else is as in stretch b,
+and the cart LBE-1421 (unit 5) stays in PLL as the control. The stretch runs to 16:00 PST Dec 14,
+when the drone goes back to PLL. So far it is one night: compare it with stretch b's nights, not
+its days. Made by `roof.py` with OUT `roof_c.json` and `ROOF_JSON=roof_c.json plot_roof.py`
+(figures `*_c.png`).
+
+- **The switch itself is a burp:** in its first 40 s the drone's phase stepped +2.31 µs against
+  the TF (+1932, +320, +47 and +7 ns in successive 10 s means), about 190 ppb for 10 s. The
+  stretch starts 2 minutes after the switch to keep it out.
+- **FLL is 4-5 times quieter at 20 s.** ADEV against the TF in 3 h windows by time of day
+  (`lbe_fll.py`, `lbe_fll.txt`):
+
+  | ADEV at 20 s | drone (3) | cart (5), the control, PLL |
+  |---|---|---|
+  | stretch b's nights, drone in PLL | 1.2-1.4e-10 | 4.5-6.1e-11 |
+  | this night, drone in FLL | 2.5-3.3e-11 | 4.6-4.9e-11 |
+
+  In PLL the drone was 1.2-1.7e-10 in every window of stretch b, day and night, so the drop is the
+  FLL, not the night; the cart did not change. At 100 s the drone is 4.2-7.3e-11 in FLL, against
+  7.2-9.5e-11 on stretch b's nights.
+- **The hat agrees:** the drone alone is 3.9e-11 at 1 s, 3.4e-11 at 10 s, 5.6e-11 at 100 s,
+  3.3e-11 at 1000 s and 9.4e-12 at 3000 s, against 5.1e-11, 1.2e-10, 8.8e-11, 3.5e-11 and 1.8e-11
+  in PLL over stretch b. In FLL it is quieter than the cart from 1 to 10 s (4.9e-11, 6.3e-11).
+- **But its phase wanders more:** its time error against the TF climbed about +530 ns over the
+  night (566 ns peak to peak, about +34 ns an hour). In PLL, over the same hours of the two nights
+  before, it moved 146-173 ns peak to peak with no trend. The cart moved 361 ns, against 303-459 ns
+  on those nights. That is what a loop that holds frequency only does; the BG7TBL green+silver walks
+  off the same way, faster.
+- **PEACC's test** (`peacc_test_c.txt`; 200 ms means less each second's mean, against the ZYT): the
+  drone is 31 ps sd, at most 189 ps, in FLL, against 60 ps and 2.0 ns in PLL over stretch b; 3 % of
+  its seconds reach 0.1 ns, against 24 %. The cart, at night, is 38 ps (108 ps over stretch b, with
+  its days). The two LBE-1421s against each other: 56 ps, against 125 ps.
+- **Coherence with the ZYT** (`coherence_c.txt`): the drone holds 99 % for 2.4 s at 300 MHz,
+  against 1.2 s in PLL.
+- **The rest, on a cold night:**
+  - the TM-4 is at its best at night: 3.2e-11 at 1 s, 8.1e-12 at 10 s and 6.6e-12 at 100 s,
+    against 7.2e-11, 4.1e-11 and 1.2e-11 over stretch b, days included. At 20 s it is 2-8 times
+    noisier by day ([`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md), "Noisier by day"). It stays coherent with
+    the ZYT for 17 s at 300 MHz;
+  - unit 9, which resets only in the sun, is clean: 5.5e-12 at 1 s and 9.0e-12 at 10 s;
+  - the TM4313's three jumps (17:59 and 19:25 PST Dec 13, 05:50 PST Dec 14; -1.24, -1.21 and
+    -1.14 µs of 10 MHz phase, its PPS steady) set its curves (1.8e-9 at 10 s). They are cut out of
+    fig. 5 and marked.
+
+![Allan deviation of each unit alone, the drone LBE-1421 in FLL, every unit on one plot](analysis/roof_20261210/fig2_adev_all_c.png)
+
+![Allan deviation of each unit alone, the drone LBE-1421 in FLL, in three groups](analysis/roof_20261210/fig2_adev_c.png)
+
+![Time deviation of each unit alone, the drone LBE-1421 in FLL, every unit on one plot](analysis/roof_20261210/fig3_tdev_all_c.png)
+
+![Time deviation of each unit alone, the drone LBE-1421 in FLL, in three groups](analysis/roof_20261210/fig3_tdev_c.png)
+
+![The frequency noise spectrum of each unit alone, the drone LBE-1421 in FLL, every unit on one plot](analysis/roof_20261210/fig4_psd_all_c.png)
+
+![The frequency noise spectrum of each unit alone, the drone LBE-1421 in FLL](analysis/roof_20261210/fig4_psd_c.png)
+
+![Each unit's time error against the TF-GNSSDO-10, the drone LBE-1421 in FLL](analysis/roof_20261210/fig5_time_error_c.png)
+
+![Each unit's frequency against the TF-GNSSDO-10, the drone LBE-1421 in FLL, with the thermometers](analysis/roof_20261210/fig1_freq_wander_c.png)
+
+![The three-cornered hat two ways, ADEV, the drone LBE-1421 in FLL](analysis/roof_20261210/fig12_hat_adev_c.png)
+
+![The three-cornered hat two ways, TDEV, the drone LBE-1421 in FLL](analysis/roof_20261210/fig13_hat_tdev_c.png)
+
+![Modified ADEV of each unit alone, the drone LBE-1421 in FLL, every unit on one plot](analysis/roof_20261210/fig15_mdev_all_c.png)
+
+![Modified ADEV of each unit alone, the drone LBE-1421 in FLL, in three groups](analysis/roof_20261210/fig15_mdev_c.png)
+
+![Hadamard deviation of each unit alone, the drone LBE-1421 in FLL](analysis/roof_20261210/fig16_hdev_all_c.png)
+
+![How long each unit stays coherent with the ZYT, the drone LBE-1421 in FLL](analysis/roof_20261210/fig17_coherence_c.png)
+
+![Each unit free-running in the basement against GPS-locked on the roof, the drone LBE-1421 in FLL](analysis/roof_20261210/fig18_free_vs_locked_c.png)
 
 #### The three-cornered hat, redone for units that all follow GPS (2026-12-11)
 
@@ -328,20 +421,20 @@ time, dashed the unit's own part).
 
 ![The three-cornered hat two ways, ADEV, 15:40 to 22:52 PST Dec 10](analysis/roof_20261210/fig12_hat_adev.png)
 
-![The same, Dec 11 03:40 to Dec 13 05:13 PST](analysis/roof_20261210/fig12_hat_adev_b.png)
+![The same, Dec 11 03:40 to Dec 13 16:00 PST](analysis/roof_20261210/fig12_hat_adev_b.png)
 
 ![The three-cornered hat two ways, TDEV, 15:40 to 22:52 PST Dec 10](analysis/roof_20261210/fig13_hat_tdev.png)
 
-![The same, TDEV, Dec 11 03:40 to Dec 13 05:13 PST](analysis/roof_20261210/fig13_hat_tdev_b.png)
+![The same, TDEV, Dec 11 03:40 to Dec 13 16:00 PST](analysis/roof_20261210/fig13_hat_tdev_b.png)
 
 - **Almost every unit comes out the same both ways, within its bars, up to 1000 s.** That
   covers the drone candidates, the TM4313, the BG7TBLs and the TM-4 in Dynamic. Their own noise
   is far above anything they share.
 - **The quiet lab units become upper bounds at 1000 s and beyond.** Against true time:
-  - the ZYT is below 1.9-2.0e-12 at 1000 s in both stretches, where the old hat said 1.1e-12 (a)
+  - the ZYT is below 1.9e-12 at 1000 s in both stretches, where the old hat said 1.1e-12 (a)
     and 1.7e-12 (b);
-  - in stretch b the TM-4 in Static is below 2.3e-12 at 1000-3000 s. The TF is resolved at
-    8.2e-12 at 1000 s and bounded below 4.3e-12 at 3000 s.
+  - in stretch b the TM-4 in Static is below 2.2-2.3e-12 at 1000-3000 s. The TF is resolved at
+    9.1e-12 at 1000 s and 7.3e-12 at 3000 s.
   - These are the limits of the two free-running references, not of the units: the Rb is 1.0e-12 at
     1000 s in stretch b and only bounded, below 1.9e-12, in stretch a.
 - **The HP 10811B is still settling after being powered on for the roof.** Its drift was
@@ -349,13 +442,13 @@ time, dashed the unit's own part).
   stays above 1e-11 beyond 1000 s: in stretch a its settling bends the line, and over stretch
   b's day its frequency also follows the temperature (fig. 1, about 1.3 ppb peak to peak).
 - **The shared GPS part is not resolved, so it is bounded:**
-  - stretch b: below 1.4e-12 at 10 s, 2.4e-12 at 100 s, 2.9e-12 at 1000 s and 5.5e-12 at
+  - stretch b: below 1.3e-12 at 10 s, 2.3e-12 at 100 s, 3.2e-12 at 1000 s and 5.7e-12 at
     3000 s, where the HP's daily wander sets the limit;
   - stretch a, where the HP was drifting faster: below 3.7e-12, 7.5e-12 and 8.7e-12.
 - **In stretch a's 7 h, TDEV beyond about 1000 s is bounds for every unit.** Those taus rest on
   a handful of samples (edf 2-10). The old curves' sharp drops at the longest taus were that.
-- **Stretch b grows to 60 h** (to Dec 14 00:00Z), which tightens all of it: a pair's ADEV at
-  3000 s is known to about ±34 % from 3.5 h, about ±8 % from 49.6 h, and about ±7 % from 60 h.
+- **Stretch b's 60.3 h tightened all of it:** a pair's ADEV at 3000 s is known to about ±34 %
+  from 3.5 h, and to about ±7 % from 60 h.
 
 #### Does the board's noise depend on the offset between two inputs? (2026-12-11)
 
@@ -365,7 +458,7 @@ where their beat edges fall close together. Two inputs an offset d apart cross t
 d x 8100 apart in time, up to 0.4 ms. The bench floor used pairs 25-270 ps apart, but every
 roof pair sits at its own offset, up to 50 ns. The BG7TBL green+silver gives a sweep for
 free: it runs 7e-11 low, so its offset to every locked unit passes through 0-100 ns every
-24 minutes (`offset_sweep.py`, 3675 chunks, to 05:20 PST Dec 13).
+24 minutes (`offset_sweep.py`, 5117 chunks, to 05:20 PST Dec 14).
 
 ![Each of unit 7's pairs: noise per transition and per 10 ms bin, against the offset](analysis/roof_20261210/fig14_offset_sweep.png)
 
@@ -457,16 +550,16 @@ and stretch a's versions are with its other figures above.
 
   | Pair | 300 MHz | 500 MHz | 1.6 GHz |
   |---|---|---|---|
-  | 11 TF - ZYT | 11.4 s | 7.0 s | 2.1 s |
-  | 2 PLL tape - ZYT | 3.1 s | 1.9 s | 0.6 s |
-  | 1 TM4313 - ZYT | 3.0 s | 1.8 s | 0.6 s |
-  | 7 BG7TBL green+silver - ZYT | 2.6 s | 1.6 s | 0.5 s |
-  | 8 TM-4 - ZYT | 2.4 s | 1.3 s | 0.4 s |
-  | 4 PLL no tape - ZYT | 1.9 s | 1.1 s | 0.4 s |
+  | 11 TF - ZYT | 11.0 s | 6.7 s | 2.1 s |
+  | 1 TM4313 - ZYT | 3.2 s | 1.9 s | 0.6 s |
+  | 2 PLL tape - ZYT | 3.1 s | 1.8 s | 0.6 s |
+  | 7 BG7TBL green+silver - ZYT | 2.5 s | 1.6 s | 0.5 s |
+  | 8 TM-4 - ZYT | 2.5 s | 1.4 s | 0.4 s |
+  | 4 PLL no tape - ZYT | 1.9 s | 1.1 s | 0.3 s |
   | 3 LBE drone - ZYT | 1.2 s | 0.7 s | 0.2 s |
-  | 5 LBE cart - ZYT | 0.8 s | 0.5 s | 0.2 s |
+  | 5 LBE cart - ZYT | 0.7 s | 0.4 s | 0.1 s |
   | 2-4 PLL tape - no tape | 1.6 s | 1.0 s | 0.3 s |
-  | 3-5 LBE drone - cart | 0.7 s | 0.4 s | 0.1 s |
+  | 3-5 LBE drone - cart | 0.6 s | 0.3 s | 0.1 s |
   | SimpleClock B - C, PPP/HAS | 156 s | 41 s | |
   | SimpleClock B - C, standalone | 33 s | 17 s | |
 
@@ -516,29 +609,30 @@ and stretch a's versions are with its other figures above.
   Navigation mode, against one in Time-Only mode: sd 0.1 ns over 13 h, with excursions that
   approach 1.7 ns.
 - **The same on our pairs** (200 ms means less each second's mean, every second of stretch b,
-  178,564 seconds):
+  215,164 seconds, final):
 
   | Pair | sd | largest | seconds over 1.7 ns |
   |---|---|---|---|
-  | 11 TF - ZYT | 6 ps | 71 ps | 0 |
+  | 11 TF - ZYT | 7 ps | 71 ps | 0 |
   | 2 PLL tape - ZYT | 24 ps | 214 ps | 0 |
-  | 7 BG7TBL green+silver - ZYT | 27 ps | 107 ps | 0 |
-  | 8 TM-4 - ZYT | 33 ps | 148 ps | 0 |
-  | 4 PLL no tape - ZYT | 38 ps | 334 ps | 0 |
+  | 7 BG7TBL green+silver - ZYT | 28 ps | 109 ps | 0 |
+  | 8 TM-4 - ZYT | 32 ps | 148 ps | 0 |
+  | 4 PLL no tape - ZYT | 39 ps | 338 ps | 0 |
   | 3 LBE drone - ZYT | 60 ps | 2.0 ns | 2 |
-  | 5 LBE cart - ZYT | 95 ps | 1.1 ns | 0 |
-  | 2-4 PLL tape - no tape | 45 ps | 426 ps | 0 |
-  | 3-5 LBE drone - cart | 110 ps | 2.1 ns | 2 |
-  | 1 TM4313 - ZYT | 377 ps | 25 ns | 112 (its loop jumps) |
-  | 6 Amazon - ZYT | 860 ps | 15 ns | 15,361 (8.6 %) |
-  | 9 PLL black box - ZYT | 42 ns | 462 ns | 29,418 (16.5 %) |
+  | 5 LBE cart - ZYT | 108 ps | 1.2 ns | 0 |
+  | 2-4 PLL tape - no tape | 46 ps | 426 ps | 0 |
+  | 3-5 LBE drone - cart | 125 ps | 2.1 ns | 2 |
+  | 1 TM4313 - ZYT | 343 ps | 25 ns | 112 (its loop jumps) |
+  | 6 Amazon - ZYT | 786 ps | 15 ns | 15,671 (7.3 %) |
+  | 9 PLL black box - ZYT | 44 ns | 462 ns | 38,116 (17.7 %) |
 
-- **The two LBE-1421s against each other look like PEACC's Furunos:** sd 110 ps, reaching 2.1 ns
-  in 2 seconds. The units that hold position (the ZYT, the TF, the TM-4) are 5-40 ps.
+- **The two LBE-1421s against each other look like PEACC's Furunos:** sd 125 ps, reaching 2.1 ns
+  in 2 seconds. With the drone in FLL (stretch c, one night) the pair is 56 ps and the drone
+  against the ZYT 31 ps. The units that hold position (the ZYT, the TF, the TM-4) are 5-40 ps.
 - **A frequency offset leaves a ramp inside each second,** which the mean subtraction keeps:
-  the free-running HP and Rb (1050 and 520 ps sd) exceed 0.1 ns in every second for that reason.
-  The HP's offset has grown past ~4.3e-9 at times, enough for its ramp alone to pass 1.7 ns: 8 %
-  of its seconds now do.
+  the free-running HP and Rb (1070 and 520 ps sd) exceed 0.1 ns in every second for that reason.
+  The HP's offset has grown past ~4.3e-9 at times, enough for its ramp alone to pass 1.7 ns: 11 %
+  of its seconds in stretch b did.
 - **Over 13 h, without the mean subtraction,** the quietest pair (TM-4 - ZYT) moves 15-30 ns
   peak to peak and the two LBE-1421s 0.4-1.0 µs.
 
@@ -571,15 +665,15 @@ are in [`GPSDO_UNITS.md`](GPSDO_UNITS.md#gnss-receivers-antennas-and-serial-comm
 - **Positions** (the whole run so far; `sky_summary.txt`). The ellipses are one standard error of
   each mean position. They come from the scatter of the hourly means, because the 1 s fixes' errors
   wander for hours and are far from independent.
-  - Every receiver's mean is within 1.3 m of the ZYT's surveyed position.
-  - Each mean is known to ±0.03-0.15 m (63 hours; the TM-4 ±0.5 m, from its 11 h in Dynamic).
+  - Every receiver's mean is within 1.2 m of the ZYT's surveyed position.
+  - Each mean is known to ±0.02-0.13 m (87 hours; the TM-4 ±0.5 m, from its 11 h in Dynamic).
     The receivers disagree by 0.3-2 m, far more than that, so the differences are each
     receiver's own bias. The real antennas are only 10-60 cm apart.
-  - The LB Mini and the LBE-1421 cart scatter least: 0.24 and 0.30 m rms in their 1 s fixes,
+  - The LB Mini and the LBE-1421 cart scatter least: 0.22 and 0.26 m rms in their 1 s fixes,
     against 1.0-1.4 m for the others. The Mini is a stationary-model u-blox M8 holding its
     position, not surveying. The drone LBE-1421, on the same kind of receiver as the cart,
     scatters 1.3 m.
-  - Heights agree within 3 m (±0.03-0.4 m each), except the TM-4's: 12 m high (±1.8 m). Its
+  - Heights agree within 3 m (±0.02-0.35 m each), except the TM-4's: 12 m high (±1.8 m). Its
     positions stop at 01:39 PST Dec 11, when it went to Static.
 - **The sky:**
   - All six receivers are 5-8 dB weak toward the ESE (azimuth 90-120 deg) below 30 deg

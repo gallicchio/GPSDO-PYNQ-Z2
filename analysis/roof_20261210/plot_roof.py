@@ -223,7 +223,10 @@ def bad_chunk_times():
 
 def fig_wander():
     bad = bad_chunk_times()
-    keep = lambda t: np.array([t0 >= START and not np.any(np.abs(bad - t0) < 30) for t0 in t], dtype=bool)
+    # the minute means run to the last chunk; keep only the stretch's (as roof.py picks its chunks),
+    # or a later change leaks into the median, p-p and scale: the drone's FLL step did, Dec 14
+    keep = lambda t: np.array([t0 - 30 >= START and (END is None or t0 + 30 <= END)
+                               and not np.any(np.abs(bad - t0) < 30) for t0 in t], dtype=bool)
     fig = plt.figure(figsize=(17, 11.5), dpi=130)
     gs = fig.add_gridspec(4, 5, height_ratios=[1, 1, 1, 1.05], hspace=0.62, wspace=0.22)
     axs = []
@@ -295,10 +298,11 @@ def fig_wander():
                  "own scale, on the roof: %s" % MSPAN, x=0.06, y=0.955, ha="left", fontsize=10.5, color=INK)
     fig.text(0.06, 0.005, "Left out: %d minutes in which the whole recording jumped.  1 ppb = 1e-9." % len(bad),
              fontsize=7.5, color=MUTED, ha="left", va="bottom")
-    if TAG:                                         # a later stretch: its own span only
-        lo, hi = when(START - 600)[0], when((END or MAIN["last"]) + 600)[0]
-        for a in fig.axes:
-            a.set_xlim(lo, hi)
+    # every stretch shows its own span only (stretch a's ran on to its JSON's last chunk, Dec 12, under
+    # a title that said 15:40 to 22:52 PST, and crowded its tick labels)
+    lo, hi = when(START - 600)[0], when((END or MAIN["last"]) + 600)[0]
+    for a in fig.axes:
+        a.set_xlim(lo, hi)
     fig.savefig(os.path.join(HERE, "fig1_freq_wander%s.png" % TAG), bbox_inches="tight")
     plt.close(fig)
 
@@ -745,14 +749,23 @@ def fig_time_error():
                 x = x - x[0]
                 x, jumps = cut_jumps(c["t10"], x)
                 tr = mtransforms.blended_transform_factory(ax.transData, ax.transAxes)
-                for i, (ta, step) in enumerate(jumps):
-                    ax.axvline(when(ta)[0], color=COLOR[u], lw=0.8, ls=(0, (2, 2)), zorder=1)
-                    # top right, clear of the legend (top left), with a line back to the jump below the
-                    # legend; a second jump's note goes under the first
-                    ax.annotate("%s: %+.0f ns here\n(%.0f cycles lost), cut out;\nthe rest moved back by it"
-                                % (SHORT[u], step, -step / 100), xy=(mdates.date2num(when(ta)[0]), 0.66), xycoords=tr,
-                                xytext=(0.985, 0.975 - 0.14 * i), textcoords="axes fraction", fontsize=6.5, color=INK,
-                                ha="right", va="top", arrowprops=dict(arrowstyle="-", color=COLOR[u], lw=0.7))
+                # one note, top right and clear of the legend (top left), with a line from it to each
+                # jump's mark below the legend; with three or more jumps, stacked notes ran into the data
+                if jumps:
+                    if len(jumps) == 1:
+                        ta, step = jumps[0]
+                        txt = ("%s: %+.0f ns here\n(%.0f cycles lost), cut out;\nthe rest moved back by it"
+                               % (SHORT[u], step, -step / 100))
+                    else:
+                        txt = ("%s: %d jumps cut out, the rest\nmoved back by each: %s ns\n(%s cycles lost)"
+                               % (SHORT[u], len(jumps), ", ".join("%+.0f" % st for _, st in jumps),
+                                  ", ".join("%.0f" % (-st / 100) for _, st in jumps)))
+                    ax.text(0.985, 0.975, txt, transform=ax.transAxes, fontsize=6.5, color=INK, ha="right", va="top")
+                    for ta, step in jumps:
+                        ax.axvline(when(ta)[0], color=COLOR[u], lw=0.8, ls=(0, (2, 2)), zorder=1)
+                        ax.annotate("", xy=(mdates.date2num(when(ta)[0]), 0.66), xycoords=tr, xytext=(0.80, 0.85),
+                                    textcoords="axes fraction",
+                                    arrowprops=dict(arrowstyle="-", color=COLOR[u], lw=0.7, shrinkA=0, shrinkB=0))
                 if jumps:
                     lab += ", %d jump%s cut out" % (len(jumps), "s" if len(jumps) > 1 else "")
                     room = True

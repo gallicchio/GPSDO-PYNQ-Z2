@@ -1,0 +1,19 @@
+longest integration with >= 99 % mean coherence against the ZYT (s), Dec 13 16:02 to Dec 14 05:58 PST, 13.9 h
+unit                        300 MHz  500 MHz  1.6 GHz
+1 TM4313                        1.5      1.0      0.4
+2 PLL-GPSDO tape                3.6      2.2      0.7
+3 LBE-1421 drone                2.4      1.5      0.4
+4 PLL-GPSDO no tape             1.7      1.0      0.3
+5 LBE-1421 cart                 2.0      1.1      0.3
+6 Amazon                        0.3      0.2      0.1
+7 BG7TBL green+silver           2.3      1.5      0.5
+8 TM-4                         17.2      7.9      1.3
+10 HP 10811B                    0.1      0.1      0.1
+11 TF-GNSSDO-10                12.4      7.5      2.3
+13 FE-5680A Rb                  0.2      0.1      0.1
+3-5 LBE drone - cart            1.3      0.8      0.3
+2-4 PLL tape - no tape          1.6      0.9      0.3
+
+SimpleClock (Lau, Pollarolo & Mena-Parra 2026, arXiv:2611.16023, sec. 6.1), B - C of two like units, 1 s samples, 200 000 s:
+PPP/HAS, unmasked               156       41
+standalone static, masked        33       17

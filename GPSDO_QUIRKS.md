@@ -34,20 +34,20 @@ network. Add new quirks the day they are found, and correct an entry when it tur
 - *Chatter* is extra edges: a slow or noisy input crosses the squarer's threshold more than
   once per beat.
 
-Status: the roof run up to 2026-12-13 13:43Z (05:43 PST Dec 13), 3749 chunks, and the basement
+Status: the roof run up to 2026-12-14 13:58Z (05:58 PST Dec 14), 5191 chunks, and the basement
 baseline (2026-12-10, 816 chunks).
 
 ## Summary
 
 | Unit | Quirk | Confidence | For the analysis |
 |---|---|---|---|
-| 1 TM4313 | turns its PPS off for 1.5-2 min at each loop jump of 20-50 ppb, with its GPS fix kept; four jumps, all at night; after each its 10 MHz came back 9-12 cycles (0.9-1.2 µs) late, 4.3 µs in all, while its PPS did not move | measured | mark the four windows of ~5 min; its 10 MHz time error has steps |
+| 1 TM4313 | turns its PPS off for 1.5-2 min at each loop jump of 20-50 ppb, with its GPS fix kept; seven jumps by Dec 14 06:00 PST, three of them within 12 h; after each its 10 MHz came back 9-12 cycles (0.9-1.2 µs) late, about 7.9 µs in all, while its PPS did not move | measured | mark each ~5 min window; its 10 MHz time error has steps |
 | 2, 4 PLL-GPSDO boards | a 5 MHz component in every chunk; -25 and -52 ppb/°C free-running | measured | none (it shows at short tau only) |
 | 3, 5 LBE-1421 | GGA stamped at x.90 s; +20-24 ppb/°C; the cart unit is 10x noisier minute to minute at 30 °C than at 17 °C, the drone unit not; the drone unit drops two PPS pulses now and then, once with a 27 ns step of its 10 MHz phase a minute before | measured | none: a 27 ns step is not a cycle slip (the join check allows 20 ns) |
 | 6 Amazon | PPS pulses missing (1 %) or 100-300 ms off; frequency jumps of ±5-20 ppb a minute; never pulls its time error back | measured | not trustworthy beyond a few minutes; no PPS-based time error |
 | 7 BG7TBL green+silver | -7e-11 offset (the known pre-2020 bug); walks off ~250 ns/h, never pulled back; u-blox 7 sawtooth and hanging bridges | measured | report as found; the bridges do not reach its 10 MHz |
-| 8 TM-4 | at power-on its PPS is 284 ms off the second for ~5 min; Dynamic mode (as it came) is 5-8x noisier than Static; 3.1 ps extra jitter per transition on its channel | measured | segment at its 06:52Z Dec 11 change to Auto Survey; storage rule |
-| 9 PLL-GPSDO black box | resets itself in daylight on the roof (29 times Dec 10-11, ~10 more on Dec 12, all 09:40-16:30 PST); with no GPS, its frequency sweeps 1.6 ppm with a 27 min period | measured | drop each reset and the 30 min after; drop its basement data |
+| 8 TM-4 | at power-on its PPS is 284 ms off the second for ~5 min; Dynamic mode (as it came) is 5-8x noisier than Static; 3.1 ps extra jitter per transition on its channel; in Static, 2-8x noisier at 20 s by day (09:00-18:00 PST) than at night | measured | segment at its 06:52Z Dec 11 change to Auto Survey; storage rule |
+| 9 PLL-GPSDO black box | resets itself in daylight on the roof (29 times Dec 10-11, ~10 more on Dec 12, 9 on Dec 13, all 09:40-16:30 PST); with no GPS, its frequency sweeps 1.6 ppm with a 27 min period | measured | drop each reset and the 30 min after; drop its basement data |
 | 10 HP 10811B | ~2.4-2.8 edges per beat on its channel; still settling after power-on | measured | needs its own deglitch; remove its drift |
 | 11 TF-GNSSDO-10 | none in the scan; its receiver navigates, and its 10 MHz follows its reported height at about -1/c | measured | the time-error reference; see "Height into time" |
 | 12 ZYT | 2.6 ps extra jitter per transition on its channel (fig. 14), gone by 1 s | measured | the frequency reference |
@@ -73,11 +73,26 @@ baseline (2026-12-10, 816 chunks).
   - Each jump comes after a 1.5-5 s stall in its receiver's NMEA output.
   - The stalls themselves are common and mostly harmless: up to 20 an hour all night, with no
     oscillator event.
-- **When:**
-  - Dec 11: 10:00Z (02:00 PST), 10:43Z (02:43), 11:02Z (03:02).
-  - Dec 12: 09:23Z (01:23 PST).
-  - All four were at night. The scan finds the same four and no others: chunks 673-675,
-    716-718, 735-737 and 2062-2064.
+- **When** (the PPS stopping; a chunk's time stamp is its end, so each chunk covers the ~60.6 s
+  before it, and a chunk's pulse count says when in it the PPS stopped or came back):
+  - Dec 11: 09:59:27Z (01:59 PST), 10:43:25Z (02:43) and 11:02:41Z (03:02). Chunks 673-675,
+    716-718, 735-737.
+  - Dec 12: 09:21:30Z (01:21 PST). Chunks 2062-2064.
+  - Dec 14: 01:59:30Z (17:59 PST Dec 13). Chunks 4478-4480: 20, 0 and 44 pulses, so off to
+    ~02:01:27Z, about 2 min. Its 10 MHz against the ZYT: -41.1, +12.9, +8.0, -0.2 ppb a
+    chunk, then within ±0.1 ppb. The chunk means add up to about -1.24 µs, about 12 cycles
+    again. Its PPS stayed -0.1 µs from the ZYT's.
+  - Dec 14: 03:25:45Z (19:25 PST Dec 13), 86 min later. Chunks 4563-4565: 47, 0 and 18 pulses,
+    off to ~03:27:41Z. 10 MHz -13.5, -32.8, +26.7 ppb, then within ±0.4 ppb. About -1.21 µs,
+    about 12 cycles. PPS still -0.1 µs from the ZYT's.
+  - Dec 14: 13:50:09Z (05:50 PST). Chunks 5182-5184: 29, 0 and 35 pulses, off to ~13:52:06Z.
+    10 MHz -31.5, -2.5, +15.4, +1.0 ppb, then within ±0.5 ppb. About -1.14 µs, about 11
+    cycles. PPS -0.1 to -0.2 µs from the ZYT's.
+  - The first four were in the small hours. The last three came within 12 h, as Dec 11's three
+    came within 63 min.
+  - None began on the hour. Two began about 30 s before one (09:59:27Z and 01:59:30Z), which
+    may be chance. (The times first written here were one chunk late, the chunk's end read as
+    its start; corrected 2026-12-14 from the 10 s phase, whose step at 01:59:40Z agrees.)
   - Smaller kicks with no PPS lost: Dec 11 09:00Z (01:00 PST, -1.1 ppb) and 13:56Z
     (05:56 PST, -0.8 then +0.6 ppb).
 - **Whole cycles lost:** after the Dec 12 jump its 10 MHz did not come all the way back.
@@ -94,7 +109,8 @@ baseline (2026-12-10, 816 chunks).
   12) and -3142 ns after 11:02Z (-0.87 µs, about 9; that jump crosses a 35 ns chunk join, so
   its count is uncertain by one cycle), steady to 12:20Z. Its PPS stayed at -0.1 µs from the
   ZYT's in every chunk (`unit_events.json`). With Dec 12's, its 10 MHz has slipped about 4.3 µs
-  against its own PPS in four jumps.
+  against its own PPS in four jumps, and about 7.9 µs in the seven to Dec 14 13:50Z (the last three
+  from chunk means, about 1.1-1.2 µs each).
 - **At power-on:** no PPS for the first ~2 min (chunks 0-1), until its first fix.
 - **Evidence:** `unit_events.txt`; `roof_b.json` (`long["1-11"]`, 10 s phase) and
   `fig5_time_error_b.png`; the notes for 2026-12-11T11:03Z and 2026-12-12T09:40:00Z;
@@ -299,6 +315,19 @@ baseline (2026-12-10, 816 chunks).
 - **For the analysis:** it matters only below ~1 s.
 - **Confidence:** measured; cause unknown.
 
+**Noisier by day than at night (in Static).**
+- **What:** against the ZYT, its ADEV at 20 s is 5.5e-12 to 1.1e-11 in every 3 h window from 18:00
+  to 09:00 PST, and 1.3-5.6e-11 from 09:00 to 18:00 PST: 2-8 times as much by day, on each of
+  Dec 11, 12 and 13. At 100 s the difference is smaller: 0.8-1.2e-11 at night, 1.2-1.8e-11 by day.
+- **It is the TM-4, not the ZYT:** the hat puts the ZYT at 3.6e-12 at 10 s over stretch b, and the
+  TM-4 at 4.1e-11. Over the night of stretch c alone the TM-4 is 8.1e-12 at 10 s.
+- **Cause:** not known. It follows the day, like the LBE cart's noise ("noisy when warm"), but
+  whether through its temperature or the sky is not separated.
+- **Evidence:** `analysis/roof_20261210/lbe_fll.txt` (the TM-4 rows; `lbe_fll.py`, 3 h windows by
+  time of day, stretches b and c); `roof_summary_b.txt`, `roof_summary_c.txt`.
+- **For the analysis:** a whole-day ADEV of the TM-4 mixes the two; compare it night with night.
+- **Confidence:** measured; cause unknown.
+
 ### 9 PLL-GPSDO BG7TBL black box
 
 **It resets itself in daylight on the roof.**
@@ -313,6 +342,9 @@ baseline (2026-12-10, 816 chunks).
     12:08-12:33 and 13:47-15:22 PST. Counted as chunks whose 10 MHz is absent for more than
     0.5 s, gaps within 3 min taken as one reset (this rule gives 22 for Dec 10-11, where the
     count above, made by eye from roofwatch, gives 29). None from 15:00 PST to the evening.
+  - **Dec 13: 9 more** by the same rule, 10:14-15:05 PST (18:14-23:05Z), in three episodes:
+    10:14-10:57, 12:32-12:58 and 14:31-15:35 PST. None at night: in stretch c (16:02-05:58 PST)
+    it is 5.5e-12 at 1 s and 9.0e-12 at 10 s, among the quietest.
 - **Cause:** heat or sun on the box (guess).
 - **Corrected:** this was first taken for a loose cable. Tightening and taping both ends at
   00:07Z Dec 11 did not stop it.
@@ -388,6 +420,12 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
   per edge.
   - It sits in the south-west corner of the set-up, with the least airflow.
   - Source or channel: not separated (as for the HP).
+  - Around 10 % it crosses roofwatch's "chattering" line, on the coldest hours:
+    - 14:42-15:30Z Dec 12 (06:42-07:30 PST; ambient 11.4 °C);
+    - 05:23-05:25Z Dec 14, hovering at the line (21:23 PST Dec 13; ambient 9.4 °C, the Rb's case probe 14.7 °C, 82,128
+      edges against the locked channels' 74,626: 10.1 %). The share had crept up from 9.1 % at
+      04:19Z as the night cooled.
+  - Nothing to do: it is this unit's known behaviour, and the deglitch handles it.
 - **Evidence:** roofwatch (`gateware/board/roofwatch/README.md`); `PAPER_PLAN.md` section 3.
 - **Confidence:** measured.
 - **For the analysis:** its own deglitch.
@@ -498,7 +536,8 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
   - Dec 12: 06:57:00Z, 15:01:55Z, 23:06:34Z;
   - Dec 13: 07:12:18Z, with the tunnel back at 07:13:35Z; 15:17:06Z, tunnel back at 15:18:21Z; 23:22:14Z, tunnel
     back at 23:23:17Z;
-  - 8 h 04 min 39 s to 8 h 05 min 47 s apart; the next is due ~07:27Z Dec 14.
+  - Dec 14: 07:26:30Z, tunnel back at 07:27:40Z;
+  - 8 h 04 min 16 s to 8 h 05 min 47 s apart; the next is due ~15:31Z Dec 14.
 - **What each looks like:** the gateway stops answering ARP (`172.28.64.1 INCOMPLETE`) while the
   PYNQ stays associated (Claremont-ETC, -67 dBm). The recorder carries on: chunks 3359-3361 around
   the Dec 13 drop have 0 drops and 0 sequence gaps.

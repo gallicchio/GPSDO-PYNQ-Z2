@@ -17,25 +17,29 @@ What it runs:
   evidence for GPSDO_QUIRKS.md), all over the whole run.
 - height_phase.py (fig19, height_phase.txt): phase against reported height, over its own fixed
   windows (stretch a, and the first 12 h of b), so it changes only when its code does.
-- peacc_test.py (peacc_test.txt): PEACC's clock test (arXiv:2604.09859) on every pair, stretch b.
+- peacc_test.py (peacc_test.txt, peacc_test_c.txt, ...): PEACC's clock test (arXiv:2604.09859) on
+  every pair, stretch b and each later stretch.
 Not rerun: nmea_check.py (fig10) and fig0 (the lock-in), whose windows are closed.
 
 STRETCHES never cross a settings change (SETTINGS_TESTS.md, "never mix data across a change").
 When the schedule moves, or a new change is made, edit them here.
 """
 import calendar
-import json
 import os
 import subprocess
 import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import roof                                                  # noqa: E402  roof.load reads the roof JSONs
 STRETCHES = [   # tag, start, end (UTC; None: to the last chunk), what holds in it
     ("", "2026-12-10T23:40Z", "2026-12-11T06:52Z", "the first night; the TM-4 in Dynamic mode"),
     ("_b", "2026-12-11T11:40Z", "2026-12-14T00:00Z", "untouched, after the TM-4's survey (Static)"),
-    ("_c", "2026-12-14T00:00Z", "2026-12-15T00:00Z", "the LBE-1421 drone (3) in FLL"),
-    ("_d", "2026-12-15T01:00Z", "2026-12-16T01:00Z", "the LBE-1421 cart (5) in FLL"),
+    # c and d start 2 min after their switch: PLL -> FLL stepped the drone's phase +2.31 us in its
+    # first ~40 s (SETTINGS_TESTS.md, 2026-12-14), a burp kept out of the FLL stretch
+    ("_c", "2026-12-14T00:02Z", "2026-12-15T00:00Z", "the LBE-1421 drone (3) in FLL"),
+    ("_d", "2026-12-15T01:02Z", "2026-12-16T01:00Z", "the LBE-1421 cart (5) in FLL"),
     ("_e", "2026-12-16T02:00Z", "2026-12-16T14:00Z", "the ZYT (12) in holdover"),
     ("_f", "2026-12-16T14:00Z", None, "after the ZYT's holdover: split it at the next change"),
 ]
@@ -61,7 +65,7 @@ def final(tag, end):
     fn = os.path.join(HERE, "roof%s.json" % tag)
     if end is None or not os.path.exists(fn):
         return False
-    R = json.load(open(fn))
+    R = roof.load(fn)
     made = calendar.timegm(time.strptime(R["made"], "%Y-%m-%dT%H:%M:%SZ"))
     return R.get("end") == ts(end) and made > ts(end) + 600
 
@@ -100,6 +104,14 @@ def main():
         fails.append("height_phase.py")
     if run(["peacc_test.py"], out=os.devnull):                  # it writes peacc_test.txt itself
         fails.append("peacc_test.py")
+    for tag, start, end, what in STRETCHES[2:]:                 # c on: peacc_test_c.txt, ...
+        if ts(start) > now - 3600:
+            continue
+        if run(["peacc_test.py", start, end if end is not None and ts(end) < now else "none", tag],
+               out=os.devnull):
+            fails.append("peacc_test.py" + tag)
+    if run(["lbe_fll.py"], out=os.devnull):                     # it writes lbe_fll.txt itself
+        fails.append("lbe_fll.py")
     print("done; failed: %s" % (", ".join(fails) or "none"))
     return 1 if fails else 0
 

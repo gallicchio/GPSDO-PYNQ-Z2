@@ -1,21 +1,21 @@
-tm4313                 positions 225905  sky samples 124069  nsat 225905  top4 225100
-lbe1421_drone          positions 226392  sky samples  77740  nsat 226392  top4 226181
-lbe1421_cart           positions 226389  sky samples  77346  nsat 226389  top4 226128
-bg7tbl_green_silver    positions 226389  sky samples  98094  nsat 226389  top4 226149
+tm4313                 positions 312935  sky samples 171242  nsat 312935  top4 311799
+lbe1421_drone          positions 313701  sky samples 107580  nsat 313701  top4 313361
+lbe1421_cart           positions 313698  sky samples 107053  nsat 313698  top4 313292
+bg7tbl_green_silver    positions 313691  sky samples 135673  nsat 313691  top4 313323
 tm4                    positions  39273  sky samples      0  nsat  39273  top4      0
-tf_gnssdo              positions   7353  sky samples      0  nsat   7353  top4      0
-zyt_samsung_bnc        positions  56595  sky samples  60966  nsat  56594  top4  56594
-lbmini                 positions 274774  sky samples 131397  nsat 274774  top4 137397
+tf_gnssdo              positions  10186  sky samples      0  nsat  10186  top4      0
+zyt_samsung_bnc        positions  78414  sky samples  84627  nsat  78409  top4  78409
+lbmini                 positions 398147  sky samples 190046  nsat 398147  top4 199093
 
 origin (ZYT fixed survey): 34.1065797 -117.7119786 h 363.25 m
 mean position (of the hourly means) and its standard error (sd of the hourly means / sqrt(hours));
 rms: the 1 s fixes' horizontal scatter about their mean
 ch  unit                          E m      N m     se E     se N      h m   se h  hours  rms m
-1   TM4313                      -0.82    -0.99     0.07     0.12   362.98   0.28     63   1.01
-3   LBE-1421 drone               0.98     0.42     0.08     0.14   363.84   0.28     63   1.26
-5   LBE-1421 cart                0.28    -0.20     0.04     0.03   364.82   0.07     63   0.30
-7   BG7TBL green+silver          0.09    -0.84     0.09     0.10   363.90   0.26     63   1.42
+1   TM4313                      -0.75    -0.93     0.06     0.10   362.90   0.24     87   1.00
+3   LBE-1421 drone               0.95     0.35     0.09     0.13   363.90   0.24     87   1.33
+5   LBE-1421 cart                0.31    -0.16     0.03     0.02   364.84   0.05     87   0.26
+7   BG7TBL green+silver          0.09    -0.84     0.08     0.09   363.84   0.21     87   1.42
 8   TM-4                        -0.87     0.24     0.47     0.58   375.10   1.85     11   2.26
-11  TF-GNSSDO-10                 0.20    -0.78     0.14     0.15   363.51   0.41     63   1.23
+11  TF-GNSSDO-10                 0.19    -0.71     0.12     0.13   363.72   0.35     87   1.25
 12  ZYT (its fixed survey)       0.00     0.00     0.00     0.00   363.25   0.00      0   0.00
--   LB Mini (no channel; fro    -0.32     0.08     0.03     0.04   365.81   0.03     53   0.24
+-   LB Mini (no channel; fro    -0.27     0.12     0.02     0.03   365.74   0.02     78   0.22
