@@ -425,7 +425,7 @@ However, **the 9.6 W planar heater is unnecessary over-engineering** that introd
 ---
 
 ### 12.2 KiCad 9.0.9 Automated ERC & DRC Audit Findings
-Using the project's native KiCad toolchain (`kicad-cli 9.0.9`), we executed an exhaustive, zero-suppression audit on the raw schematic ([GPSDO-PYNQ-Z2.kicad_sch](GPSDO-PYNQ-Z2.kicad_sch)), raw layout ([GPSDO-PYNQ-Z2.kicad_pcb](GPSDO-PYNQ-Z2.kicad_pcb)), and zone-filled fabrication PCB ([build/filled.kicad_pcb](build/filled.kicad_pcb)).
+Using the project's native KiCad toolchain (`kicad-cli 9.0.9`), we executed an exhaustive, zero-suppression audit on the raw schematic ([GPSDO-PYNQ-Z2.kicad_sch](../../hardware/GPSDO-PYNQ-Z2.kicad_sch)), raw layout ([GPSDO-PYNQ-Z2.kicad_pcb](../../hardware/GPSDO-PYNQ-Z2.kicad_pcb)), and zone-filled fabrication PCB ([build/filled.kicad_pcb](build/filled.kicad_pcb)).
 
 #### 1. Schematic ERC Report: 0 Violations
 * Electrical Rules Check passed with 0 errors and 0 warnings across all 19 sheets.
@@ -453,7 +453,7 @@ The single most celebrated architectural claim of this board is:
 
 **This claim is provably false in the physical PCB copper.**
 
-We performed an automated geometric extraction of all copper segments on layer `In2.Cu` in [GPSDO-PYNQ-Z2.kicad_pcb](GPSDO-PYNQ-Z2.kicad_pcb).
+We performed an automated geometric extraction of all copper segments on layer `In2.Cu` in [GPSDO-PYNQ-Z2.kicad_pcb](../../hardware/GPSDO-PYNQ-Z2.kicad_pcb).
 The results reveal that **In2.Cu is NOT reserved for the helper tree**. In fact, `In2.Cu` contains **86 helper segments and 415 NON-HELPER segments** belonging to **50 different nets**!
 
 #### Nets Physically Co-Routed on In2.Cu:

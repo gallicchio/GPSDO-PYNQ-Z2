@@ -9,8 +9,8 @@ its reviewer's directory, as received.
 | [`Gemini3.8Flash/`](Gemini3.8Flash/) | Gemini 3.8 Flash |
 | [`Grok4.6/`](Grok4.6/) | Grok 4.6 |
 
-The brief is [`../DESIGN_REVIEW_PROMPT.md`](../DESIGN_REVIEW_PROMPT.md). What was done about each finding, and
-how useful each reviewer was, is [`../DESIGN_REVIEW_RESPONSE.md`](../DESIGN_REVIEW_RESPONSE.md).
+The brief is [`DESIGN_REVIEW_PROMPT.md`](DESIGN_REVIEW_PROMPT.md). What was done about each finding, and
+how useful each reviewer was, is [`DESIGN_REVIEW_RESPONSE.md`](DESIGN_REVIEW_RESPONSE.md).
 
 Until the public release these directories were `design_review_<name>/` at the top of the project; the design
 log and the commit history use those names. Only the reviews' text and hand-written code are in git: the renders

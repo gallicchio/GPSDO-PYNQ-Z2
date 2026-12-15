@@ -1,0 +1,6 @@
+# The phone's originals of the December 2026 photos stay out of git (3-11 MB each); their *_web.jpg
+# copies are committed.  The rev A originals (October-November 2026) and the rev B photo on the table
+# are committed as they are.
+/202612*.jpg
+!/*_web.jpg
+!/20261214_160435_revB_on_table.jpg
