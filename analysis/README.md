@@ -79,17 +79,18 @@ stretches at every settings change, and no plot crosses one ([`SETTINGS_TESTS.md
 method: [`roof_20261210/`](roof_20261210/) (`roof.py`, `plot_roof.py`,
 `sky.py`; summary in `roof_summary.txt`).
 
-**Status, 22:00 PST Dec 14 (06:00Z Dec 15):** all 13 units recording.
-- **The first settings test is done** ([`SETTINGS_TESTS.md`](roof_20261210/SETTINGS_TESTS.md)): the drone
-  LBE-1421 ran a day in FLL and went back to PLL at 16:00 PST Dec 14 (its phase stepped +8 ns). Stretch c is
-  final at 24.0 h, below. Over the whole day FLL is better than PLL from 1 to 75 s, but not from 100 s up.
-- **The second began at 17:00 PST Dec 14:** the cart LBE-1421 is in FLL until 17:00 PST Dec 15 (stretch d).
-  Its phase stepped +3.59 µs over the first minute, so stretch d starts at 17:02. Then the ZYT-Samsung's
-  holdover test runs from 18:00 PST Dec 15 to 06:00 PST Dec 16 (stretch e).
-- **Overnight Dec 13-14 the TM4313 lost 10 MHz phase three times,** 1.1-1.2 µs each, at 17:59 and 19:25 PST
-  Dec 13 and 05:50 PST Dec 14, its PPS steady ([`GPSDO_QUIRKS.md`](../GPSDO_QUIRKS.md)).
-- Unit 9 resets in the sun, every day, and not at night. The roof WiFi drops about every 8 h without touching
-  the recording.
+**Status, 05:40 PST Dec 15 (13:40Z):** all 13 units recording (chunk 6590, nothing dropped).
+- **The second settings test is half done** ([`SETTINGS_TESTS.md`](roof_20261210/SETTINGS_TESTS.md)): the
+  cart LBE-1421 has been in FLL since 17:00 PST Dec 14 (stretch d, below: 12.2 h so far, all of it night). At
+  night it is as quiet as in PLL or a little quieter at 20 s, and noisier at 100 s, as the drone was. Its day in
+  the sun comes today; it goes back to PLL at 17:00 PST Dec 15 (01:00Z Dec 16).
+- **Then the ZYT-Samsung's holdover:** 18:00 PST Dec 15 to 06:00 PST Dec 16 (stretch e).
+- **The first test is final** (stretch c): the drone LBE-1421 in FLL is better than in PLL from 1 to 75 s, not
+  from 100 s up.
+- **Overnight:** the TM4313's 1.1-1.2 µs phase losses of Dec 13-14 did not recur, and unit 9 did not reset (it
+  does only in the sun). The Amazon unit keeps losing PPS pulses, as since Dec 11. The roof WiFi dropped for
+  11 min at 05:21 PST without touching the recording; the PYNQ's card has 3.9 GB free, about 3 weeks at
+  180 MB a day.
 
 The roof plots and this section are remade once a day: `update_roof.py` starts at about
 05:20 PST, and the results are pushed by about 06:20. Every unit's quirks, with evidence: [`GPSDO_QUIRKS.md`](../GPSDO_QUIRKS.md).
@@ -339,14 +340,30 @@ back. Everything else was as in stretch b, and the cart LBE-1421 (unit 5) stayed
 
 ![Each unit free-running in the basement against GPS-locked on the roof, the drone LBE-1421 in FLL](roof_20261210/fig18_free_vs_locked_c.png)
 
-### The cart LBE-1421 in FLL: Dec 14 17:02 PST to Dec 15 17:00 PST (01:02Z Dec 15 to 01:00Z Dec 16), in progress
+### The cart LBE-1421 in FLL: Dec 14 17:02 PST to Dec 15 17:00 PST (01:02Z Dec 15 to 01:00Z Dec 16), in progress, 12.2 h
 
 The second settings test, the first's mirror: at 17:00:00 PST Dec 14 (01:00:00Z Dec 15) the cart LBE-1421
 (unit 5) went from PLL to FLL, and the drone (unit 3) is back in PLL as the control. Its phase stepped +3.59 µs
 against the TF over about 60 s (+535, +2345, +572, +87, +16 and +7 ns in successive 10 s means), so the stretch
 starts at 17:02. The cart goes back to PLL at 17:00 PST Dec 15, by a timer on the PYNQ. So far it is one
-evening: compare it with the same hours of stretches b and c (`lbe_fll.txt`), not with whole stretches. Made by
-`roof.py` with OUT `roof_d.json` and `ROOF_JSON=roof_d.json plot_roof.py` (figures `*_d.png`).
+night, 12.2 h to 05:13 PST Dec 15: compare it with the same hours of stretches b and c (`lbe_fll.txt`), not with
+whole stretches, since the cart is noisier when warm. Made by `roof.py` with OUT `roof_d.json` and
+`ROOF_JSON=roof_d.json plot_roof.py` (figures `*_d.png`).
+
+- **At 20 s, FLL is as quiet as PLL at night, or up to 2 times quieter.** The cart's ADEV against the TF in 3 h
+  windows: 5.1e-11 (18-21 PST), 4.4e-11 (21-24) and 2.5e-11 (00-03) in FLL, against 4.5-6.1e-11 on its PLL
+  nights. The drone gained 4-5 times, but the cart was already the quieter unit in PLL.
+- **At 100 s FLL is noisier, as for the drone:** 1.1e-10, 8.5e-11 and 4.2e-11 in the same windows, against
+  1.7e-11 to 8.0e-11 in PLL.
+- **In FLL the two units are alike at short tau:** at 20 s at night the drone read 2.5-3.3e-11 (stretch c) and
+  the cart 2.5-5.1e-11. In PLL the drone is 2-3 times noisier than the cart. So the drone's PLL loop, not its
+  oscillator, is what made it the noisier unit, here and in the RFSoC test.
+- **The drone, back in PLL, reads as it did before** (the control): 1.2-1.3e-10 at 20 s, and 59 ps in PEACC's
+  test (60 ps in stretch b).
+- **Within a second the cart's FLL also helps:** in PEACC's test (`peacc_test_d.txt`) it is 43.1 ps against the
+  ZYT-Samsung, against 82 ps (stretch c) and 108 ps (stretch b) in PLL over whole days. At 300 MHz it keeps 99 %
+  coherence for 1.7 s (`coherence_d.txt`), against 0.7-0.9 s in PLL. Those PLL numbers include the cart's noisy
+  afternoons; the day in FLL will say how much of this is FLL and how much is the night.
 
 ![Allan deviation of each unit alone, the cart LBE-1421 in FLL, every unit on one plot](roof_20261210/fig2_adev_all_d.png)
 

@@ -227,6 +227,29 @@ baseline (2026-12-10, 816 chunks).
   `fig1_freq_wander_b.png`.
 - **Confidence:** measured.
 
+**Switching between PLL and FLL (the settings tests, Dec 14-16).**
+- **The switch steps the phase:**
+  - the drone +2.31 µs going into FLL (16:00 PST Dec 13, 00:00Z Dec 14) and +8 ns coming back a day later;
+  - the cart +3.59 µs over about 60 s going into FLL (17:00 PST Dec 14, 01:00Z Dec 15; 10 s means +535,
+    +2345, +572, +87, +16 and +7 ns).
+  - Each stretch starts 2 min after its switch, so no plot contains a step.
+- **In FLL the two units are alike at short tau.** ADEV against the TF at 20 s, at night, in 3 h windows:
+  - in FLL: the drone 2.5-3.3e-11, the cart 2.5-5.1e-11;
+  - in PLL: the drone 1.2-1.4e-10, the cart 4.5-6.1e-11.
+  - So the drone's PLL loop is what makes it the noisier unit at short tau, on the roof and in the
+    RFSoC test.
+- **From 100 s up, PLL does better:**
+  - the drone over its whole FLL day, by up to 1.5 times from 130 to 1000 s;
+  - the cart at night: 4.2e-11 to 1.1e-10 at 100 s in FLL, against 1.7-8.0e-11 in PLL.
+  - In FLL the drone's phase wandered 432-695 ns in 13 h windows against the ZYT-Samsung, against
+    159-366 ns in PLL.
+- **Within a second (PEACC's test, sd of 200 ms means less each second's mean, against the ZYT-Samsung):**
+  - the drone 42.7 ps in FLL against 60 ps in PLL;
+  - the cart 43.1 ps in FLL (night only so far) against 82-108 ps in PLL (whole days).
+- **Evidence:** `lbe_fll.txt`; `peacc_test.txt`, `peacc_test_c.txt`, `peacc_test_d.txt`;
+  [`SETTINGS_TESTS.md`](analysis/roof_20261210/SETTINGS_TESTS.md).
+- **Confidence:** measured. The cart's FLL day ends at 17:00 PST Dec 15; its daytime is not in yet.
+
 ### 6 Amazon (knob and screen)
 
 **PPS misses and displaced pulses.**

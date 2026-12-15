@@ -1,4 +1,4 @@
-unit_events.py: 6157 chunks of gateware/board/gpsdo_units_20261209/roof_20261210, 12-10 14:41 to 12-14 22:13 PST
+unit_events.py: 6573 chunks of gateware/board/gpsdo_units_20261209/roof_20261210, 12-10 14:41 to 12-15 05:13 PST
 
 Recorder glitches (an interval over 10 ms on 10 or more channels at once): cont_20261210T224001Z/chunk_01019 (12-11 07:49 PST), cont_20261210T224001Z/chunk_01029 (12-11 07:59 PST), cont_20261210T224001Z/chunk_02160 (12-12 03:00 PST), cont_20261210T224001Z/chunk_05281 (12-14 07:30 PST)
 
@@ -27,7 +27,7 @@ Recorder glitches (an interval over 10 ms on 10 or more channels at once): cont_
 == unit 5 LBE-1421 cart: 1 episodes, 1 chunks flagged (chatter limit 100 short intervals a chunk)
   12-14 17:00 PST to 17:01  chunks cont_20261210T224001Z/05846-05846  freq  | freq +59 ppb
 
-== unit 6 Amazon knob screen: 278 episodes, 850 chunks flagged (chatter limit 100 short intervals a chunk)
+== unit 6 Amazon knob screen: 304 episodes, 924 chunks flagged (chatter limit 100 short intervals a chunk)
   12-10 14:46 PST to 14:48  chunks cont_20261210T224001Z/00005-00006  freq  | freq -14 ppb; freq -10 ppb
   12-10 14:58 PST to 14:59  chunks cont_20261210T224001Z/00017-00017  PPS -5, PPS off  | PPS -5; PPS off 2e+05 us
   12-10 15:50 PST to 15:52  chunks cont_20261210T224001Z/00069-00070  PPS off  | PPS off 1.3 us; PPS off 1.5 us
@@ -306,6 +306,32 @@ Recorder glitches (an interval over 10 ms on 10 or more channels at once): cont_
   12-14 21:59 PST to 22:00  chunks cont_20261210T224001Z/06142-06142  PPS off  | PPS off 1.1 us
   12-14 22:05 PST to 22:06  chunks cont_20261210T224001Z/06148-06148  PPS off  | PPS off 1e+05 us
   12-14 22:09 PST to 22:13  chunks cont_20261210T224001Z/06152-06155  PPS -2, PPS -3, PPS -6, PPS off  | PPS -6; PPS off 1.25e+05 us; PPS off 1e+05 us; PPS -2 ...
+  12-14 22:16 PST to 22:17  chunks cont_20261210T224001Z/06159-06159  PPS off  | PPS off 1e+05 us
+  12-14 22:20 PST to 22:22  chunks cont_20261210T224001Z/06163-06164  PPS -4, PPS off  | PPS -4; PPS off 1e+05 us; PPS off 1e+05 us
+  12-14 22:24 PST to 22:25  chunks cont_20261210T224001Z/06167-06167  PPS off  | PPS off 1e+05 us
+  12-14 22:28 PST to 22:37  chunks cont_20261210T224001Z/06171-06179  PPS -2, PPS -3, PPS -5, PPS -6, PPS -8, PPS -9, PPS off  | PPS -9; PPS off 4.25e+05 us; PPS -5; PPS off 1e+05 us ...
+  12-14 22:40 PST to 22:43  chunks cont_20261210T224001Z/06183-06185  PPS -2, PPS -3, PPS off, freq  | PPS -2; PPS -3; PPS off 2e+05 us; PPS -2 ...
+  12-14 22:45 PST to 22:46  chunks cont_20261210T224001Z/06188-06188  PPS off  | PPS off 1e+05 us
+  12-14 22:50 PST to 22:52  chunks cont_20261210T224001Z/06193-06194  PPS -2, PPS off  | PPS off 1e+05 us; PPS -2; PPS off 1e+05 us
+  12-14 23:08 PST to 23:09  chunks cont_20261210T224001Z/06210-06210  PPS -3, PPS off  | PPS -3; PPS off 1e+05 us
+  12-14 23:21 PST to 23:22  chunks cont_20261210T224001Z/06223-06223  PPS off  | PPS off 1e+05 us
+  12-14 23:39 PST to 23:42  chunks cont_20261210T224001Z/06241-06243  PPS off  | PPS off 1.3 us; PPS off 1e+05 us; PPS off 1e+05 us
+  12-14 23:57 PST to 23:58  chunks cont_20261210T224001Z/06259-06259  PPS off  | PPS off 1e+05 us
+  12-15 00:10 PST to 00:11  chunks cont_20261210T224001Z/06272-06272  PPS off  | PPS off 1e+05 us
+  12-15 00:13 PST to 00:15  chunks cont_20261210T224001Z/06275-06276  PPS -3, PPS off  | PPS off 2.2 us; PPS -3; PPS off 2e+05 us
+  12-15 00:25 PST to 00:29  chunks cont_20261210T224001Z/06287-06290  PPS -2, PPS off  | PPS off 1.55 us; PPS -2; PPS off 1e+05 us; PPS off 2e+05 us
+  12-15 00:41 PST to 01:02  chunks cont_20261210T224001Z/06303-06322  PPS -2, PPS -3, PPS -4, PPS -5, PPS off, freq  | PPS -4; PPS off 1e+05 us; PPS off 1e+05 us; PPS -3 ...
+  12-15 01:07 PST to 01:10  chunks cont_20261210T224001Z/06328-06330  PPS -3, PPS -5, PPS off  | PPS -3; PPS off 2e+05 us; PPS -5; PPS off 1e+05 us ...
+  12-15 01:12 PST to 01:23  chunks cont_20261210T224001Z/06333-06343  PPS -13, PPS -2, PPS -3, PPS -4, PPS -5, PPS off  | PPS -4; PPS off 2e+05 us; PPS off 1e+05 us; PPS -5 ...
+  12-15 01:25 PST to 01:26  chunks cont_20261210T224001Z/06346-06346  PPS -7, PPS off  | PPS -7; PPS off 1e+05 us
+  12-15 01:32 PST to 01:33  chunks cont_20261210T224001Z/06353-06353  PPS off  | PPS off 1e+05 us
+  12-15 01:36 PST to 01:37  chunks cont_20261210T224001Z/06357-06357  PPS off  | PPS off 1e+05 us
+  12-15 01:52 PST to 01:53  chunks cont_20261210T224001Z/06373-06373  PPS off  | PPS off 1e+05 us
+  12-15 02:12 PST to 02:14  chunks cont_20261210T224001Z/06393-06394  PPS -2, PPS off  | PPS -2; PPS off 1e+05 us; PPS -2; PPS off 1e+05 us
+  12-15 02:17 PST to 02:18  chunks cont_20261210T224001Z/06398-06398  PPS -3, PPS off  | PPS -3; PPS off 1e+05 us
+  12-15 02:20 PST to 02:22  chunks cont_20261210T224001Z/06401-06402  PPS -9, PPS off  | PPS off 2e+05 us; PPS -9; PPS off 2.5e+05 us
+  12-15 02:24 PST to 02:25  chunks cont_20261210T224001Z/06405-06405  PPS -3, PPS off  | PPS -3; PPS off 1e+05 us
+  12-15 02:40 PST to 02:43  chunks cont_20261210T224001Z/06420-06422  PPS -2, PPS -4, PPS -5, PPS off  | PPS -5; PPS off 1e+05 us; PPS -2; PPS off 1e+05 us ...
 
 == unit 7 BG7TBL green+silver: 0 episodes, 0 chunks flagged (chatter limit 100 short intervals a chunk)
 
@@ -333,10 +359,10 @@ Recorder glitches (an interval over 10 ms on 10 or more channels at once): cont_
   12-14 15:17 PST to 15:28  chunks cont_20261210T224001Z/05744-05754  10 MHz, PPS -5, PPS off, chatter, freq  | 10 MHz gap 0.06 s; chatter 3571; PPS -5; PPS off 1.21e+05 us ...
   12-14 15:53 PST to 16:39  chunks cont_20261210T224001Z/05779-05824  10 MHz, PPS -5, PPS -6, PPS off, chatter, freq  | PPS -6; PPS off 2.56e+05 us; 10 MHz gap 1.09 s; chatter 5396 ...
 
-== unit 10 HP 10811B: 0 episodes, 0 chunks flagged (chatter limit 113633 short intervals a chunk)
+== unit 10 HP 10811B: 0 episodes, 0 chunks flagged (chatter limit 113338 short intervals a chunk)
 
 == unit 11 TF-GNSSDO-10: 0 episodes, 0 chunks flagged (chatter limit 100 short intervals a chunk)
 
 == unit 12 ZYT-Samsung: 0 episodes, 0 chunks flagged (chatter limit 100 short intervals a chunk)
 
-== unit 13 FE-5680A Rb: 0 episodes, 0 chunks flagged (chatter limit 8797 short intervals a chunk)
+== unit 13 FE-5680A Rb: 0 episodes, 0 chunks flagged (chatter limit 8855 short intervals a chunk)
