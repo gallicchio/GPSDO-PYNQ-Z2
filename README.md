@@ -74,7 +74,7 @@ Two runs so far: one night in the basement with no GPS signal, then the roof, GP
 
 Each unit alone, by the three-cornered hat, over 60 h (Dec 11-13) with nothing changed and the TM-4 in Static
 after its survey. The drone LBE-1421 is from the next day, in FLL; the cart LBE-1421 stays in PLL until its own
-FLL day is done (16:00 PST Dec 15).
+FLL day is done (17:00 PST Dec 15, 01:00Z Dec 16).
 - **The ZYT-Samsung and the TF-GNSSDO-10 are the quietest locked units:** 4.9e-12 at 1 s and 3.6-3.7e-12 at
   10 s. The ZYT-Samsung reaches 6.3e-13 at 3000 s, and the TM-4 in Static matches it from 1000 s.
 - **The free-running rubidium is the quietest from 10 s to 1000 s.** The HP 10811B drifts beyond that.
