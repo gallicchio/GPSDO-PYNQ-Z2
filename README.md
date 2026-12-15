@@ -1,6 +1,6 @@
 # GPSDO-PYNQ-Z2
 
-**Compare up to 13 GPS Disciplined Oscillators (10 MHz and 1PPS) in 12 ps steps for $200**
+**Compare up to 13 GPS Disciplined Oscillators (10 MHz and 1PPS) in 12 ps steps for $200 + a $150 FPGA board**
 
 A board for a [PYNQ-Z2](http://www.pynq.io/boards.html) that measures the phase of thirteen 10 MHz references against each other in 12 ps steps, with a floor below a picosecond.
 
@@ -21,7 +21,7 @@ As drawn in KiCad:
 <td width="50%"><a href="photos/20261210_150336_web.jpg"><img src="photos/20261210_150336_web.jpg" alt="On the roof: the steel sheet under brown paper taped down, on black rubber mats, with an extension cord, in low afternoon sun"></a></td>
 <td width="50%"><a href="photos/20261210_152203_web.jpg"><img src="photos/20261210_152203_web.jpg" alt="Twenty minutes later: cardboard boxes stand round the antennas, brown paper drapes over them, and the sides are open for air"></a></td>
 </tr>
-<tr><td colspan="2">The roof of Parsons, 2026-12-10. Left: under brown paper, which avoids direct sun but traps its heat. Right, 15:22 PST: boxes over the antennas and the paper over them, its sides open for air.</td></tr>
+<tr><td colspan="2">The roof of Parsons, 2026-12-10. Left: under brown paper, which avoids direct sun but traps its heat. Right: boxes over the antennas and the paper over them, its sides open for air.</td></tr>
 </table>
 
 <a href="photos/20261210_150415_web.jpg"><img src="photos/20261210_150415_web.jpg" alt="A 360-degree panorama of the roof: the covered set-up in the middle of a white membrane roof, a parapet round it, HVAC units, ducts on stands, a stair housing, eucalyptus trees and mountains to the north"></a>
@@ -53,7 +53,9 @@ The red wire and the blue resistors on this rev A board are repairs incorporated
 
 *Directly* measuring picosecond phase shifts between 10 MHz clocks would require terahertz counters. Instead, we *sample* with an on-board clock that's about 1.2 kHz higher. The quality of the sampling clock doesn't set the quality of the *differences* between the two nominally 10 MHz GPSDO clocks. Instead, it acts like an electronic vernier caliper, magnifying the time difference.
 
-For each GPSDO 10 MHz clock under test, the samples are 1 for a while, then 0, and then 1 again, oscillating at roughly the beat frequency. Because the exact sampling time slides around due to the ~1.2 kHz offset, after averaging, you can get a very accurate measurement of the phase difference of two GPSDOs. This is the same technique that the [White Rabbit Project](https://en.wikipedia.org/wiki/White_Rabbit_Project) uses for sub-nanosecond time transfer over Ethernet.  (TODO: Make a nice visualization of this sampling and averaging.)
+For each GPSDO 10 MHz clock under test, the samples are 1 for a while, then 0, and then 1 again, oscillating at roughly the beat frequency. Because the exact sampling time slides around due to the ~1.2 kHz offset, after averaging, you can get a very accurate measurement of the phase difference of two GPSDOs. This is the same technique that the [White Rabbit Project](https://en.wikipedia.org/wiki/White_Rabbit_Project) uses for sub-nanosecond time transfer over Ethernet.
+
+![1: a helper clock slightly faster than the inputs samples each one, and each comes out as a slow beat; a small shift between two inputs comes out as a large shift between their beats. 2: near each beat edge, noise makes the samples flicker, so each edge's reading is uncertain by a tick or two, one tick being 12.34 ps. 3: each edge's reading of the difference is a whole number of 12.34 ps steps, but the average of many edges converges between the steps: 9 ps for one edge, 0.26 ps for the 1234 edges in a second](docs/images/readme_sampling.svg)
 
 Block diagram of the board:
 
@@ -108,11 +110,11 @@ FLL day is done (17:00 PST Dec 15, 01:00Z Dec 16).
   temperature at tens of ppb per degree.
 - The TM-4 and the ZYT-Samsung are the quietest from 1 to 30 s, the Rb from 30 to 300 s; drift rules beyond.
 
-### Temperatures, and the sun on the roof
+### Temperatures, sun, and GPS information
 
 ![Temperatures on the roof for the whole run: the board's mean, five probes on the units, the outside air, and the sun on a flat surface below](analysis/roof_20261210/fig20_temps.png)
 
-- **The setup swings 16-23 K a day** under its cover, which is in direct sun. It goes from 8-11 °C before dawn to 27-32 °C in the afternoon.
+- **The board swings 16-23 K a day** under its cover, which is in direct sun. It goes from 8-11 °C before dawn to 27-32 °C in the afternoon.
   The outside air at Brackett Field (KPOC) swings 9-14 K.
 - The probes on the units follow the board: the Vectron cans run 13-17 K above it, the LBE-1421s about 5 K,
   the Rb's case 4 K and the ZYT-Samsung's top 1 K; the table is 2 K below.
