@@ -94,8 +94,8 @@ and losses newer than 10 minutes before it started, so a restart does not repeat
 ## To do
 
 - **Roof plots, once there are enough locked hours:** start with ADEV, TDEV, frequency against the
-  TF, the time error and temperatures. Put them in the top-level README under "On the roof",
-  beside the basement ones.
+  TF, the time error and temperatures. They are in [`analysis/README.md`](../../../analysis/README.md),
+  "On the roof", beside the basement ones; the headline ones in the top-level README.
   - `analysis/baseline_20261210/baseline.py RUN_DIR [MAIN_SESSION]` reads any run, but writes
     `baseline.json` beside itself.
   - `plot_baseline.py` has the basement titles, and plots against the Rb (free-running here; use

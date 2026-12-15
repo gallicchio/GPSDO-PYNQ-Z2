@@ -1,7 +1,7 @@
 # What rev A measured (October 2026)
 
 Rev A's floor is kept here for the record. Rev B's floor, measured the same way and set under the
-thirteen units it measured, is in the top-level [README](README.md#what-the-board-can-measure) and
+thirteen units it measured, is in [`analysis/README.md`](analysis/README.md#rev-bs-floor-what-the-board-can-measure) and
 [`analysis/floor_compare_revb/`](analysis/floor_compare_revb/README.md). Rev A itself is the tag
 `GPSDO-PYNQ-Z2-revA`, and what was wrong with it is in [`REVB_CHANGES.md`](REVB_CHANGES.md).
 
