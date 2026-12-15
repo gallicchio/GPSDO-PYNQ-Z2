@@ -1,48 +1,44 @@
 # GPSDO-PYNQ-Z2
 
-**Compare up to 13 GPS Disciplined Oscillators: 10 MHz and 1PPS**
+**Compare up to 13 GPS Disciplined Oscillators (10 MHz and 1PPS) in 12 ps steps for $200**
 
-A board for a [PYNQ-Z2](http://www.pynq.io/boards.html) that measures the phase of thirteen 10 MHz references
-against each other in 12 ps steps, with a floor below a picosecond. Rev A was built and measured in October 2026.
-**Rev B is built, was measured on the bench for two weeks, and since December 2026 records thirteen GPSDOs at
-once on a roof.**
+A board for a [PYNQ-Z2](http://www.pynq.io/boards.html) that measures the phase of thirteen 10 MHz references against each other in 12 ps steps, with a floor below a picosecond.
 
 <a href="photos/20261214_160435_revB_on_table.jpg"><img src="photos/20261214_160435_revB_on_table_web.jpg" alt="The rev B board from above, assembled: thirteen 10 MHz SMA inputs and twelve 1 pps SMA inputs in two columns either side of the helper clock's fan-out down the middle, five green terminal blocks for external thermometers along the top, the power jack at the top right, and the outline of the PYNQ-Z2's 2x20 socket at the bottom right"></a>
 
-Rev B: the second of the two boards (the first is on the roof). The 10 MHz inputs are in the inner columns, the
-1 pps inputs in the outer ones, and the helper clock runs down the middle. The PYNQ-Z2 plugs in underneath, on
-the 2x20 socket at the bottom right. Click any image to open it at full size.
+The 10 MHz inputs are in the inner columns, the 1 pps inputs in the outer ones, and the helper clock runs down the middle. The PYNQ-Z2 plugs in underneath, on the 2x20 socket at the bottom right.
 
-Rev B, as drawn in KiCad:
+As drawn in KiCad:
 
 <p><a href="docs/images/render-iso.png"><img src="docs/images/render-iso.png" alt="3D render of rev B" width="32%"></a> <a href="docs/images/render-top.png"><img src="docs/images/render-top.png" alt="Render of the front of rev B" width="32%"></a> <a href="docs/images/render-bottom.png"><img src="docs/images/render-bottom.png" alt="Render of the back of rev B" width="32%"></a></p>
 
-## On the roof: thirteen GPSDOs at once
+## Thirteen GPSDOs at once
+
+<a href="photos/20261209_144026crop_web.jpg"><img src="photos/20261209_144026crop_web.jpg" alt="From above, in the basement: a steel sheet on a table carrying the rev B board on its PYNQ-Z2 in the middle, a USB hub, about a dozen boxed and bare-board GPSDOs, their power adapters, thin coax from every unit to the board, and about a dozen GPS antennas around the edge"></a>
 
 <table>
 <tr>
 <td width="50%"><a href="photos/20261210_150336_web.jpg"><img src="photos/20261210_150336_web.jpg" alt="On the roof: the steel sheet under brown paper taped down, on black rubber mats, with an extension cord, in low afternoon sun"></a></td>
 <td width="50%"><a href="photos/20261210_152203_web.jpg"><img src="photos/20261210_152203_web.jpg" alt="Twenty minutes later: cardboard boxes stand round the antennas, brown paper drapes over them, and the sides are open for air"></a></td>
 </tr>
-<tr><td colspan="2">The roof of Parsons, 2026-12-10. Left, 15:03 PST: under brown paper, which trapped the sun's heat. Right, 15:22 PST: boxes over the antennas and the paper over them, its sides open for air, as it has run since.</td></tr>
+<tr><td colspan="2">The roof of Parsons, 2026-12-10. Left: under brown paper, which avoids direct sun but traps its heat. Right, 15:22 PST: boxes over the antennas and the paper over them, its sides open for air.</td></tr>
 </table>
 
 <a href="photos/20261210_150415_web.jpg"><img src="photos/20261210_150415_web.jpg" alt="A 360-degree panorama of the roof: the covered set-up in the middle of a white membrane roof, a parapet round it, HVAC units, ducts on stands, a stair housing, eucalyptus trees and mountains to the north"></a>
 
-The roof all round. The parapet, the stair housing and the trees block the sky only near the horizon.
+Roof panorama.
 
-<a href="photos/20261209_144026crop_web.jpg"><img src="photos/20261209_144026crop_web.jpg" alt="From above, in the basement: a steel sheet on a table carrying the rev B board on its PYNQ-Z2 in the middle, a USB hub, about a dozen boxed and bare-board GPSDOs, their power adapters, thin tan coax from every unit to the board, and about a dozen GPS antennas round the edge"></a>
+The cabling did not change between the basement and the roof.
 
-Everything rides on one steel sheet: the units, their GPS antennas, power, the rev B board, its PYNQ-Z2 and a
-USB hub for the units' serial ports. So the cabling did not change between the basement (above, 2026-12-09,
-uncovered) and the roof. The units, with prices and specifications: [`GPSDO_UNITS.md`](GPSDO_UNITS.md); the
-plan: [`CAMPAIGN_202612.md`](CAMPAIGN_202612.md); the photos: [`photos/`](photos/README.md).
+- The units, with prices and specifications: [`GPSDO_UNITS.md`](GPSDO_UNITS.md)
+- The plan: [`CAMPAIGN_202612.md`](CAMPAIGN_202612.md)
+- The photos: [`photos/`](photos/README.md)
 
-## Rev A on the bench
+## On the bench
 
 <a href="photos/20261104_133241.jpg"><img src="photos/20261104_133241_web.jpg" alt="The rev A board from above: thirteen numbered 10 MHz inputs and twelve 1 pps inputs around a central clock distribution, with a red strap wire and blue resistors added by hand"></a>
 
-Rev A after its bench life: the red wire and the blue resistors are the repairs.
+The red wire and the blue resistors on this rev A board are repairs incorporated into rev B.
 
 <table>
 <tr>
@@ -52,7 +48,25 @@ Rev A after its bench life: the red wire and the blue resistors are the repairs.
 <tr><td colspan="2">Rev A on its PYNQ-Z2, being measured against generators and a scope, October 2026.</td></tr>
 </table>
 
-## One channel, from the SMA to the FPGA
+
+## How it works — Digital Dual-Mixer Time Difference (DDMTD) — like White Rabbit
+
+*Directly* measuring picosecond phase shifts between 10 MHz clocks would require terahertz counters. Instead, we *sample* with an on-board clock that's about 1.2 kHz higher. The quality of the sampling clock doesn't set the quality of the *differences* between the two nominally 10 MHz GPSDO clocks. Instead, it acts like an electronic vernier caliper, magnifying the time difference.
+
+For each GPSDO 10 MHz clock under test, the samples are 1 for a while, then 0, and then 1 again, oscillating at roughly the beat frequency. Because the exact sampling time slides around due to the ~1.2 kHz offset, after averaging, you can get a very accurate measurement of the phase difference of two GPSDOs. This is the same technique that the [White Rabbit Project](https://en.wikipedia.org/wiki/White_Rabbit_Project) uses for sub-nanosecond time transfer over Ethernet.  (TODO: Make a nice visualization of this sampling and averaging.)
+
+Block diagram of the board:
+
+![Thirteen 10 MHz inputs each go through a squarer and a flip-flop clocked by one helper clock; the slow beats go to a counter in the FPGA](docs/images/readme_ddmtd.svg)
+
+- **A helper clock 1234.4 Hz away from 10 MHz** samples every input in a flip-flop.
+- **Each input comes out as a 1234.4 Hz beat** with the same phase, stretched 8101 times in time.
+- **A plain counter in the FPGA** times the beat edges. No carry chains, no calibration: one count is 12.34 ps.
+- **The helper is common to every channel**, so its own noise cancels when two channels are compared.
+- **Only slow beats cross to the FPGA.** The 10 MHz never leaves the board.
+
+
+## Schematic of one channel, from the SMA to the FPGA
 
 <a href="docs/images/sch_chain_unit1.png"><img src="docs/images/sch_chain_unit1.png" alt="The schematic of unit 1's 10 MHz channel: the SMA input J101, a 51 ohm terminator on a jumper, a 0 ohm link, the 10 nF coupling capacitor, the unbuffered-inverter squarer U101 with its replica bias, the sampling flip-flop U102 and the retiming flip-flop U103, both clocked by the helper HCLK_00, and the output label BEAT_00, with shaded notes on the levels, the parts and where the beat goes"></a>
 
@@ -64,9 +78,7 @@ The other twelve channels are the same. The shaded boxes are the schematic's own
 
 ## Results
 
-Two runs so far: one night in the basement with no GPS signal, then the roof, GPS-locked, recording since
-2026-12-10. **Every figure and table, by stretch and by group, is in
-[`analysis/README.md`](analysis/README.md)**, with the status of the roof run, updated each morning.
+Two runs so far: on the roof for a few days, preceded by one night in the basement with no GPS signal. **More figures and tables in [`analysis/README.md`](analysis/README.md)**, with the status of the roof run, updated each morning.
 
 ### On the roof, GPS-locked
 
@@ -96,12 +108,12 @@ FLL day is done (17:00 PST Dec 15, 01:00Z Dec 16).
   temperature at tens of ppb per degree.
 - The TM-4 and the ZYT-Samsung are the quietest from 1 to 30 s, the Rb from 30 to 300 s; drift rules beyond.
 
-### Temperatures, and the sky over the roof
+### Temperatures, and the sun on the roof
 
 ![Temperatures on the roof for the whole run: the board's mean, five probes on the units, the outside air, and the sun on a flat surface below](analysis/roof_20261210/fig20_temps.png)
 
-- **The board swings 16-23 K a day** under its cover, from 8-11 °C before dawn to 27-32 °C in the afternoon.
-  The outside air at Brackett Field (KPOC) swings 9-14 K; the sun on the cover adds the rest.
+- **The setup swings 16-23 K a day** under its cover, which is in direct sun. It goes from 8-11 °C before dawn to 27-32 °C in the afternoon.
+  The outside air at Brackett Field (KPOC) swings 9-14 K.
 - The probes on the units follow the board: the Vectron cans run 13-17 K above it, the LBE-1421s about 5 K,
   the Rb's case 4 K and the ZYT-Samsung's top 1 K; the table is 2 K below.
 
@@ -141,16 +153,6 @@ Every unit's quirks, with the evidence: [`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md).
 The files in this repository are rev B. Rev A is the tag `GPSDO-PYNQ-Z2-revA` and
 [`hardware/GPSDO-PYNQ-Z2-revA.zip`](hardware/GPSDO-PYNQ-Z2-revA.zip).
 
-## How it works
-
-![Thirteen 10 MHz inputs each go through a squarer and a flip-flop clocked by one helper clock; the slow beats go to a counter in the FPGA](docs/images/readme_ddmtd.svg)
-
-- **A helper clock 1234.4 Hz away from 10 MHz** samples every input in a flip-flop.
-- **Each input comes out as a 1234.4 Hz beat** with the same phase, stretched 8101 times in time.
-- **A plain counter in the FPGA** times the beat edges. No carry chains, no calibration: one count is 12.34 ps.
-- **The helper is common to every channel**, so its own noise cancels when two channels are compared.
-- **Only slow beats cross to the FPGA.** The 10 MHz never leaves the board.
-
 ## What rev A got wrong
 
 | fault | on rev A | in rev B |
@@ -173,15 +175,6 @@ This was Jason's first board designed with an AI.
 - **The whole conversation is kept**: 46 rounds of prompts and answers, mistakes included, in
   [`docs/DESIGN_LOG.md`](docs/DESIGN_LOG.md).
 - **Three other models reviewed it** before the order: [`design_review/`](design_review/README.md).
-
-What it took to get a working board:
-
-| what went wrong | how it was found |
-|---|---|
-| A release with no ground planes and no mounting holes passed every check | looking at a render |
-| "0 violations" hid 598 errors | making the design-rule check ask more |
-| Part rotations for assembly were wrong for six rounds | JLCPCB's own placement preview, the only authority |
-| The synthesizer slipped while "locked" | the first real signals on the bench |
 
 | | dates | days |
 |---|---|---|
