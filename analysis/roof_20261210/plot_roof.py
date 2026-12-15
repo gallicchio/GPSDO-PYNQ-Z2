@@ -10,7 +10,7 @@ fig0  the lock-in: each unit's |frequency offset| from the TF, one point per 60 
       from power-on (22:35:50Z) to START, log scale.
 fig1  each unit's fractional frequency against the TF (unit 11), one point per 60 s chunk,
       from START, in its own panel and scale, about its median (in the title).  The TF's
-      panel shows the ZYT (12) and the TM-4 (8) against it.  Yellow: someone at the board.
+      panel shows the ZYT-Samsung (12) and the TM-4 (8) against it.  Yellow: someone at the board.
       Bottom: the thermometers, the outside air (KPOC, Brackett) and the sun on a flat surface
       (Open-Meteo shortwave).
 fig2  overlapping ADEV of each unit alone (three-cornered hat with the quietest pair of
@@ -64,7 +64,7 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": "#c3c2b7", "axes.labelcol
 SUNC = "#eda100"
 PST = dt.timezone(dt.timedelta(hours=-8), "PST")
 when = lambda t: [dt.datetime.fromtimestamp(float(x), PST) for x in np.atleast_1d(t)]
-PROBES = {"1C28": "ambient (table)", "3A28": "ZYT top", "0E28": "Vectron cans (2, 4)",
+PROBES = {"1C28": "ambient (table)", "3A28": "ZYT-Samsung top", "0E28": "Vectron cans (2, 4)",
           "3928": "LBE-1421s (3, 5)", "6B28": "Rb case (13)"}
 MAIN = next(s for s in R["sessions"] if s["name"] == R["main_session"])
 START = R["start"]
@@ -242,7 +242,7 @@ def fig_wander():
                     ax.plot(when(t[k]), -(y[k] - np.median(y[k])) * 1e9, ".", ms=1.6, color=COLOR[r],
                             label="TF minus %d" % r)
                 ax.legend(loc="lower left", fontsize=6.5, markerscale=5)
-                ax.set_title("11  %s\nagainst the ZYT (12) and the TM-4 (8)" % NAMES[11], fontsize=8)
+                ax.set_title("11  %s\nagainst the ZYT-Samsung (12) and the TM-4 (8)" % NAMES[11], fontsize=8)
             else:
                 t, y = pair_y(u, REF)
                 k = keep(t)
@@ -284,6 +284,9 @@ def fig_wander():
         axS.tick_params(labelsize=7)
     axT.set_ylabel("deg C")
     hh, ll = axT.get_legend_handles_labels()
+    # the legend in the traces' own order, top to bottom (Jason, 2026-12-14): each line's mean
+    k = sorted(range(len(hh)), key=lambda i: -np.nanmean(np.asarray(hh[i].get_ydata(), dtype=float)))
+    hh, ll = [hh[i] for i in k], [ll[i] for i in k]
     if ks.any():
         hh.append(Patch(color=SUNC, alpha=0.2)); ll.append("sun on a flat surface\n(W/m2, right scale)")
     hh.append(Patch(color=SHADE)); ll.append("not recorded")
@@ -395,7 +398,7 @@ HAT2_NOTE = "hat2, where the hat cannot\nseparate the unit: \u25bd upper bound, 
 
 SHORT = {1: "TM4313", 2: "PLL-GPSDO tape", 3: "LBE-1421 drone", 4: "PLL-GPSDO no tape",
          5: "LBE-1421 cart", 6: "Amazon", 7: "BG7TBL green+silver", 8: "TM-4", 9: "PLL-GPSDO black box",
-         10: "HP 10811B", 11: "TF-GNSSDO-10", 12: "ZYT", 13: "FE-5680A Rb"}
+         10: "HP 10811B", 11: "TF-GNSSDO-10", 12: "ZYT-Samsung", 13: "FE-5680A Rb"}
 HDEV_NOTE = ("dotted: the HP's ADEV.  HDEV ignores a linear\nfrequency drift, so the gap is its aging;"
              "\nfor the GPSDOs the two agree within ~30 %")
 # slope guides, (exponent, label): MDEV separates white PM (tau^-3/2) from flicker PM (tau^-1)
@@ -437,6 +440,14 @@ def draw_dev(ax, t, v, color, ls="-", lw=1.6, ms=2.2, label=None, zorder=3):
 
 
 THIN_KEY = ("thinner: tau > T/8 (few averages)", dict(color="#555555", lw=0.7))
+
+
+def tau_right(lo_hdev=False):
+    """The right end of a deviation plot: past the stretch's longest tau (a third of it), and at
+    least 2e4 s.  (It was fixed at 2e4 s, set for stretch a's 7 h, and hid stretch b's taus from
+    2e4 to 5.6e4 s.)"""
+    t = R["long"]["12-11"]["taus"]
+    return max(3e4 if lo_hdev else 2e4, 1.4 * max(t))
 
 
 def fig_dev_all(kind, fn, extra=None, title=None):
@@ -481,7 +492,7 @@ def fig_dev_all(kind, fn, extra=None, title=None):
         u = 13 if 13 in mk else max(mk, key=lambda q: len(marks[q][0]))
         curves["hat2"], texts["hat2"], colors["hat2"] = marks[u], HAT2_NOTE, MUTED
     ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlim(*((0.7, 3e4) if kind == "hdev" else (0.008, 2e4)))
+    ax.set_xlim(*((0.7, tau_right(True)) if kind == "hdev" else (0.008, tau_right())))
     ax.set_ylim(*YLIM[kind])
     grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
     ax.set_xlabel("tau (s)")
@@ -521,7 +532,7 @@ def fig_dev(kind, fn):
             devplot.draw_faint(ax, *faint_curve(u, kind), COLOR[u])
             draw_gap_marks(ax, u, kind, ms=5)
         ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlim(*((0.7, 3e4) if kind == "hdev" else (0.008, 2e4)))
+        ax.set_xlim(*((0.7, tau_right(True)) if kind == "hdev" else (0.008, tau_right())))
         ax.set_ylim(*YLIM[kind])
         grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
         if kind != "hdev":
@@ -735,7 +746,7 @@ def fig_time_error():
         room = False
         for u in us:
             if u == REF:
-                k, s, lab = "12-%d" % REF, -1.0, "11 TF minus 12 ZYT"
+                k, s, lab = "12-%d" % REF, -1.0, "11 TF minus 12 ZYT-Samsung"
             else:
                 k, s, lab = "%d-%d" % (u, REF), 1.0, label(u)
             c = R["long"].get(k)
@@ -895,7 +906,7 @@ def fig_hat_methods(kind, fn):
         for row in (0, 1):
             ax = axs[row, col]
             ax.set_xscale("log"); ax.set_yscale("log")
-            ax.set_xlim(0.008, 2e4)
+            ax.set_xlim(0.008, tau_right())
             if kind == "adev":
                 ax.set_ylim(1e-14, 1e-7)
             else:
@@ -960,7 +971,7 @@ LIKE_PAIRS = (("3-5", "3-5 LBE drone - cart", "-"), ("2-4", "2-4 PLL tape - no t
 def fig_coherence(fn):
     """Coherence as Lau, Pollarolo & Mena-Parra (2026, arXiv:2611.16023) define it in their Eq. 4: for a
     pair's unscaled phase x, |(1/T) integral exp(i 2 pi nu x) dt|, averaged over every window start, from
-    100 ms samples (theirs are 1 s), no trend removed.  Each unit against the ZYT, the quietest locked unit."""
+    100 ms samples (theirs are 1 s), no trend removed.  Each unit against the ZYT-Samsung, the quietest locked unit."""
     import labels
     fig, axs = plt.subplots(1, 3, figsize=(16, 6.0), dpi=130, sharey=True)
     pairs = []
@@ -997,14 +1008,14 @@ def fig_coherence(fn):
         ax.set_title(nname, loc="left", fontsize=10, color=INK)
         fig.tight_layout()
         labels.place(ax, curves, texts, colors, ranges={u: (0.2, 50.0) for u in curves})
-    axs[0].set_ylabel("amplitude lost against the ZYT, 1 - mean |<exp(i 2 pi nu x)>| over T")
-    fig.suptitle("How long each unit stays coherent with the ZYT, and like units with each other (black) (Eq. 4 of "
+    axs[0].set_ylabel("amplitude lost against the ZYT-Samsung, 1 - mean |<exp(i 2 pi nu x)>| over T")
+    fig.suptitle("How long each unit stays coherent with the ZYT-Samsung, and like units with each other (black) (Eq. 4 of "
                  "Lau et al. 2026: the pair's phase, 100 ms samples, no trend removed), on the roof: %s, %.1f h"
                  % (MSPAN, R["long"]["12-11"]["hours"]), x=0.01, ha="left", fontsize=10.5, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
     plt.close(fig)
-    out = ["longest integration with >= 99 %% mean coherence against the ZYT (s), %s, %.1f h"
+    out = ["longest integration with >= 99 %% mean coherence against the ZYT-Samsung (s), %s, %.1f h"
            % (MSPAN, R["long"]["12-11"]["hours"]),
            "%-26s %8s %8s %8s" % ("unit", "300 MHz", "500 MHz", "1.6 GHz")]
     for u, k in pairs:
@@ -1047,7 +1058,7 @@ def fig_free_vs_locked(fn):
         T, Y, W = full_series(u, "adev")
         ax.plot(T, Y, color=COLOR[u], lw=1.6, marker="o", ms=2.0, zorder=3)
         ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlim(0.008, 3e4)
+        ax.set_xlim(0.008, tau_right(True))
         ax.set_ylim(1e-14, 1e-7)
         grid(ax)
         ax.set_title("%d  %s" % (u, SHORT[u]),

@@ -77,16 +77,11 @@ KEY = None
 
 def one(fn):
     """_one(fn), cached under CACHE/sweep_<code hash>/<session>/ (a file's results never change)."""
-    import hashlib
-    import inspect
     import pickle
+    import codehash
     global KEY
-    if KEY is None:
-        h = hashlib.sha1((inspect.getsource(_one) + inspect.getsource(windows)).encode())
-        for m in (N, chunkio):
-            h.update(open(m.__file__, "rb").read())
-        h.update(repr((SWEEP, PARTNERS, COUNT)).encode())
-        KEY = "sweep_" + h.hexdigest()[:12]
+    if KEY is None:                      # comments and docstrings do not change it (codehash.py)
+        KEY = "sweep_" + codehash.key(_one, windows, N, chunkio, extra=(SWEEP, PARTNERS, COUNT))
     cf = os.path.join(CACHE, KEY, os.path.basename(os.path.dirname(fn)),
                       os.path.basename(fn) + ".%d.pkl" % os.stat(fn).st_size)
     try:

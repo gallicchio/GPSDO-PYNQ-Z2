@@ -40,8 +40,8 @@ STRETCHES = [   # tag, start, end (UTC; None: to the last chunk), what holds in 
     # first ~40 s (SETTINGS_TESTS.md, 2026-12-14), a burp kept out of the FLL stretch
     ("_c", "2026-12-14T00:02Z", "2026-12-15T00:00Z", "the LBE-1421 drone (3) in FLL"),
     ("_d", "2026-12-15T01:02Z", "2026-12-16T01:00Z", "the LBE-1421 cart (5) in FLL"),
-    ("_e", "2026-12-16T02:00Z", "2026-12-16T14:00Z", "the ZYT (12) in holdover"),
-    ("_f", "2026-12-16T14:00Z", None, "after the ZYT's holdover: split it at the next change"),
+    ("_e", "2026-12-16T02:00Z", "2026-12-16T14:00Z", "the ZYT-Samsung (12) in holdover"),
+    ("_f", "2026-12-16T14:00Z", None, "after the ZYT-Samsung's holdover: split it at the next change"),
 ]
 
 
@@ -112,6 +112,12 @@ def main():
             fails.append("peacc_test.py" + tag)
     if run(["lbe_fll.py"], out=os.devnull):                     # it writes lbe_fll.txt itself
         fails.append("lbe_fll.py")
+    # the top README's two roof figures (2026-12-14): the headline ADEV (each LBE-1421 from the
+    # stretch of its better mode: BEST in headline.py) and the whole run's temperatures and sun
+    if run(["headline.py"]):
+        fails.append("headline.py")
+    if run(["temps_fig.py"]):
+        fails.append("temps_fig.py")
     print("done; failed: %s" % (", ".join(fails) or "none"))
     return 1 if fails else 0
 

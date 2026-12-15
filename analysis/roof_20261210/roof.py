@@ -93,14 +93,10 @@ KEY = None                                  # set by the first chunk(): _cache_k
 
 
 def _cache_key():
-    """chunk()'s code and what it calls: a change to any of them invalidates the cache."""
-    import hashlib
-    import inspect
-    h = hashlib.sha1(inspect.getsource(_chunk).encode())
-    for m in (N, chunkio):
-        h.update(open(m.__file__, "rb").read())
-    h.update(repr((REFS, SHORT_TAUS, NFFT, CYCLE)).encode())
-    return h.hexdigest()[:12]
+    """chunk()'s code and what it calls: a change to any of them invalidates the cache.  Comments
+    and docstrings do not (codehash.py, 2026-12-14)."""
+    import codehash
+    return codehash.key(_chunk, N, chunkio, extra=(REFS, SHORT_TAUS, NFFT, CYCLE))
 
 
 def chunk(fn):

@@ -2,27 +2,27 @@ PEACC's clock test on the roof units.  Bhopi et al. (arXiv:2604.09859, section 2
 
 2026-12-11T11:40Z to 2026-12-14T00:00Z, 3586 chunks: 200 ms means less each second's mean (ps)
 pair                                                  sd   largest    seconds    >= 0.1 ns    >= 1.7 ns
-TM4313 - ZYT GPSDO 2019 (Samsung) BNC              343.4   25307.6     215164 2092 (0.972%) 112 (0.0521%)
-PLL-GPSDO BG7TBL tape - ZYT GPSDO 2019 (Samsun      24.3     214.1     215164 2045 (0.95%)       0 (0%)
-LBE-1421 drone - ZYT GPSDO 2019 (Samsung) BNC       60.1    2024.0     215164 52689 (24.5%) 2 (0.00093%)
-PLL-GPSDO BG7TBL no tape - ZYT GPSDO 2019 (Sam      38.7     338.0     215164 16026 (7.45%)       0 (0%)
-LBE-1421 cart - ZYT GPSDO 2019 (Samsung) BNC       108.1    1195.3     215164 66064 (30.7%)       0 (0%)
-Amazon knob screen - ZYT GPSDO 2019 (Samsung)      785.6   14601.8     215164 103022 (47.9%) 15671 (7.28%)
-BG7TBL GPSDO green+silver 2019 - ZYT GPSDO 201      28.1     109.4     215164  71 (0.033%)       0 (0%)
-Spectrum Instruments TM-4 - ZYT GPSDO 2019 (Sa      32.3     148.4     215164 18368 (8.54%)       0 (0%)
-PLL-GPSDO BG7TBL black box - ZYT GPSDO 2019 (S   44119.1  461893.8     215164 46569 (21.6%) 38116 (17.7%)
-HP 10811B - ZYT GPSDO 2019 (Samsung) BNC          1067.0    1769.2     215164 215164 (100%) 24551 (11.4%)
-TF-GNSSDO-10 IRIG-B - ZYT GPSDO 2019 (Samsung)       6.7      70.7     215164       0 (0%)       0 (0%)
-FE-5680A Rb - ZYT GPSDO 2019 (Samsung) BNC         518.0     775.3     215164 215164 (100%)       0 (0%)
+TM4313 - ZYT-Samsung GPSDO 2019 BNC                343.4   25307.6     215164 2092 (0.972%) 112 (0.0521%)
+PLL-GPSDO BG7TBL tape - ZYT-Samsung GPSDO 2019      24.3     214.1     215164 2045 (0.95%)       0 (0%)
+LBE-1421 drone - ZYT-Samsung GPSDO 2019 BNC         60.1    2024.0     215164 52689 (24.5%) 2 (0.00093%)
+PLL-GPSDO BG7TBL no tape - ZYT-Samsung GPSDO 2      38.7     338.0     215164 16026 (7.45%)       0 (0%)
+LBE-1421 cart - ZYT-Samsung GPSDO 2019 BNC         108.1    1195.3     215164 66064 (30.7%)       0 (0%)
+Amazon knob screen - ZYT-Samsung GPSDO 2019 BN     785.6   14601.8     215164 103022 (47.9%) 15671 (7.28%)
+BG7TBL GPSDO green+silver 2019 - ZYT-Samsung G      28.1     109.4     215164  71 (0.033%)       0 (0%)
+Spectrum Instruments TM-4 - ZYT-Samsung GPSDO       32.3     148.4     215164 18368 (8.54%)       0 (0%)
+PLL-GPSDO BG7TBL black box - ZYT-Samsung GPSDO   44119.1  461893.8     215164 46569 (21.6%) 38116 (17.7%)
+HP 10811B - ZYT-Samsung GPSDO 2019 BNC            1067.0    1769.2     215164 215164 (100%) 24551 (11.4%)
+TF-GNSSDO-10 IRIG-B - ZYT-Samsung GPSDO 2019 B       6.7      70.7     215164       0 (0%)       0 (0%)
+FE-5680A Rb - ZYT-Samsung GPSDO 2019 BNC           518.0     775.3     215164 215164 (100%)       0 (0%)
 LBE-1421 drone - LBE-1421 cart                     125.0    2106.7     215164 106610 (49.5%) 2 (0.00093%)
 PLL-GPSDO BG7TBL tape - PLL-GPSDO BG7TBL no ta      45.7     426.1     215164 26375 (12.3%)       0 (0%)
 
 For reference, not PEACC's metric: the largest excursion (peak to peak) of the 10 s phase means in 13 h windows sliding by 10 min, ns (best / median / worst window), roof_b.json
-Spectrum Instruments TM-4 - ZYT GPSDO 2019 (Sa     11.1     24.3     29.6
-TF-GNSSDO-10 IRIG-B - ZYT GPSDO 2019 (Samsung)     44.0     82.8    125.2
+Spectrum Instruments TM-4 - ZYT-Samsung GPSDO      11.1     24.3     29.6
+TF-GNSSDO-10 IRIG-B - ZYT-Samsung GPSDO 2019 B     44.0     82.8    125.2
 LBE-1421 drone - LBE-1421 cart                    297.9    624.9   1006.6
 PLL-GPSDO BG7TBL tape - PLL-GPSDO BG7TBL no ta    172.1    420.8    580.5
-LBE-1421 drone - ZYT GPSDO 2019 (Samsung) BNC     159.2    211.6    366.3
-LBE-1421 cart - ZYT GPSDO 2019 (Samsung) BNC      127.5    536.3    815.6
-BG7TBL GPSDO green+silver 2019 - ZYT GPSDO 201   3266.6   4050.0   4585.4
-TM4313 - ZYT GPSDO 2019 (Samsung) BNC              41.2    160.5   3465.6
+LBE-1421 drone - ZYT-Samsung GPSDO 2019 BNC       159.2    211.6    366.3
+LBE-1421 cart - ZYT-Samsung GPSDO 2019 BNC        127.5    536.3    815.6
+BG7TBL GPSDO green+silver 2019 - ZYT-Samsung G   3266.6   4050.0   4585.4
+TM4313 - ZYT-Samsung GPSDO 2019 BNC                41.2    160.5   3465.6

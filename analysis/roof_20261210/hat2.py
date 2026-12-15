@@ -1,7 +1,7 @@
 """The three-cornered hat with references chosen for GPS-steered units, and error bars.
 
 roof.py's first hat (hat_best) picks, at each tau, the two references whose own pair is the
-quietest.  On the roof those are usually GPSDOs (the ZYT, the TM-4, the TF), and every GPSDO
+quietest.  On the roof those are usually GPSDOs (the ZYT-Samsung, the TM-4, the TF), and every GPSDO
 follows the same satellites.  Write each GPSDO's phase as its own part g plus a part c that
 all of them share (satellite clocks and orbits, the ionosphere: the "common-view" part).  The
 hat's estimate is the covariance of the two pairs, cov(u - b, u - c'), and:
@@ -36,10 +36,21 @@ FREE = (10, 13)                                   # free-running: the HP 10811B 
 
 def edf(alpha, m, n, modified):
     """Greenhall's edf for overlapping (modified) Allan variance; allantools' simple formula
-    where Greenhall's has no case (tau near a third of the record, white PM)."""
+    where Greenhall's has no case (tau near a third of the record, white PM).
+
+    Beyond an eighth of the record (m > n/8) the noise type is not trusted: alpha_of reads it
+    from the curve's local slope, and out there the slope is mostly the estimate's own scatter
+    (a last point that drops reads as flicker PM, whose edf is 10-20 times the others').  There
+    the smallest edf over all the types is used, which is never more than alpha's own."""
     m, n = int(max(m, 1)), int(n)
     if n < 3 * m + 1:
         return 1.0
+    if 8 * m > n:
+        return min(_edf1(a, m, n, modified) for a in (alpha, -2, -1, 0, 1))
+    return _edf1(alpha, m, n, modified)
+
+
+def _edf1(alpha, m, n, modified):
     for a in (alpha, 1):
         try:
             v = float(AT.edf_greenhall(a, 2, m, n, overlapping=True, modified=modified))
