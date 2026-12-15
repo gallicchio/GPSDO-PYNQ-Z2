@@ -60,7 +60,7 @@ def main():
         return 0
     import pcbnew
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    pcbf = args[0] if args else os.path.join(ROOT, "GPSDO-PYNQ-Z2.kicad_pcb")
+    pcbf = args[0] if args else os.path.join(ROOT, "hardware", "GPSDO-PYNQ-Z2.kicad_pcb")
     D = json.load(open(os.path.join(ROOT, "build", "silk_owned.json")))
     ubox = {tuple(k.split("|")): v for k, v in D["ubox"].items()}
     mm = pcbnew.ToMM

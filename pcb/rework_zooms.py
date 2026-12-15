@@ -26,7 +26,7 @@ from PIL import Image, ImageDraw, ImageFont
 Image.MAX_IMAGE_PIXELS = None
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(HERE)
-BOARD = os.path.join(PROJ, 'GPSDO-PYNQ-Z2.kicad_pcb')
+BOARD = os.path.join(PROJ, 'hardware', 'GPSDO-PYNQ-Z2.kicad_pcb')
 OUT = os.path.join(PROJ, 'gateware', 'board', 'rework_img')
 W_MM, H_MM = 207.0, 180.0
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'

@@ -97,5 +97,5 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     refs = "--refs" in a
     a = [z for z in a if z != "--refs"]
-    render(os.path.join(os.path.dirname(HERE), "GPSDO-PYNQ-Z2.kicad_pcb"),
+    render(os.path.join(os.path.dirname(HERE), "hardware", "GPSDO-PYNQ-Z2.kicad_pcb"),
            a[0], *[float(z) for z in a[1:5]], show_refs=refs)

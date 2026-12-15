@@ -6,7 +6,8 @@
 /gateware/board_files/
 # JLCPCB's and EasyEDA's land patterns, cached by mfg/footprint_check.py: theirs, and fetched again when stale.
 /mfg/jlc_footprint_cache.json
-# the phone's originals of photos/ are in build/photos_revA/ (build/ is ignored below)
+# the phone's originals of the rev A photos are also in build/photos_revA/ (build/ is ignored below);
+# photos/.gitignore keeps the December 2026 originals out
 
 # ---- Tools' droppings
 __pycache__/
@@ -53,6 +54,9 @@ mfg/jlc_cache.json
 /*-drc.rpt
 /*-erc.rpt
 /filled-drc.rpt
+# 2026-12-14: the KiCad project moved into hardware/; those old reports went with it, to
+# hardware/checks/, still untracked.
+/hardware/checks/
 
 # Attachments generated FOR an LLM design review: board renders, sheet PDFs,
 # DRC dumps and a zone-filled copy of the board.  14 MB, all of it derived

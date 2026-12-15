@@ -7,7 +7,7 @@ import kigen, design as D
 from kigen import Sch, uuid_for
 import sheet_unit, sheets_rest
 
-OUT = os.path.abspath(os.path.join(HERE, ".."))
+OUT = os.path.abspath(os.path.join(HERE, "..", "hardware"))   # the KiCad project (2026-12-14: out of the top level)
 
 
 BOARD_SHEETS = [("power.kicad_sch", "Power", "power",

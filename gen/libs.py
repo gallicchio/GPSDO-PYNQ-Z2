@@ -20,7 +20,7 @@ def _sym_lib(outdir):
     body = "\n".join(ser(SYMS._flatten(l)) for l in PROJECT_SYMS)
     txt = ('(kicad_symbol_lib\n\t(version 20241209)\n\t(generator "gpsdo-pynq-z2")\n'
            '\t(generator_version "9.0")\n%s\n)\n' % body)
-    path = os.path.join(outdir, "library", "GPSDO-PYNQ-Z2.kicad_sym")
+    path = os.path.join(outdir, "lib", "GPSDO-PYNQ-Z2.kicad_sym")
     open(path, "w", encoding="utf-8").write(txt)
     return path
 
@@ -125,7 +125,7 @@ def _mounting(d):
 
 
 def _fp_lib(outdir):
-    d = os.path.join(outdir, "library", "GPSDO-PYNQ-Z2.pretty")
+    d = os.path.join(outdir, "lib", "GPSDO-PYNQ-Z2.pretty")
     if not os.path.isdir(d):
         os.makedirs(d)
     gfx = []
@@ -190,17 +190,17 @@ def _tables(outdir):
     open(os.path.join(outdir, "sym-lib-table"), "w", encoding="utf-8").write(
         '(sym_lib_table\n\t(version 7)\n'
         '\t(lib (name "GPSDO-PYNQ-Z2")(type "KiCad")'
-        '(uri "${KIPRJMOD}/library/GPSDO-PYNQ-Z2.kicad_sym")(options "")'
+        '(uri "${KIPRJMOD}/lib/GPSDO-PYNQ-Z2.kicad_sym")(options "")'
         '(descr "symbols drawn for this board"))\n)\n')
     open(os.path.join(outdir, "fp-lib-table"), "w", encoding="utf-8").write(
         '(fp_lib_table\n\t(version 7)\n'
         '\t(lib (name "GPSDO-PYNQ-Z2")(type "KiCad")'
-        '(uri "${KIPRJMOD}/library/GPSDO-PYNQ-Z2.pretty")(options "")'
+        '(uri "${KIPRJMOD}/lib/GPSDO-PYNQ-Z2.pretty")(options "")'
         '(descr "footprints drawn for this board"))\n)\n')
 
 
 def write(outdir):
-    lib = os.path.join(outdir, "library")
+    lib = os.path.join(outdir, "lib")
     if not os.path.isdir(lib):
         os.makedirs(lib)
     _sym_lib(outdir)
@@ -208,4 +208,4 @@ def write(outdir):
     _socket(_d)
     _mounting(_d)
     _tables(outdir)
-    return "library/, sym-lib-table, fp-lib-table"
+    return "lib/, sym-lib-table, fp-lib-table"

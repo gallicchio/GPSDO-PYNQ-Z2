@@ -213,5 +213,5 @@ def check(path, verbose=True):
 
 if __name__ == "__main__":
     p = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-        os.path.dirname(HERE), "GPSDO-PYNQ-Z2.kicad_pcb")
+        os.path.dirname(HERE), "hardware", "GPSDO-PYNQ-Z2.kicad_pcb")
     sys.exit(1 if check(p) else 0)

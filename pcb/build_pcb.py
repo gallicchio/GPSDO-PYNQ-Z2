@@ -57,7 +57,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "gen"))
 import kicad_env                                    # noqa: E402
 KFP = kicad_env.FOOTPRINTS                          # KiCad 10 (REVB item 14)
-LOCAL_FP = os.path.join(ROOT, "library", "GPSDO-PYNQ-Z2.pretty")
+LOCAL_FP = os.path.join(ROOT, "hardware", "lib", "GPSDO-PYNQ-Z2.pretty")
 
 LAYERS = [(0, "F.Cu", "signal"), (1, "In1.Cu", "signal"), (2, "In2.Cu", "signal"),
           (31, "B.Cu", "signal"), (32, "B.Adhes", "user", "B.Adhesive"),
@@ -3796,7 +3796,7 @@ def render():
 if __name__ == "__main__":
     txt, placed, bad = render()
     open(os.environ.get("OUTPCB",
-                        os.path.join(ROOT, "GPSDO-PYNQ-Z2.kicad_pcb")),
+                        os.path.join(ROOT, "hardware", "GPSDO-PYNQ-Z2.kicad_pcb")),
          "w", encoding="utf-8").write(txt)
     print("placed %d parts" % len(placed))
     if bad:

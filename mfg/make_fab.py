@@ -16,7 +16,7 @@ import bomdata, parts_map                                          # noqa: E402
 from sexp import parse, kids, kid, val                  # noqa: E402
 
 NAME = "GPSDO-PYNQ-Z2"
-PCB = os.path.join(ROOT, NAME + ".kicad_pcb")
+PCB = os.path.join(ROOT, "hardware", NAME + ".kicad_pcb")
 
 # Everything JLCPCB needs for a 4-layer board, in their order.
 GERBER_LAYERS = ("F.Cu,In1.Cu,In2.Cu,B.Cu,"

@@ -226,7 +226,7 @@ def draw():
     os.makedirs(FIG_DIR, exist_ok=True)
     png = os.path.join(ROOT, "build", "render_top.png")
     if "--no-render" not in sys.argv:
-        render(os.path.join(ROOT, NAME + ".kicad_pcb"), png)
+        render(os.path.join(ROOT, "hardware", NAME + ".kicad_pcb"), png)
     im = Image.open(png).convert("RGBA")
     # The board fills the render's OPAQUE area exactly (no part overhangs an
     # edge), so the edge box maps straight onto it.  "high" quality leaves a
@@ -313,4 +313,4 @@ if __name__ == "__main__":
     if "--draw" in sys.argv:
         sys.exit(draw())
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    sys.exit(check(args[0] if args else os.path.join(ROOT, NAME + ".kicad_pcb")))
+    sys.exit(check(args[0] if args else os.path.join(ROOT, "hardware", NAME + ".kicad_pcb")))

@@ -31,8 +31,8 @@ sys.path.insert(0, HERE)
 from sexp import parse, kids, kid, val          # noqa: E402
 import parts_map                                # noqa: E402
 
-PCB = os.path.join(ROOT, "GPSDO-PYNQ-Z2.kicad_pcb")
-SCH = os.path.join(ROOT, "GPSDO-PYNQ-Z2.kicad_sch")
+PCB = os.path.join(ROOT, "hardware", "GPSDO-PYNQ-Z2.kicad_pcb")
+SCH = os.path.join(ROOT, "hardware", "GPSDO-PYNQ-Z2.kicad_sch")
 
 
 def _kicad_cli():

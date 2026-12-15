@@ -269,5 +269,5 @@ def main(paths):
 if __name__ == "__main__":
     import glob
     args = sys.argv[1:] or sorted(glob.glob(os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "..", "*.kicad_sch")))
+        os.path.dirname(os.path.abspath(__file__)), "..", "hardware", "*.kicad_sch")))
     sys.exit(1 if main(args) else 0)

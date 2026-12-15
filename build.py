@@ -39,19 +39,20 @@ import argparse, os, shutil, subprocess, sys, time, glob
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 NAME = "GPSDO-PYNQ-Z2"
+HW = os.path.join(ROOT, "hardware")     # the KiCad project (2026-12-14: out of the top level)
 BUILD = os.path.join(ROOT, "build")
 NETLIST = os.path.join(BUILD, "netlist.net")
 
 # Everything below is REGENERATED.  --clean removes exactly this list.
 PRODUCTS = [
-    "*.kicad_sch", NAME + ".kicad_pcb", NAME + ".kicad_pro",
-    "sym-lib-table", "fp-lib-table", "library", "build",
-    "mfg/release", "mfg/_netlist.net", "fp-info-cache", "HANDBOOK.md",
+    "hardware/*.kicad_sch", "hardware/" + NAME + ".kicad_pcb", "hardware/" + NAME + ".kicad_pro",
+    "hardware/sym-lib-table", "hardware/fp-lib-table", "hardware/lib", "build",
+    "mfg/release", "mfg/_netlist.net", "hardware/fp-info-cache", "HANDBOOK.md",
     "docs/handbook",
 ]
 # ...and this is what is NOT a product, listed so the distinction is explicit.
 SOURCES = ["gen/*.py", "pcb/*.py", "mfg/*.py (except release/)", "build.py",
-           "datasheets/", "mechanical/", NAME + ".kicad_prl (KiCad's own UI state)"]
+           "datasheets/", "mechanical/", "hardware/" + NAME + ".kicad_prl (KiCad's own UI state)"]
 
 
 sys.path.insert(0, os.path.join(ROOT, "gen"))
@@ -120,20 +121,20 @@ def main():
     # REVB item 14: save every sheet in KiCad 10's own format, so that opening
     # the project in KiCad 10 rewrites nothing (the generator writes the
     # KiCad 9 dialect it was written against; KiCad converts it losslessly).
-    for sch in sorted(glob.glob(os.path.join(ROOT, "*.kicad_sch"))):
+    for sch in sorted(glob.glob(os.path.join(HW, "*.kicad_sch"))):
         run(cli() + ["sch", "upgrade", sch])
     s.done(out.strip().replace("\n", "; ") + "; sheets saved in KiCad 10's format")
 
     s = Step("2/7  netlist and ERC  <- kicad-cli")
-    run(cli() + ["sch", "export", "netlist", "-o", NETLIST, NAME + ".kicad_sch"])
+    run(cli() + ["sch", "export", "netlist", "-o", NETLIST, os.path.join(HW, NAME + ".kicad_sch")])
     erc = run(cli() + ["sch", "erc", "--severity-error", "--exit-code-violations",
-                       "-o", os.path.join(BUILD, "erc.rpt"), NAME + ".kicad_sch"])
+                       "-o", os.path.join(BUILD, "erc.rpt"), os.path.join(HW, NAME + ".kicad_sch")])
     s.done("netlist written; ERC %s"
            % [l for l in erc.splitlines() if "violation" in l.lower()][0].strip())
 
     s = Step("3/7  schematic checks  <- gen/check*.py")
     msgs = []
-    for script, args in (("gen/check.py", sorted(glob.glob(os.path.join(ROOT, "*.kicad_sch")))),
+    for script, args in (("gen/check.py", sorted(glob.glob(os.path.join(HW, "*.kicad_sch")))),
                          ("gen/check_netlist.py", [NETLIST]),
                          ("gen/check_paths.py", [NETLIST]),
                          ("gen/check_overlap.py", [])):
@@ -162,13 +163,13 @@ def main():
     # box, checked again on the file actually written (build_pcb.py already
     # refuses to write one that fails; this reads it back independently).
     keep.append(run([sys.executable, "pcb/check_silk_boxes.py",
-                     os.path.join(ROOT, NAME + ".kicad_pcb")]).strip().splitlines()[-1])
+                     os.path.join(HW, NAME + ".kicad_pcb")]).strip().splitlines()[-1])
     # Rev B (2026-10-10): EVERY text on F.SilkS, owned or not, against the
     # unit boxes, with KiCad's own text boxes.  The in-tile heaters had no
     # home, so the check above never saw their designators land in the next
     # unit's box.  `python3 pcb/check_unit_labels.py --stamps DIR` draws it.
     o = run(kicad_env.kicad_python() + ["pcb/check_unit_labels.py",
-                                        os.path.join(ROOT, NAME + ".kicad_pcb")], ok=(0, 1))
+                                        os.path.join(HW, NAME + ".kicad_pcb")], ok=(0, 1))
     keep += [l for l in o.splitlines() if l.startswith(("unit labels:", "UNIT LABEL:"))]
     s.done("\n    ".join(l.strip() for l in keep))
     if any(l.startswith("UNIT LABEL:") for l in keep):
@@ -176,8 +177,8 @@ def main():
 
     if not a.no_drc:
         s = Step("5/7  DRC, and the zones poured INTO the board")
-        pcb = os.path.join(ROOT, NAME + ".kicad_pcb")
-        pro = os.path.join(ROOT, NAME + ".kicad_pro")
+        pcb = os.path.join(HW, NAME + ".kicad_pcb")
+        pro = os.path.join(HW, NAME + ".kicad_pro")
         # ROUND 29.  The pours used to be written into a COPY, build/filled,
         # and the board this repository ships kept its zones unfilled -- so
         # opening it showed a board with no ground plane and a ratsnest of
@@ -259,7 +260,7 @@ def main():
     # nearer it than any other of its kind.  The check reads the written board
     # with KiCad's own text boxes; the pictures need PIL and kicad-cli.
     o = run(kicad_env.kicad_python() + ["gen/handbook_figs.py", "--check",
-                                        os.path.join(ROOT, NAME + ".kicad_pcb")], ok=(0, 1))
+                                        os.path.join(HW, NAME + ".kicad_pcb")], ok=(0, 1))
     bad = [l for l in o.splitlines() if l.startswith("WRONG")]
     figline = [l for l in o.splitlines() if l.startswith("handbook figures:")]
     if bad or not figline or " 0 not beside" not in figline[0]:

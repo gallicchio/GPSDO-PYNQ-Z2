@@ -74,7 +74,7 @@ import time
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PCB = os.path.join(os.path.dirname(HERE), "GPSDO-PYNQ-Z2.kicad_pcb")      # this board
+PCB = os.path.join(os.path.dirname(HERE), "hardware", "GPSDO-PYNQ-Z2.kicad_pcb")      # this board
 # Copied from ECP5-2ADC-2DAC/mfg/footprint_check.py on 2026-10-09 for rev B's
 # release (as ECP5 copies jlc_api.py from here); only PCB and the BOM name differ.
 
