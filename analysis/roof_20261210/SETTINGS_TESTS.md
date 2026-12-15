@@ -3,7 +3,7 @@
 Jason allowed three settings changes on 2026-12-11, each to be put back when done:
 
 - an LBE-1421 switched from PLL to FLL, then the other for just as long;
-- the ZYT put into holdover by command, then recovered;
+- the ZYT-Samsung put into holdover by command, then recovered;
 - the TM-4's timing mode changed, then changed back.
 
 He also asked that the analysis never mix data across a change, if the change makes a real
@@ -43,7 +43,7 @@ difference or a burp.
     - **If it says 3:** it surveys at every power-up. Store it as it is.
     - **If it says 1:** send `#07,0` (Dynamic) before it is packed. A label on the unit could
       say how to survey it at a fixed site (`#07,3`, about 3 h).
-- **The ZYT:** Locked, TFOM 0-1, FFOM 0 ("PLL stabilized"), EFC about +50.5 %.
+- **The ZYT-Samsung:** Locked, TFOM 0-1, FFOM 0 ("PLL stabilized"), EFC about +50.5 %.
 
 ## The rule: no data mixed across a change
 
@@ -52,7 +52,7 @@ difference or a burp.
 - **After each change, a settling window belongs to no segment.** It lasts at least 2 h, and
   longer if needed, until the unit's 15-minute frequency against the TF is back inside the spread
   of its untouched segment. The window is shown only as the transient itself (the burp).
-- **The other units are not touched, but the references are.** The ZYT (12) and the TM-4 (8) are
+- **The other units are not touched, but the references are.** The ZYT-Samsung (12) and the TM-4 (8) are
   two of the hat's references (11, 12, 8, 13). While either is under test, or settling, it leaves
   the reference list. The TF (11) is never changed.
 - **One test at a time.** No two units are under test at the same time, so there is always a
@@ -71,7 +71,7 @@ test that day.
 | Untouched | 2026-12-10 23:40 | | 72 h | every unit locked; the paper's main 13-unit record |
 | LBE drone (3) in FLL | 2026-12-14 00:00 | 2026-12-15 00:00 | 24 h | the cart (5) stays in PLL as the control |
 | LBE cart (5) in FLL | 2026-12-15 01:00 | 2026-12-16 01:00 | 24 h | the drone (3) back in PLL; the 1 h gap keeps the two transients apart |
-| ZYT (12) in holdover | 2026-12-16 02:00 | 2026-12-16 14:00 | 12 h | the night's cooling (18:00-06:00 local); then the recovery |
+| ZYT-Samsung (12) in holdover | 2026-12-16 02:00 | 2026-12-16 14:00 | 12 h | the night's cooling (18:00-06:00 local); then the recovery |
 | TM-4 (8) to Static for the roof week | 2026-12-11 06:53 | end of the week: stored in Auto Survey only if it re-surveys at every power-up, else Dynamic | | Auto Survey (~2.8 h), then Static by itself. The TM-4's record splits here: Dynamic before, Static from 2 h after the switch. It leaves the hat's references until then. A 24 h Dynamic test may come later. |
 
 24 h windows let each LBE see a whole day's temperature cycle. Windows of the same length, at the
@@ -94,7 +94,7 @@ undoes them.
 - **Not changed:**
   - The LBE-1421s: their NMEA passes through Leo Bodnar's own processor, and the PLL/FLL tests
     are coming.
-  - The TM-4, the ZYT and the TF: no NMEA on their ports.
+  - The TM-4, the ZYT-Samsung and the TF: no NMEA on their ports.
   - UBX TIM-TP, the u-blox PPS's sawtooth correction, would be the most useful binary message
     for the paper. It puts binary bytes in the BG7TBL's stream, so it waits for Jason.
 - **Result (2026-12-11 10:00Z, `nmea_check.py` → `nmea_check.txt`, `fig10_nmea_check.png`):**
@@ -126,7 +126,7 @@ Everything goes through `gateware/board/pynq_ssh.sh`. Each change also gets a
     PLL explicitly. The setting is read again after any power cycle.
   - A transient timer on the PYNQ sends PLL again an hour after each restore. That is harmless
     if the unit is already in PLL, and it covers a dropped tunnel.
-- **ZYT, holdover:**
+- **ZYT-Samsung, holdover:**
   - `SYNChronization:HOLDover:INITiate`, then `SYNChronization:HOLDover:RECovery:INITiate`.
     These are the mnemonics from the unit's own `HELP` (`zyt-gpsdo-samsung-control.py`).
   - They are written to its port from a second, write-only handle. The serial logger keeps its
@@ -139,7 +139,7 @@ Everything goes through `gateware/board/pynq_ssh.sh`. Each change also gets a
   - `#07,3` starts Auto Survey: 10,000 positions averaged, about 3 h, and then the unit
     switches itself to Static.
   - `#07,0` restores Dynamic. Each is acknowledged by `#50,1`; check `#57` afterwards.
-  - Both are written to its port the same way as the ZYT's, so the logger records the
+  - Both are written to its port the same way as the ZYT-Samsung's, so the logger records the
     acknowledgement.
   - Everything the TM-4 is told goes to its NVRAM. Auto Survey overwrites the stored position
     with the roof's, and the position it held before is lost.
@@ -163,7 +163,7 @@ Everything goes through `gateware/board/pynq_ssh.sh`. Each change also gets a
 | 2026-12-11 07:34:01 | BG7TBL g+s (7) | `$PUBX,40,GRS,0,0,0,0,0,0*5D` (GRS off: NAV-SVINFO carries the same residuals); UBX CFG-MSG on UART1: TIM-TP and NAV-CLOCK every second, NAV-SVINFO, MON-HW and MON-TXBUF every 10 s (RAM only) | five ACK-ACKs; every frame type at its rate, no checksum failures. The port carries 663 of 960 bytes/s, as before; all NMEA still every second. Undo: the same CFG-MSG frames with rate 0, and `$PUBX,40,GRS,0,1,0,0,0,0*5C` |
 | 2026-12-11 07:37:44 | LB Mini (no channel) | `lbmini_ubx_log.py` started on the PYNQ: it asks for the Mini's UBX stream as the vendor's program does (NAV-SAT and NAV-CLOCK every 20 solutions, NAV-PVT every 10) and logs it to `lbmini/`. `lb_read.py` now skips a unit it cannot open (the Mini) | stream logged; the LBE-1421s are still read every 20 s. The Mini's firmware rewrites its own CFG-TP5 when the stream starts (an ACK-ACK); it is not measured on any channel |
 | 2026-12-11 07:43:36 | LB Mini | logger paused 07:43:32-07:43:45; read-only UBX polls MON-VER, CFG-TMODE2, CFG-TMODE3, TIM-SVIN, CFG-NAV5, CFG-TP5, CFG-GNSS | u-blox M8, SPG 3.01. TMODE2 and TMODE3 NAKed, TIM-SVIN unanswered: no timing mode. dynModel 1 (undocumented), timepulse 97.6 kHz |
-| 2026-12-11 09:39:39 | TM-4 (8) | nothing sent: the Auto Survey ended by itself | `#57` 3 → 1 (Static) at 09:39:39.417, 10,001.6 s after `#07,3`: the manual's 10,000 positions. Still `#61,1`, `#80,9`, `#65,0,0,0`. Held position (`#76`): 3406.3947 N, 11742.7183 W, 368.7 m; 0.66 m from the ZYT's survey horizontally, 5.5 m high (its Dynamic mean was 1.6 m off and 13 m high). `#76` now reports fix flag 0, 0 satellites, HDOP 0. The TM-4 rejoins REFS from 11:40Z, 2 h after Static |
+| 2026-12-11 09:39:39 | TM-4 (8) | nothing sent: the Auto Survey ended by itself | `#57` 3 → 1 (Static) at 09:39:39.417, 10,001.6 s after `#07,3`: the manual's 10,000 positions. Still `#61,1`, `#80,9`, `#65,0,0,0`. Held position (`#76`): 3406.3947 N, 11742.7183 W, 368.7 m; 0.66 m from the ZYT-Samsung's survey horizontally, 5.5 m high (its Dynamic mean was 1.6 m off and 13 m high). `#76` now reports fix flag 0, 0 satellites, HDOP 0. The TM-4 rejoins REFS from 11:40Z, 2 h after Static |
 | 2026-12-11 10:14:35 | TM4313 (1) | **undo**: `$PCAS03,1,1,1,1,1,1,1,1,0,0,,,0,0,,,,0*32` (GLL and VTG back, GST off: as it came) | GLL and VTG back, GST gone. Why: after 8.5 locked hours with no event, the TM4313 had two after the 07:16Z change, both on the hour. **09:00:00Z**: its receiver's NMEA stalled 1.8-2.6 s and lost two epochs (the BG7's, read by the same logger, stayed on time), and its 10 MHz was kicked: +0.20, -1.13, +0.68, +0.23 ppb in four chunks, net phase back within a few ns. **10:00Z**: its PPS stopped for about 95 s (chunks 673-674: 625 and 600 PPS rows, against 660-671) and its 10 MHz swung -52.5, +33.1, +4.6, +0.6, -1.5 ppb in five chunks (about 3 µs of phase out and back), settling within ±0.1 ppb by 10:05Z, while its GGA kept fix 1 with 15 satellites and arrived on time. 07:00Z and 08:00Z were clean. The 10 MHz check (`nmea_check.txt`) shows no change in its noise otherwise: ADEV 1 s 7.6-8.4e-12 and 10 s 2e-11 in every half-hour but 09:00-09:30. Whether GST (a per-second error statistic the receiver must compute) caused the stalls is not proven: the hours after the undo will tell. **TM4313 data 07:15:38-10:14:35Z is its own segment** |
 | 2026-12-11 10:43 | TM4313 (1) | nothing sent | **A third event, with the original messages:** chunks 716-718 (to 10:45:38Z): beat edges +7, +21, -17 against the others, PPS rows 600 and 626; GGA fix 1, 15-16 satellites, position steady, after a 3.5 s output stall at 10:43:05-17. **So the extra messages were not the cause.** The receiver's 1.5-5 s output stalls are not new either: many an hour all night since 23:11Z (up to 20 an hour 00-03Z) with no oscillator event. What is new from 09:00Z is the oscillator's response (09:00, 10:00, 10:43). Cause not known; the TM4313 stays as it came, and its events are marked in the data |
 | 2026-12-14 00:00:00.249 | LBE-1421 drone (3) | **test 1 starts**: PLL → FLL. `sudo env LB_KEEP_DETACHED=1 python3 ~/gpsdo-dmtd/lb/lb_usb.py --serial 0C7BB80E50E2 --pll-mode fll` (first try, reply by 00:00:08Z) | `FLL mode: True`; PLL locked, GPS locked, antenna OK; outputs as before (OUT1 PPS, OUT2 10 MHz, normal drive). `lb_status.txt` at 00:00:17Z: drone `fll_enabled True`, cart (5) `fll_enabled False`. The cart is the control and was not touched. **Stretch b ends and stretch c begins here.** The restore is armed on the PYNQ itself (`lb_restore_pll.sh`, transient timers `lb-drone-pll-restore` at 2026-12-15 00:00:00Z and `lb-drone-pll-backstop` at 00:30Z, logging to `lb_restore_log.txt`), so it does not depend on the tunnel |

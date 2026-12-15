@@ -27,7 +27,7 @@ and `DroneSDR/GPSDO-comparison/GPSDO-PCB-Test-Setup.md`.
    - smooth against stepped steering;
    - the loop's time constant, from the ADEV knee and from the ratio of locked to free-run
      TDEV;
-   - for the ZYT, its EFC against the measured frequency.
+   - for the ZYT-Samsung, its EFC against the measured frequency.
 5. **Time to lock and to stabilize.** For each unit, time from power-on to its first fix,
    to its own lock flags, and to the time when the measured phase settles. Then: how long
    after "locked" before it is fit to fly.
@@ -54,7 +54,7 @@ tonight, `roof_<date>` on the roof.
 | FIFO health: events, heartbeats, sequence gaps, `FIFO_DROPS`, largest read; drain gaps over 100 ms | always | the same chunks (`fifo_stats`, `stalls`); the log line |
 | Every pps edge on P1-P12, on the beats' own counter and the PS clock | always | the same chunks (`p<n>`) |
 | Helper counter against PS counter | 1 s | the same chunks (`live`) |
-| Every unit's serial output, timestamped (NMEA incl. GSV/C/N0; TM-4 broadcast #80/#61/#64/#65/#59/#76/#69...; the ZYT box's 4 s poll of its UCCM: EFC %, TINT, TFOM/FFOM, alarms, survey, tracking table) | as sent | `serial_<UTC>/<unit>_<hour>.log(.bz2)` |
+| Every unit's serial output, timestamped (NMEA incl. GSV/C/N0; TM-4 broadcast #80/#61/#64/#65/#59/#76/#69...; the ZYT-Samsung box's 4 s poll of its UCCM: EFC %, TINT, TFOM/FFOM, alarms, survey, tracking table) | as sent | `serial_<UTC>/<unit>_<hour>.log(.bz2)` |
 | TF-GNSSDO `clock` / `gnss` / `uptime` | 10 s / 30 s / 10 min | `tf_gnssdo_*.log` |
 | FE-5680A `S` | 10 min | `fe5680a_rb_*.log` |
 | LBE-1421 HID: gps_lock, pll_locked, antenna_ok | 20 s | `lb_status.txt` |
@@ -63,8 +63,8 @@ tonight, `roof_<date>` on the roof.
 | Supervisor events (starts, bringups, restarts) | as they happen | `events.txt` |
 | **Hand events** (power, antennas, cables, touches, fan, tent) | as they happen | `notes.txt` (`gateware/board/gpsdo_note.sh 'text'` on bell) |
 
-- **Nothing is sent to the ZYT, the TM-4 or the NMEA units.**
-  - The ZYT box's own controller already polls everything, and a write could collide with
+- **Nothing is sent to the ZYT-Samsung, the TM-4 or the NMEA units.**
+  - The ZYT-Samsung box's own controller already polls everything, and a write could collide with
     it.
   - TM-4 commands can reach its NVRAM.
 - **The queries, and their cadences, are in `gateware/board/week_queries.sh`.** It is re-read
@@ -145,10 +145,10 @@ From the passive logs, the manuals and the control scripts (2026-12-10):
 | 9 black box | LEDs only (serial jack not connected) | no | no |
 | 10 HP 10811B | free-running | - | - |
 | 11 TF-GNSSDO | `clock` state | `gnss` satellites, quality | no |
-| 12 ZYT (UCCM) | Master/Unlock, Normal/ALARM, 1PPS valid | TFOM, FFOM, TINT (ns) | **EFC %, every 4 s** |
+| 12 ZYT-Samsung (UCCM) | Master/Unlock, Normal/ALARM, 1PPS valid | TFOM, FFOM, TINT (ns) | **EFC %, every 4 s** |
 | 13 FE-5680A | hardware pin only | no | no |
 
-- **Only the ZYT gives numbers a flight rule could use:** Master, FFOM 0, TFOM ≤ 1,
+- **Only the ZYT-Samsung gives numbers a flight rule could use:** Master, FFOM 0, TFOM ≤ 1,
   |TINT| < 10 ns.
 - **The LBE-1421, the drone unit, gives only lock bits.** This week has to measure the
   minimum time after `gps_lock` before it is fit to fly.
@@ -186,7 +186,7 @@ before this recorder.
 - **Shade:** the tent, with airflow. Probe 1C28 stays on shaded ambient.
 - **Probes:**
   - one probe on the antenna cable run (~6 ps/C per 30 m of LMR-240, outside every loop);
-  - keep the Rb case, the ZYT, the Vectron cans and the LBEs.
+  - keep the Rb case, the ZYT-Samsung, the Vectron cans and the LBEs.
 - **Antennas:** every GPSDO has its own, so their GNSS noise is independent and the hat sees
   each unit whole.
   - Write down which antenna is on which unit, and where each sits, when setting up.
@@ -206,8 +206,8 @@ before this recorder.
   - (The plan's "groups of three" was for switching units on one by one with the board
     running. It is not needed here.)
 - The recorder starts ~3-6 min after power-on, and no unit locks that fast (~12 min for the
-  TM-4 and the ZYT on the sky day).
-  - Lock times are counted from the noted power-on time. The ZYT, the TM-4 and the TF also
+  TM-4 and the ZYT-Samsung on the sky day).
+  - Lock times are counted from the noted power-on time. The ZYT-Samsung, the TM-4 and the TF also
     report their own uptime.
   - Every unit's frequency is measured against the others from the recorder's start. The
     Rb and the HP warm up too, so the first ~30 min have no settled anchor. If the Rb and

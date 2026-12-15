@@ -52,7 +52,7 @@ with serial numbers, probes and dated notes.
 | 9 | PLL-GPSDO BG7TBL black box | yes, not coherent with its 10 MHz | none |
 | 10 | HP 10811B OCXO (no GPS) | none | none |
 | 11 | TF-GNSSDO-10 | yes | `clock` every 10 s, `gnss` every 30 s (115200 console) |
-| 12 | ZYT GPSDO 2019 (Samsung UCCM) | yes | its own box's polling, logged passively (57600); never send to it |
+| 12 | ZYT-Samsung GPSDO 2019 (UCCM) | yes | its own box's polling, logged passively (57600); never send to it |
 | 13 | FE-5680A rubidium (no PPS input; free-running) | none | `S` every 10 min (9600) |
 
 All channels are terminated in 50 Ω. Each unit has its own GPS antenna; none is shared.
@@ -81,7 +81,7 @@ In the basement they see no satellites.
   replaced, and at 19:41Z the supervisor was restarted (the recorder kept running, the same
   process).
 - **Temperatures.** `temps.txt` holds the board's eight sensors and five probes (ambient on
-  the table, the ZYT's top, the Vectron cans of units 2 and 4, the LBE-1421s, the Rb's
+  the table, the ZYT-Samsung's top, the Vectron cans of units 2 and 4, the LBE-1421s, the Rb's
   case), every 60 s.
 
 ## The sessions

@@ -11,7 +11,7 @@ the longest unbroken session there (the v1.2 FIFO session from 07:50Z), unless g
 
 Every quantity is a PAIR, unit u minus reference r (night.py's pair(): input time, timed
 by the core's timestamps, 10 ms bins with centroids), r in REFS = 13 (FE-5680A Rb), 8 (TM-4),
-11 (TF-GNSSDO-10), 12 (ZYT).  Then the three-cornered hat splits each pair's variance: at
+11 (TF-GNSSDO-10), 12 (ZYT-Samsung).  Then the three-cornered hat splits each pair's variance: at
 each tau (or frequency) the hat uses the two references, other than the unit, whose own
 pair is the quietest there, so a reference that drifts at long tau is not used there.
 

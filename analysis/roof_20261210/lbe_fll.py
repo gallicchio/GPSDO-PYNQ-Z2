@@ -8,7 +8,7 @@ stretch b (both in PLL), c (the drone in FLL, the cart in PLL) and d (the cart i
 in PLL). The other unit in each stretch is the control: if its windows match its own PLL days,
 the day itself was ordinary.
 
-Also the TM-4 against the ZYT (8-12), untouched in every stretch: its quirk, noisier by day than by
+Also the TM-4 against the ZYT-Samsung (8-12), untouched in every stretch: its quirk, noisier by day than by
 night (GPSDO_QUIRKS.md), from the same windows.
 
 Reads roof_b.json, roof_c.json and roof_d.json (whichever exist) with roof.load; uses each pair's
@@ -26,7 +26,7 @@ sys.path.insert(0, HERE)
 import roof  # noqa: E402
 
 PAIRS = (("3-11", "LBE drone (3) against the TF"), ("5-11", "LBE cart (5) against the TF"),
-         ("8-12", "TM-4 (8) against the ZYT, untouched (its day/night quirk)"))
+         ("8-12", "TM-4 (8) against the ZYT-Samsung, untouched (its day/night quirk)"))
 STRETCHES = (("b", "both PLL"), ("c", "drone FLL"), ("d", "cart FLL"))
 TAUS = (20.0, 100.0)
 WIN_H = 3

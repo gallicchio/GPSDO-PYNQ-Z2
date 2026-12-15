@@ -1,5 +1,5 @@
 """The TM4313 (1) across its three Dec 11 loop jumps (10:00Z, 10:43Z, 11:02Z): did its 10 MHz come back
-whole cycles late, as after the Dec 12 one?  Its phase against the TF (11) and the ZYT (12), and the ZYT
+whole cycles late, as after the Dec 12 one?  Its phase against the TF (11) and the ZYT-Samsung (12), and the ZYT-Samsung
 against the TF as a control, from roof.py's cached chunks: 1 s means joined chunk to chunk (each chunk's
 whole-cycle offset continues the last 10 s line), then 4-minute means at fixed times, and the worst joins.
 

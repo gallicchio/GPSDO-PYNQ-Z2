@@ -186,7 +186,7 @@ def plot():
     E = np.array(R["edges_ps"])
     mid = np.r_[0.3, np.sqrt(E[1:-1] * E[2:])]
     SLOT = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6b5bd2"]
-    names = {11: "TF-GNSSDO-10", 12: "ZYT", 8: "TM-4", 3: "LBE-1421 drone", 5: "LBE-1421 cart",
+    names = {11: "TF-GNSSDO-10", 12: "ZYT-Samsung", 8: "TM-4", 3: "LBE-1421 drone", 5: "LBE-1421 cart",
              1: "TM4313", 6: "Amazon"}
     fig, axs = plt.subplots(1, 2, figsize=(13, 4.8), dpi=130, sharex=True)
     for ax, kind, title in ((axs[0], "tr", "per transition (0.1 s windows)"),
@@ -222,13 +222,13 @@ def plot():
                 **box)
     axs[0].set_ylim(top=13.35)                          # room for the notes above the data
     axs[1].set_ylim(top=5.15)
-    axs[0].text(0.98, 0.97, "ZYT, TM-4: 2.6 and 3.1 ps more,\nthe same at every offset", transform=axs[0].transAxes,
+    axs[0].text(0.98, 0.97, "ZYT-Samsung, TM-4: 2.6 and 3.1 ps more,\nthe same at every offset", transform=axs[0].transAxes,
                 ha="right", va="top", **box)
     axs[1].text(0.02, 0.97, "what to take from it: from ~0.1 to ~3 ns apart the noise rises by\nabout 1.9 ps (in "
                 "quadrature): once the two beat edges are over ~1 us\napart, the helper's fast noise stops cancelling. "
                 "So a roof pair's\nfloor at 10 ms is up to ~20 % above the bench's (pairs within\n0.3 ns). Nothing "
                 "changes from 1 min to 1 h.", transform=axs[1].transAxes, ha="left", va="top", **box)
-    axs[1].text(0.98, 0.03, "TM-4, TM4313: 1.5-1.9 ps more at every offset, so not\nthe offset; the ZYT's extra "
+    axs[1].text(0.98, 0.03, "TM-4, TM4313: 1.5-1.9 ps more at every offset, so not\nthe offset; the ZYT-Samsung's extra "
                 "averages away in 10 ms bins", transform=axs[1].transAxes, ha="right", va="bottom", **box)
     for ax in axs:
         ax.set_xlabel("|phase offset| between the two inputs (ps)\nunit 7 runs 7e-11 low (its pre-2020 firmware), so it "

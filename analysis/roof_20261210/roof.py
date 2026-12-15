@@ -17,14 +17,14 @@ roof.json) names the output, for a later stretch of the run: roof_b.json is 11:4
 TM-4's survey and the TM4313's messages put back (plot it with ROOF_JSON=roof_b.json).
 
 Changes from baseline.py: REFS starts with the TF (11), the analysis's reference on the roof,
-then the ZYT (12), the TM-4 (8) and the Rb (13, free-running).  CAUTION: the locked GPSDOs all
+then the ZYT-Samsung (12), the TM-4 (8) and the Rb (13, free-running).  CAUTION: the locked GPSDOs all
 follow GPS, so at long tau their noise is not independent and the three-cornered hat, which
 assumes it is, can underestimate it there.  The Rb is the one independent reference.
 
 hat2 (2026-12-11, hat2.py): REFS gained the HP 10811B (10), the second free-running unit;
 the first hat (hat_best) keeps the four references it was published with (OLD_REFS).  After
 it, every pair goes onto one 100 ms grid, the HP's and the Rb's linear frequency drift is
-removed (estimated against the TF, the ZYT and the TM-4), and the hat is redone two ways with
+removed (estimated against the TF, the ZYT-Samsung and the TM-4), and the hat is redone two ways with
 Greenhall-edf error bars: "own" (the quietest references, GPSDOs allowed: what differs from
 unit to unit) and "total" (a GPSDO against both free-running references: against true time).
 cov(u - 13, b - 10) over GPSDO pairs gives the GPS part they all share.  Plotted as
@@ -276,7 +276,7 @@ def main():
     spec = importlib.util.spec_from_file_location("cab", cf[-1])
     cab = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cab)
-    names = {str(u): cab.BEAT_NAMES[u - 1] for u in range(1, 14)}
+    names = {str(u): display_name(cab.BEAT_NAMES[u - 1]) for u in range(1, 14)}
 
     res = dict(made=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), run=os.path.abspath(run),
                names=names, main_session=main_s, bad=bad, refs=list(REFS),
@@ -357,7 +357,7 @@ def main():
             y_mean=float(q[1]) * 1e-12, drift_per_day=float(2 * q[0]) * 1e-12 * 86400)
         T_main = span
     # like units against each other (SimpleClock's B - C): the difference of their pairs against the
-    # ZYT on one 100 ms grid; kept apart in res["like"] so that nothing built on REFS sees them
+    # ZYT-Samsung on one 100 ms grid; kept apart in res["like"] so that nothing built on REFS sees them
     res["like"] = {}
     for a, b in LIKE:
         ka, kb = "%d-12" % a, "%d-12" % b
@@ -440,10 +440,18 @@ def trim(res):
     return res
 
 
+def display_name(v):
+    """A unit's name as the plots and tables give it.  The run's cabling snapshot says "ZYT GPSDO 2019
+    (Samsung) BNC"; Jason, 2026-12-14: "ZYT-Samsung", as ZYT only boxes the Samsung (UCCM) board that
+    does the work, and boxes many other things."""
+    return v.replace("ZYT GPSDO 2019 (Samsung)", "ZYT-Samsung GPSDO 2019")
+
+
 def load(path):
     """Read a JSON that main() wrote, undoing trim(): every pair gets its t10 back, the long pairs
-    their x10_resid_ps, and each chunk its session name."""
+    their x10_resid_ps, and each chunk its session name.  The names get display_name()."""
     res = json.load(open(path))
+    res["names"] = {k: display_name(v) for k, v in res.get("names", {}).items()}
     grid = res.get("grid10")
     for part in ("long", "like"):
         for d in res.get(part, {}).values():

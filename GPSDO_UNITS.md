@@ -36,7 +36,7 @@ answer two questions, separately:
 | 9 | PLL-GPSDO BG7TBL black box | BG7TBL PLL-GPSDO, boxed ("made by Bg7tbl PLL-GPSDO GPS tame disciplined clock") | 2021-05-11 | AliExpress, HamRadioshop Store | $85.39 | $93.14 |
 | 10 | HP 10811B | HP/Agilent 10811B 10 MHz oven crystal oscillator (no GPS: free-running) | 2026-08-24 | eBay, besttestus ("Tested!") | $103.20 | $113.26 |
 | 11 | TF-GNSSDO-10 IRIG-B module | "GPSDO GPS Disciplined Oscillator NTP Server TF-GNSSDO-10 IRIG-B", with OCXO and antenna | 2022-12-14 | AliExpress, Shenzhen Boss Digital Electronic Co. | $261.15 | $299.39 (incl. GST and delivery) |
-| 12 | ZYT GPSDO 2019 (Samsung) BNC | ZYT GPSDO-3: a Samsung STP 2878 LF (UCCM) GPSDO board in a box with an LCD (e) | 2019-07-24 | eBay, zyt_gps | $240.00 | $240.00 |
+| 12 | ZYT-Samsung GPSDO 2019 BNC | ZYT GPSDO-3: a Samsung STP 2878 LF (UCCM) GPSDO board in a box with an LCD (e) | 2019-07-24 | eBay, zyt_gps | $240.00 | $240.00 |
 | 13 | FE-5680A Rb | FEI FE-5680A rubidium frequency standard (no GPS: free-running) | 2019-07-15 | eBay, biotech-8866 | $110.00 | $118.00 |
 
 Notes:
@@ -53,7 +53,7 @@ Notes:
     "Y-style" cable $10.00, AC adapter $10.00, premium magnetic mobile GPS antenna $88.00, TM-4
     breakout board $35.00.
   - Subtotal $1,623.00, sales tax $146.07, total $1,769.07.
-- (e) **ZYT:** one box. The listing gives it one 10 MHz sine output, two 10 MHz LVTTL/CMOS outputs
+- (e) **ZYT-Samsung:** one box. The listing gives it one 10 MHz sine output, two 10 MHz LVTTL/CMOS outputs
   and a 1 PPS. The bench notes list its BNC output (square, on channel 12) and its SMA output (sine,
   not connected) as two rows because the RFSoC tests in DroneSDR `GPSDO-comparison` treated the two
   outputs as separate units. Physically they are one unit.
@@ -74,7 +74,7 @@ gave Hz at 10 MHz. "Measured" values are from our own bench notes, 2026-12-09 an
 | 9 | PLL-GPSDO BG7TBL black box | OCXO? (not opened) | GPS (NMEA) | 11.7-12.9 V, ≤ 5 W | BNC, sine, 6 dBm ± 2 dB | BNC, 3.3 V p-p. Without a fix it is NOT coherent with the 10 MHz (measured) | RS-232 on a 3.5 mm jack: GPS NMEA, 9600 | as the boards: p-p 0.03 Hz (3e-9), mean 0.0001 Hz (1e-11), ALM > 0.1 Hz; 138 × 25 × 65 mm |
 | 10 | HP 10811B | Quartz oven oscillator (single oven) | none | 11.0-13.5 V oscillator (30 mA) + 20-30 V oven (≈ 2 W steady) | SMB, sine, 0.55 V rms into 50 Ω (spec); measured 1.56 V p-p | none | none | Manual: aging < 5e-10 per day after 24 h warm-up, < 1e-7 per year. Temperature < 2.5e-9 over 0-71 °C. Within 5e-9 of final 10 min after turn-on. Harmonics < −25 dBc |
 | 11 | TF-GNSSDO-10 IRIG-B module | OCXO (per the listing title) | BeiDou, GPS, GLONASS, Galileo, QZSS (listing); our firmware reports GPS + BeiDou + GLONASS | 12 V | SMA, sine; measured 2.2 V p-p into 50 Ω | SMA, 3.3 V, 100 ms; coherent with the 10 MHz (measured) | 115200 8N1 console; Ethernet (NTP); IRIG-B | no listing saved; firmware 1.0.4 (Nov 2022) |
-| 12 | ZYT GPSDO 2019 (Samsung) | OCXO, in a Samsung STP 2878 LF (UCCM-LPK) GPSDO board | GPS | 10-24 V, typically 12 V / 1 A | 10 MHz sine (SMA) and two LVTTL/CMOS (one on the BNC used here); measured 1.5 V p-p into 50 Ω | yes; coherent with the 10 MHz (measured) | 57600 8N1, Samsung UCCM SCPI console | Seller: "full tested by Agilent 53220A with ex-ref from Trimble"; 5 V antenna |
+| 12 | ZYT-Samsung GPSDO 2019 | OCXO, in a Samsung STP 2878 LF (UCCM-LPK) GPSDO board | GPS | 10-24 V, typically 12 V / 1 A | 10 MHz sine (SMA) and two LVTTL/CMOS (one on the BNC used here); measured 1.5 V p-p into 50 Ω | yes; coherent with the 10 MHz (measured) | 57600 8N1, Samsung UCCM SCPI console | Seller: "full tested by Agilent 53220A with ex-ref from Trimble"; 5 V antenna |
 | 13 | FE-5680A Rb | rubidium | none | 15-18 V, 11 W steady (27 W peak) | BNC, sine, ≥ 0.5 V rms into 50 Ω; measured 720 mV p-p | 1 µs pulse, only at 2^23 Hz output | RS-232, 9600: set or read the frequency | From a published unit's data (the FEI datasheet is not saved): 1.4e-11/√τ (1-100 s); drift 2e-11 per day, 2e-9 per year; ± 3e-10 over −5 to 50 °C; phase noise −100 / −125 / −145 dBc/Hz at 10 Hz / 100 Hz / 1 kHz; lock in < 5 min at 25 °C |
 
 ## GNSS receivers, antennas and serial commands (roof, 2026-12-11)
@@ -93,11 +93,11 @@ sheet.
 | 8 | Spectrum Instruments TM-4 | twelve-channel GPS L1 C/A timing receiver (manual); firmware `T28F2A.OBJ`, `NEWEPPSD10A.HEX` (its `#66`) | manual; `#66` | the large white cone antenna bought with it | `#07` (timing mode), acknowledged `#50,1`. **Since 2026-12-11 06:52Z: Auto Survey, then Static** (NVRAM) |
 | 9 | PLL-GPSDO BG7TBL black box | not identified | | small generic magnetic | not logged |
 | 11 | TF-GNSSDO-10 IRIG-B module | not named by its console; uses GPS + BeiDou | `product` → TF-GNSSDO-10; `fw` → 1.0.4, built Nov 12 2022 | small generic magnetic | queries only: `product`, `fw`, `clock`, `gnss`, `uptime` |
-| 12 | ZYT GPSDO 2019 (Samsung) | GPS, inside the Samsung UCCM-LPK (firmware 1.0.0.2-02). It holds its own surveyed position (`MODE fixed`) | `*IDN?` and `SYST:STAT?` in its own 4 s loop | the white UFO-shaped antenna | Nothing sent; its loop prints PRN, elevation, azimuth and C/N0 for each satellite |
+| 12 | ZYT-Samsung GPSDO 2019 | GPS, inside the Samsung UCCM-LPK (firmware 1.0.0.2-02). It holds its own surveyed position (`MODE fixed`) | `*IDN?` and `SYST:STAT?` in its own 4 s loop | the white UFO-shaped antenna | Nothing sent; its loop prints PRN, elevation, azimuth and C/N0 for each satellite |
 | (none) | LB Mini (not on a channel) | **u-blox M8, standard firmware** (ROM CORE 3.01, SPG 3.01, protocol 18), GPS + GLONASS + SBAS + QZSS. No timing mode: CFG-TMODE2 and TMODE3 are NAKed, TIM-SVIN unanswered. Dynamic model 1, which u-blox does not document (we never set it). Its position is held, not surveyed: over 8.5 min, latitude and longitude did not move by 1 cm, the height moved 4 cm, and hAcc/vAcc stayed 14/15 mm. Its TIMEPULSE is a 97.6 kHz square wave, kept with or without a fix: the Si5328's input | MON-VER and CFG polls through the Mini's UBX wrapper (2026-12-11) | the small antenna that came with it (Leo Bodnar logo) | HID feature report 0 read. **Since 2026-12-11 07:37Z its UBX stream is logged** (`lbmini_ubx_log.py`, DroneSDR): NAV-PVT every second, NAV-SAT and NAV-CLOCK every 2 s |
 | 10, 13 | HP 10811B, FE-5680A Rb | none | | none | Rb: `S` (status word) |
 
-Antennas differ, so C/N0 does not compare like with like across receivers. The ZYT's C/N0 runs
+Antennas differ, so C/N0 does not compare like with like across receivers. The ZYT-Samsung's C/N0 runs
 about 4 dB above the others at every elevation, which probably owes more to its antenna than to
 its receiver.
 
@@ -111,7 +111,7 @@ upper limits. This is one cold start, not yet the planned power-cycle tests.
 | Ch | Unit | Locked by (UTC) | Minutes from power-on |
 |---|---|---|---|
 | 1 | TM4313 | ≤ 22:47 | ≤ 11 |
-| 12 | ZYT GPSDO 2019 (Samsung) | ≤ 22:47 | ≤ 11 |
+| 12 | ZYT-Samsung GPSDO 2019 | ≤ 22:47 | ≤ 11 |
 | 7 | BG7TBL GPSDO green+silver 2019 | 22:48 | 12 |
 | 8 | Spectrum Instruments TM-4 | 22:59 (its own "phase lock achieved" at 23:07) | 23 (31) |
 | 3 | LBE-1421 drone | 23:00 | 24 |

@@ -17,13 +17,13 @@ The cabling is gateware/driver/cabling.py (copied into the run directory at its 
 
 Everything is a PAIR, unit u minus unit r, as input time (xcheck.pair_series): the
 helper's wander cancels, and dx/dt = y_u - y_r (u fast -> x rises).  Every unit is paired
-with four references, r = 13 (FE-5680A Rb), 8 (TM-4), 11 (TF-GNSSDO-10) and 12 (ZYT), so
+with four references, r = 13 (FE-5680A Rb), 8 (TM-4), 11 (TF-GNSSDO-10) and 12 (ZYT-Samsung), so
 the three-cornered hat can split a pair's variance between its two units:
 
     var_u = (var_ub + var_uc - var_bc) / 2
 
 with references b, c the quietest pair for the data set: 8 and 11 (the TM-4 and the TF)
-up to hours, 13 and 12 (the Rb and the ZYT) for the 5-minute points, where the TM-4 and
+up to hours, 13 and 12 (the Rb and the ZYT-Samsung) for the 5-minute points, where the TM-4 and
 the TF drift and the hat could not see a unit quieter than them.  A reference itself
 uses the other reference and a spare (13, or 8 for the 5-minute points).
 
@@ -71,7 +71,7 @@ UNWRAP_OK = 10e3                    # ps: a phase step misfit above this is not 
 SHORT_TAUS = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0)
 NFFT_SHORT, NFFT_LONG = 2048, 32768
 LONG300_TAUS = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100)
-PROBES = {"1C28": "ambient (table)", "3A28": "ZYT top", "0E28": "Vectron cans (2, 4)",
+PROBES = {"1C28": "ambient (table)", "3A28": "ZYT-Samsung top", "0E28": "Vectron cans (2, 4)",
           "3928": "LBE-1421s (3, 5)", "6B28": "Rb case (13)"}
 
 

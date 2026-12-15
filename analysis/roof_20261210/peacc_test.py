@@ -16,7 +16,7 @@ The same for our pairs, from roof.py's cached chunks (100 ms means of each pair'
 sd, the largest |value|, and how many seconds reach 0.1 ns and 1.7 ns.  A frequency offset between
 the two units adds a ramp within each second (1 ppb: +-0.4 ns at the ends of a second of 200 ms
 means), which is what PEACC's mean subtraction leaves in.
-Pairs: every unit against the ZYT (12), the ZYT against the TF, and the two pairs of like units
+Pairs: every unit against the ZYT-Samsung (12), the ZYT-Samsung against the TF, and the two pairs of like units
 (3 - 5 and 2 - 4: the nearest to PEACC's two Furunos).  Ours have separate antennas.
 Also, for reference (not PEACC's metric): the largest excursion of the 10 s phase means over 13 h
 windows, from the stretch's roof JSON (roof_b.json by default).

@@ -10,8 +10,8 @@ roof's cabling (2026-12-10 00:30Z on).  A unit's PPS is checked only if most of 
 the reference's second (within 1 ms): not in the basement, where nothing had GPS.
 
 For each chunk (60 s) and each unit it records:
-- PPS (inputs P1-P9, P11, P12): pulses against the reference PPS (the ZYT's, P12; the TF's, P11,
-  where the ZYT's is short), the median offset to the reference, and the largest departure
+- PPS (inputs P1-P9, P11, P12): pulses against the reference PPS (the ZYT-Samsung's, P12; the TF's, P11,
+  where the ZYT-Samsung's is short), the median offset to the reference, and the largest departure
   from that median.  A unit whose PPS stops shows missing pulses; one that comes back off time
   shows a departure.
 - 10 MHz (channels 1-13): its beat edges, intervals under half the median (chatter, or the
@@ -50,7 +50,7 @@ RUN = sys.argv[1] if len(sys.argv) > 1 else REPO + "/gateware/board/gpsdo_units_
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "unit_events")
 NAMES = {1: "TM4313", 2: "PLL-GPSDO tape", 3: "LBE-1421 drone", 4: "PLL-GPSDO no tape",
          5: "LBE-1421 cart", 6: "Amazon knob screen", 7: "BG7TBL green+silver", 8: "TM-4",
-         9: "PLL-GPSDO black box", 10: "HP 10811B", 11: "TF-GNSSDO-10", 12: "ZYT (Samsung)",
+         9: "PLL-GPSDO black box", 10: "HP 10811B", 11: "TF-GNSSDO-10", 12: "ZYT-Samsung",
          13: "FE-5680A Rb"}
 PPS_UNITS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12)
 

@@ -11,7 +11,7 @@ Frequencies are against the FE-5680A Rb, whose own absolute offset is unknown.
 | Unit | ADEV 1 s | 10 s | 100 s | TDEV 10 s | 100 s | 1000 s | drift vs Rb /day |
 |---|---|---|---|---|---|---|---|
 | 8 TM-4 | 2.1e-12 | **5.9e-13** | 1.3e-12 | **2.7 ps** | 72 ps | 6.2 ns | -1.4e-9 |
-| 12 ZYT (Samsung UCCM) | 1.3e-12 | 8.7e-13 | **5.2e-13** | 4.3 ps | -- | 4.0 ns | -0.4e-9 |
+| 12 ZYT-Samsung (UCCM) | 1.3e-12 | 8.7e-13 | **5.2e-13** | 4.3 ps | -- | 4.0 ns | -0.4e-9 |
 | 13 FE-5680A Rb | 5.8e-12 | 1.6e-12 | 1.0e-12 | 6.6 ps | **53 ps** | **3.8 ns** | (reference) |
 | 11 TF-GNSSDO-10 | 1.8e-12 | 2.5e-12 | 4.4e-12 | 13 ps | 213 ps | 7.2 ns | +1.0e-9 |
 | 1 TM4313 | 3.3e-12 | 3.3e-12 | 3.9e-12 | 16 ps | 189 ps | 4.8 ns | -0.8e-9 |
@@ -24,7 +24,7 @@ Frequencies are against the FE-5680A Rb, whose own absolute offset is unknown.
 | 5 LBE-1421 cart | 3.8e-11 | 8.5e-11 | 5.6e-10 | 0.47 ns | 31 ns | 1.0 us | |
 
 Unit 9 is left out: its chunk joins are ambiguous, and its frequency swings 1.6 ppm
-periodically (not understood). The ZYT's hat has no estimate at 100 s; its pairs there are
+periodically (not understood). The ZYT-Samsung's hat has no estimate at 100 s; its pairs there are
 quieter than the hat can separate.
 
 ## Conclusions
@@ -52,19 +52,19 @@ quieter than the hat can separate.
    - A drone's temperature changes far more than that in flight. The discipline loop has to
      absorb it, and its time constant decides how much phase the drone loses. Measure that on
      the roof, and in a temperature chamber.
-3. **The best free-running references here are the TM-4 and the ZYT for 1-30 s, and the Rb from
+3. **The best free-running references here are the TM-4 and the ZYT-Samsung for 1-30 s, and the Rb from
    30 s to about 300 s.**
-   - TM-4 and ZYT: ADEV 6-9e-13 at 10 s, TDEV ~3-4 ps.
+   - TM-4 and ZYT-Samsung: ADEV 6-9e-13 at 10 s, TDEV ~3-4 ps.
    - The Rb's flicker floor is ~9e-13 at 100 s.
    - Beyond ~300 s every lab unit rises as tau¹: drift, not noise.
-     - The drifts are 0.4-1.4 ppb/day for the TM-4, ZYT, TM4313 and TF.
+     - The drifts are 0.4-1.4 ppb/day for the TM-4, ZYT-Samsung, TM4313 and TF.
      - The HP is 3.5 ppb/day, still retracing after its oven was off.
      - Unit 7 is 7.2 ppb/day.
    - (The overlapping ADEV here removes no drift. A Hadamard deviation would show the noise
      under the drift at 1000 s and beyond: a next step.)
 4. **Holdover sets how long a GPS outage a unit can ride through.**
    - Over 13.7 h, with the offset and a linear drift removed, even the best lab units' time error
-     wanders by ±130 ns (ZYT, rms 48 ns) to ±600 ns (TF, rms 220 ns) (figure 5). Most of it is the
+     wanders by ±130 ns (ZYT-Samsung, rms 48 ns) to ±600 ns (TF, rms 220 ns) (figure 5). Most of it is the
      curve of their settling (figure 1), which a quadratic would take out; in holdover it is
      real error all the same.
    - The drone candidates wander by ±50-250 µs (rms 19-81 µs).
@@ -74,7 +74,7 @@ quieter than the hat can separate.
    - The drone candidates rise above the floor from ~50 ms.
    - The grey line was measured with 10 ms bins. Right of the dotted line, the curves come from
      100 ms means, which pass less white phase noise, so there the grey line overstates the
-     floor. That is why the TM-4 and the ZYT can sit under it at 1 s.
+     floor. That is why the TM-4 and the ZYT-Samsung can sit under it at 1 s.
    - The calibration after the roof (one source into all 13 channels) will measure the floor
      the same way as the units.
 6. **The system ran unattended.**

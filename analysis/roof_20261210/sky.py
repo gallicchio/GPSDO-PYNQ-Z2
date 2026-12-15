@@ -5,13 +5,13 @@
                                #    fig9_gnss_time.png, and a summary
 
 Positions: GGA from the TM4313, the BG7TBL green+silver and both LBE-1421s; the TM-4's #76; the
-TF-GNSSDO's `gnss` answers (week_queries.sh); the ZYT's GPS:POS? (its surveyed, fixed position).
-Satellites (PRN, elevation, azimuth, C/N0): GSV from the four NMEA units, and the ZYT's own
+TF-GNSSDO's `gnss` answers (week_queries.sh); the ZYT-Samsung's GPS:POS? (its surveyed, fixed position).
+Satellites (PRN, elevation, azimuth, C/N0): GSV from the four NMEA units, and the ZYT-Samsung's own
 SYST:STAT? table (every ~4 s).  The PLL-GPSDO boards and the Amazon unit are not logged.
 
 Heights are ellipsoidal where the receiver gives its geoid separation (GGA's MSL + separation).
 The TF gives only MSL: the -32.1 m separation the u-blox units report here is added.  The
-TM4313 reports a separation of 0, the ZYT a "MSL" height and the TM-4 none: theirs are taken as
+TM4313 reports a separation of 0, the ZYT-Samsung a "MSL" height and the TM-4 none: theirs are taken as
 given (all three sit within metres of the ellipsoidal heights, so they are ellipsoidal).
 """
 import bz2
@@ -42,14 +42,14 @@ KEEP_S = 30                                     # sky samples: one per satellite
 
 SLOT = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]
 INK, MUTED, GRID = "#0b0b0b", "#898781", "#e1e0d9"
-# (log name, channel, label, colour); the ZYT's position is fixed, drawn as a black cross
+# (log name, channel, label, colour); the ZYT-Samsung's position is fixed, drawn as a black cross
 UNITS = [("tm4313", 1, "TM4313", SLOT[0]),
          ("lbe1421_drone", 3, "LBE-1421 drone", SLOT[1]),
          ("lbe1421_cart", 5, "LBE-1421 cart", SLOT[2]),
          ("bg7tbl_green_silver", 7, "BG7TBL green+silver", SLOT[3]),
          ("tm4", 8, "TM-4", SLOT[4]),
          ("tf_gnssdo", 11, "TF-GNSSDO-10", SLOT[5]),
-         ("zyt_samsung_bnc", 12, "ZYT (its fixed survey)", INK),
+         ("zyt_samsung_bnc", 12, "ZYT-Samsung (its fixed survey)", INK),
          ("lbmini", 0, "LB Mini (no channel; from 07:37Z)", "#5b5a55")]
 SKY_UNITS = ["zyt_samsung_bnc", "tm4313", "bg7tbl_green_silver", "lbe1421_drone", "lbe1421_cart", "lbmini"]
 SKY_COL = [INK, SLOT[0], SLOT[3], SLOT[1], SLOT[2], "#5b5a55"]
@@ -305,7 +305,7 @@ def fig_positions(D):
         e, n = enu(p[:, 1], p[:, 2], lat0, lon0)
         h = p[:, 3]
         if name == "zyt_samsung_bnc":
-            ax.plot([0], [0], "+", color=INK, ms=13, mew=1.8, zorder=5, label="12  ZYT: its fixed survey (origin)")
+            ax.plot([0], [0], "+", color=INK, ms=13, mew=1.8, zorder=5, label="12  ZYT-Samsung: its fixed survey (origin)")
             rows.append((ch, lab, col, 0.0, 0.0, 0.0, 0.0, float(np.median(h)), 0.0, len(p), 0, 0.0))
             H.append((ch, lab, col, np.array([np.median(h)]), float(np.median(h)), 0.0))
             continue
@@ -341,7 +341,7 @@ def fig_positions(D):
     ax.axhline(0, color=GRID, lw=0.8, zorder=0)
     ax.axvline(0, color=GRID, lw=0.8, zorder=0)
     grid(ax)
-    ax.set_xlabel("east of the ZYT's surveyed position (m)")
+    ax.set_xlabel("east of the ZYT-Samsung's surveyed position (m)")
     ax.set_ylabel("north (m)")
     ax.set_title("Where each receiver puts its antenna.  Small dots: hourly means.  Ellipse: one standard error\n"
                  "of the mean position, from the scatter of the hourly means (not of the 1 s fixes, which are\n"
@@ -366,7 +366,7 @@ def fig_positions(D):
     grid(axh)
     axh.set_ylabel("height above the WGS84 ellipsoid (m)")
     axh.set_title("Height: mean ± its standard error (from the hourly means),\nand the hourly means (dots).  "
-                  "TF: MSL with the u-blox units'\n-32.1 m geoid separation added; TM4313, TM-4, ZYT and the\n"
+                  "TF: MSL with the u-blox units'\n-32.1 m geoid separation added; TM4313, TM-4, ZYT-Samsung and the\n"
                   "LB Mini as reported.", loc="left", fontsize=9)
     fig.tight_layout()
     fig.savefig(os.path.join(HERE, "fig6_positions.png"), dpi=130, bbox_inches="tight")
@@ -529,7 +529,7 @@ def fig_time(D):
         t, v = minute_means(d["top4"], 600)
         if len(t):
             axs[2].plot(when(t), v, color=col, lw=lw)
-    axs[0].set_ylabel("satellites used\n(ZYT: tracked)")
+    axs[0].set_ylabel("satellites used\n(ZYT-Samsung: tracked)")
     axs[1].set_ylabel("HDOP")
     axs[1].set_yscale("log")
     axs[1].set_yticks([0.5, 0.7, 1, 2, 3, 5])
@@ -564,7 +564,7 @@ def main():
         print("%-22s positions %6d  sky samples %6d  nsat %6d  top4 %6d" % (
             n, len(d["pos"]), len(d["sky"]), len(d["nsat"]), len(d["top4"])))
     rows, origin = fig_positions(D)
-    print("\norigin (ZYT fixed survey): %.7f %.7f h %.2f m" % origin)
+    print("\norigin (ZYT-Samsung fixed survey): %.7f %.7f h %.2f m" % origin)
     print("mean position (of the hourly means) and its standard error (sd of the hourly means / sqrt(hours));")
     print("rms: the 1 s fixes' horizontal scatter about their mean")
     print("%-3s %-24s %8s %8s %8s %8s %8s %6s %6s %6s" % ("ch", "unit", "E m", "N m", "se E", "se N", "h m", "se h",

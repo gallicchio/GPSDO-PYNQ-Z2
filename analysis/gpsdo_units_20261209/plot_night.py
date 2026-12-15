@@ -150,7 +150,7 @@ def fig_wander():
     b = np.array(T["board"])
     ax.plot(when(b[:, 0]), b[:, 1] - b[0, 1], color=INK, lw=1.2,
             label="board, mean of 8 (%.1f C at start)" % b[0, 1])
-    for i, (pid, what) in enumerate((("1C28", "ambient (table)"), ("3A28", "ZYT top"),
+    for i, (pid, what) in enumerate((("1C28", "ambient (table)"), ("3A28", "ZYT-Samsung top"),
                                      ("0E28", "Vectron cans (2, 4)"), ("3928", "LBE-1421s (3, 5)"),
                                      ("6B28", "Rb case"))):
         p = np.array(T["probes"].get(pid, []))

@@ -115,7 +115,7 @@ not needed: every pair cancels the helper, and the board's floor is measured on 
 | 7 | LB Mini Precision | 1.20 Vpp CMOS | ~600 | 50R | P7 |
 | 8 | BG7TBL GPSDO green+silver 2019 | 2.60 Vpp sine (4.2 open) | 82 | **50R first** | P8 |
 | 9 | TM4313 | 2.00 Vpp sine | 63 | 50R | P9 |
-| 10 | ZYT GPSDO (Samsung UCCM) | 1.50 Vpp sine | 47 | 50R | P10 |
+| 10 | ZYT-Samsung GPSDO (UCCM) | 1.50 Vpp sine | 47 | 50R | P10 |
 | 11 | TF-GNSSDO-10 IRIG-B | 2.20 Vpp sine (4.3 open) | 69 | **50R first** | P11 |
 | 12 | FE-5680A rubidium | 1.56 Vpp sine | 49 | 50R | P12 (if it has one) |
 | 13 | HP 10811B | ~1.5 Vpp sine | ~49 | 50R | none |

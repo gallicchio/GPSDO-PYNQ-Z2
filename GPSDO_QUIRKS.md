@@ -50,7 +50,7 @@ baseline (2026-12-10, 816 chunks).
 | 9 PLL-GPSDO black box | resets itself in daylight on the roof (29 times Dec 10-11, ~10 more on Dec 12, 9 on Dec 13, all 09:40-16:30 PST); with no GPS, its frequency sweeps 1.6 ppm with a 27 min period | measured | drop each reset and the 30 min after; drop its basement data |
 | 10 HP 10811B | ~2.4-2.8 edges per beat on its channel; still settling after power-on | measured | needs its own deglitch; remove its drift |
 | 11 TF-GNSSDO-10 | none in the scan; its receiver navigates, and its 10 MHz follows its reported height at about -1/c | measured | the time-error reference; see "Height into time" |
-| 12 ZYT | 2.6 ps extra jitter per transition on its channel (fig. 14), gone by 1 s | measured | the frequency reference |
+| 12 ZYT-Samsung | 2.6 ps extra jitter per transition on its channel (fig. 14), gone by 1 s | measured | the frequency reference |
 | 13 FE-5680A Rb | 5-10 % extra edges, more when cold | measured | its own deglitch |
 | 1, 3, 11 (and 5, 7) | height into time: units whose receivers navigate (position not held) move their 10 MHz by about -1/c (-3.3 ns/m) with their reported height, within an hour; the LBE cart's position is filtered 4x harder than the drone's | measured | the hat's GPS-correlated part includes this; hold position where the unit allows |
 | LB Mini (no channel) | standard u-blox M8, no timing mode, 97.6 kHz timepulse; its USB read hung once | measured | |
@@ -79,15 +79,15 @@ baseline (2026-12-10, 816 chunks).
     716-718, 735-737.
   - Dec 12: 09:21:30Z (01:21 PST). Chunks 2062-2064.
   - Dec 14: 01:59:30Z (17:59 PST Dec 13). Chunks 4478-4480: 20, 0 and 44 pulses, so off to
-    ~02:01:27Z, about 2 min. Its 10 MHz against the ZYT: -41.1, +12.9, +8.0, -0.2 ppb a
+    ~02:01:27Z, about 2 min. Its 10 MHz against the ZYT-Samsung: -41.1, +12.9, +8.0, -0.2 ppb a
     chunk, then within ±0.1 ppb. The chunk means add up to about -1.24 µs, about 12 cycles
-    again. Its PPS stayed -0.1 µs from the ZYT's.
+    again. Its PPS stayed -0.1 µs from the ZYT-Samsung's.
   - Dec 14: 03:25:45Z (19:25 PST Dec 13), 86 min later. Chunks 4563-4565: 47, 0 and 18 pulses,
     off to ~03:27:41Z. 10 MHz -13.5, -32.8, +26.7 ppb, then within ±0.4 ppb. About -1.21 µs,
-    about 12 cycles. PPS still -0.1 µs from the ZYT's.
+    about 12 cycles. PPS still -0.1 µs from the ZYT-Samsung's.
   - Dec 14: 13:50:09Z (05:50 PST). Chunks 5182-5184: 29, 0 and 35 pulses, off to ~13:52:06Z.
     10 MHz -31.5, -2.5, +15.4, +1.0 ppb, then within ±0.5 ppb. About -1.14 µs, about 11
-    cycles. PPS -0.1 to -0.2 µs from the ZYT's.
+    cycles. PPS -0.1 to -0.2 µs from the ZYT-Samsung's.
   - The first four were in the small hours. The last three came within 12 h, as Dec 11's three
     came within 63 min.
   - None began on the hour. Two began about 30 s before one (09:59:27Z and 01:59:30Z), which
@@ -98,17 +98,17 @@ baseline (2026-12-10, 816 chunks).
 - **Whole cycles lost:** after the Dec 12 jump its 10 MHz did not come all the way back.
   Against the TF it settled 1.21 µs behind where it was (01:15 PST: +39 ns; 01:30: -1188 ns;
   then -1188 to -1219 ns through 09:50 PST). That is 12 whole cycles of 100 ns, within the
-  ±30 ns it wanders. Its PPS did not move: -0.1 µs from the ZYT's before and after, at the
+  ±30 ns it wanders. Its PPS did not move: -0.1 µs from the ZYT-Samsung's before and after, at the
   scan's 100 ns resolution. So its loop puts the 10 MHz back in phase with its PPS only modulo
   one cycle. A user who counts 10 MHz cycles for time sees a lasting 1.2 µs step; one who uses
   its PPS does not.
 - **The Dec 11 jumps did the same** (checked 2026-12-12, `tm4313_cycles.py`: its phase against
-  the TF and the ZYT, 1 s means joined chunk to chunk, 4-minute means; the ZYT against the TF
-  stays within 20 ns over the same hours). Against the ZYT: -3 ns at 09:50Z, then
+  the TF and the ZYT-Samsung, 1 s means joined chunk to chunk, 4-minute means; the ZYT-Samsung against the TF
+  stays within 20 ns over the same hours). Against the ZYT-Samsung: -3 ns at 09:50Z, then
   -1114 ns after the 10:00Z jump (-1.11 µs, 11 cycles), -2274 ns after 10:43Z (-1.16 µs, about
   12) and -3142 ns after 11:02Z (-0.87 µs, about 9; that jump crosses a 35 ns chunk join, so
   its count is uncertain by one cycle), steady to 12:20Z. Its PPS stayed at -0.1 µs from the
-  ZYT's in every chunk (`unit_events.json`). With Dec 12's, its 10 MHz has slipped about 4.3 µs
+  ZYT-Samsung's in every chunk (`unit_events.json`). With Dec 12's, its 10 MHz has slipped about 4.3 µs
   against its own PPS in four jumps, and about 7.9 µs in the seven to Dec 14 13:50Z (the last three
   from chunk means, about 1.1-1.2 µs each).
 - **At power-on:** no PPS for the first ~2 min (chunks 0-1), until its first fix.
@@ -174,7 +174,7 @@ baseline (2026-12-10, 816 chunks).
   - Dec 11 at 11:28Z (03:28 PST, chunk 760): a spurious pulse 0.16 s after a good one, then the
     next two missing.
   - Dec 12 at 09:59:18Z and 09:59:19Z (01:59 PST, chunk 2098): the last two pulses of the chunk
-    missing. The ZYT's PPS has both in the same chunk, so this is the unit, not the chunk's edge
+    missing. The ZYT-Samsung's PPS has both in the same chunk, so this is the unit, not the chunk's edge
     (an earlier version of this file said otherwise).
   - Dec 12 at 11:20Z (03:20 PST, chunk 2179): two missing.
 - **The phase step:** a minute before the 09:59Z hiccup, from 09:58:20Z, its 10 MHz phase
@@ -316,10 +316,10 @@ baseline (2026-12-10, 816 chunks).
 - **Confidence:** measured; cause unknown.
 
 **Noisier by day than at night (in Static).**
-- **What:** against the ZYT, its ADEV at 20 s is 5.5e-12 to 1.1e-11 in every 3 h window from 18:00
+- **What:** against the ZYT-Samsung, its ADEV at 20 s is 5.5e-12 to 1.1e-11 in every 3 h window from 18:00
   to 09:00 PST, and 1.3-5.6e-11 from 09:00 to 18:00 PST: 2-8 times as much by day, on each of
   Dec 11, 12 and 13. At 100 s the difference is smaller: 0.8-1.2e-11 at night, 1.2-1.8e-11 by day.
-- **It is the TM-4, not the ZYT:** the hat puts the ZYT at 3.6e-12 at 10 s over stretch b, and the
+- **It is the TM-4, not the ZYT-Samsung:** the hat puts the ZYT-Samsung at 3.6e-12 at 10 s over stretch b, and the
   TM-4 at 4.1e-11. Over the night of stretch c alone the TM-4 is 8.1e-12 at 10 s.
 - **Cause:** not known. It follows the day, like the LBE cart's noise ("noisy when warm"), but
   whether through its temperature or the sky is not separated.
@@ -358,7 +358,7 @@ baseline (2026-12-10, 816 chunks).
 
 **With no GPS (the basement baseline).**
 - **What:**
-  - Its frequency sweeps between -0.27 and +1.35 ppm against the ZYT, with a period of
+  - Its frequency sweeps between -0.27 and +1.35 ppm against the ZYT-Samsung, with a period of
     27.2 min (26.2-28.3 min over 27 cycles).
   - Its channel chatters in every chunk: 1.4k-71k short intervals, 17 % extra edges at the
     median.
@@ -401,7 +401,7 @@ baseline (2026-12-10, 816 chunks).
 Nothing found in the scan. It is the time-error reference. (Roofwatch's false "TF lost lock" at
 16:00Z Dec 11 was roofwatch's fault: see the system section.)
 
-### 12 ZYT GPSDO 2019 (Samsung UCCM-LPK)
+### 12 ZYT-Samsung GPSDO 2019 (UCCM-LPK)
 
 - **Nothing found in the scan.** It is the scan's frequency and PPS reference.
 - **Extra jitter per transition:** in the offset sweep (fig. 14) its pair with unit 7 reads
@@ -449,7 +449,7 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
   horizon an error in one shows up in the other: a height reported 1 m too high goes with a
   time about 1 m / c = 3.34 ns off. On the roof, the 10 MHz of the units whose receivers
   navigate follows their reported height at close to that rate. Each unit's phase against the
-  ZYT (which holds its surveyed position, so its own clock does not move with a height) against
+  ZYT-Samsung (which holds its surveyed position, so its own clock does not move with a height) against
   its own reported height, minute means, linear trends removed from both (the counterpart of
   SimpleClock's Fig. 10, arXiv:2611.16023, which plots receiver clock bias against height):
 

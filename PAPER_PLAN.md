@@ -73,7 +73,7 @@ chunks in about 1 s each.
 | 9 PLL-GPSDO (black box) | 0.50 (0.49-0.52) | 0.50 | 1.04 in the basement, 1.00 on the roof | clean; the basement's narrow range is its loose cable's chatter |
 | **10 HP 10811B** | 0.50 (0.50-0.51) | 0.50 | **1.95-2.05** | **double edges:** about 2.7 edges per beat on the roof, against 1.00 for the others |
 | 11 TF-GNSSDO-10 | 0.51 (0.37-0.64) | 0.49 | 1.00 | clean |
-| 12 ZYT | 0.50 (0.39-0.59) | 0.50 | 1.00 | clean |
+| 12 ZYT-Samsung | 0.50 (0.39-0.59) | 0.50 | 1.00 | clean |
 | **13 FE-5680A Rb** | 0.51 (0.50-0.52) | 0.51 | 1.00 | **about 5 % extra edges** (roofmon); a narrow range means a large jitter per edge |
 
 **What it means:**
@@ -110,7 +110,7 @@ channel and cancels. What matters:
 | **HP 8662A, rear 10 MHz output** | Its internal reference is a 10811A (the manual's parts list). The output is > 0.5 V rms into 50 Ω (65 Ω source), a lab instrument's clean sine. It also tests your eBay 10811B against a known-good 10811A. | A 2-way transformer splitter (~1 Vpp each); for 4 ways, its front RF output set to 10 MHz, up to about +13 dBm, into a 4-way splitter (about +6 dBm, ~1.3 Vpp, each) | Look at it on the scope and the DSA875 first. It weighs 30 kg (its manual). The E4438C also has a rear 10 MHz output (its data sheet). |
 | **HP 5370B, rear FREQ STD OUTPUT** (on Jason's office desk: the GPiBridge fun-numbers counter) | Its standard timebase is a 10811A (parts list: 10811-60111). It is already in the office and on GPIB through a GPiBridge (counted the 3325B to -0.03 ppm, 2026-11-21), so it is the easiest source to use. So it also tests the eBay 10811B against a known-good 10811A, and it is F6's counter anyway. 14.6 kg, half the 8662A. | The manual gives the output as 1 Vpp (spec table) and as 1 V rms (rear panel), both into 50 Ω: measure it. At 1 V rms, a resistive 2-way gives 1.4 Vpp each. | Keep its FREQ STD switch at INT: at EXT the jack buffers the external input, which also accepts 5 MHz. |
 | **A bench function generator's main output** (33220A, 33120A, SDG1032X; the 3325B in the stock room) | Up to 10 Vpp into 50 Ω at 10 MHz, from a 50 Ω source. The 33120A read clean in C3 (41-60 %). The 33220A is a DDS at 50 MSa/s, so 10 MHz is exactly fs/5, with no subharmonic. Only these reach the level for many ways without an amplifier. | Resistive splitters: a 4-way at 10 Vpp gives 2.5 Vpp each. Two resistive 4-ways in a row give about 0.6 Vpp each, the board's minimum. For 13 channels use transformer splitters, or the BG7TBL box if F2 passes. | Above 3.3 Vpp at a channel, turn the generator down (the board's ceiling is 4.1 Vpp). The amplitude also sets the slew, so the same source serves F4. |
-| **ZYT** | Clean, the quietest at 1 s. **It has three outputs from one oscillator**: one sine (SMA) and two LVTTL/CMOS (`GPSDO_UNITS.md`). | Its two CMOS outputs into two channels need **no splitter at all**. Its sine output on a third channel gives the slew comparison (L6) in the same run. | It is on the roof until the run ends. |
+| **ZYT-Samsung** | Clean, the quietest at 1 s. **It has three outputs from one oscillator**: one sine (SMA) and two LVTTL/CMOS (`GPSDO_UNITS.md`). | Its two CMOS outputs into two channels need **no splitter at all**. Its sine output on a third channel gives the slew comparison (L6) in the same run. | It is on the roof until the run ends. |
 | **TF-GNSSDO-10** | Clean, the lowest at 10 ms (0.8x the present floor). Sine, 2.2 Vpp into 50 Ω. | A 2-way splitter or a tee: two channels at about 1.1-1.5 Vpp | The same; two channels only. |
 | Any other clean unit (TM4313, LBEs, TM-4, BG7TBL green+silver) | Clean by section 3 | — | Lower level, or square edges, which test a different slew |
 | **Not:** the BG7TBL box, the green PLL boards, the HP 10811B, the FE-5680A | 5 MHz component, double edges, or extra edges | — | — |
@@ -127,7 +127,7 @@ channel and cancels. What matters:
 **Is there a source for a day of floor data now?** Yes, with two options:
 - **An instrument:** the 8662A's rear 10 MHz into two channels on one helper buffer and two
   across (U3004 feeds 1-8, U3005 9-13).
-- **A GPSDO:** the ZYT's two CMOS outputs, once the roof run ends.
+- **A GPSDO:** the ZYT-Samsung's two CMOS outputs, once the roof run ends.
 
 All 13 channels are busy on the roof until then. Board #2 on a second PYNQ-Z2, if both are
 free, could run the 8662A test now without touching the roof. It would also give the paper a
@@ -138,10 +138,10 @@ board-to-board comparison.
 | test | what | length | answers |
 |---|---|---|---|
 | **F0** | Scope (50 Ω, short cable) and DSA875 on every unit's 10 MHz: level, harmonics, the 5 MHz line, spurs (L4). For the HP 10811B: its supplies (oscillator and oven), whether its EFC is tied rather than floating, its ground, its cable. Try a 10 MHz low-pass filter on it, and compare it side by side with the 8662A's 10811A. | 2 h, hands | Why the 10811B crosses twice; the dBc of the green boards' 5 MHz line |
-| **F1** | The clean-source floor: the 8662A (or the ZYT's two CMOS outputs) into 4 channels, across both buffers; half the run co-phased, half with 1-2 m more cable in one leg (section 7.2, item 6) | 24 h | **Rev B's true floor**: C3 predicts about 5 ps per edge, against the present 8.4-9.5 ps |
+| **F1** | The clean-source floor: the 8662A (or the ZYT-Samsung's two CMOS outputs) into 4 channels, across both buffers; half the run co-phased, half with 1-2 m more cable in one leg (section 7.2, item 6) | 24 h | **Rev B's true floor**: C3 predicts about 5 ps per edge, against the present 8.4-9.5 ps |
 | **F2** | The BG7TBL box as an amplifier, fed by the F1 source, its ports on 4 channels | 2 h | Does its 5 MHz come from its OCXO or its amplifier? If its ports run clean, it can feed F3. |
 | **F3** | All 13 channels from one clean source (the box, if F2 passes; else passive splitters from +13 dBm), with one heater step | 24 h | Every channel's floor and ps/K (phase 1a). Only channels 1, 2, 10 and 11 have a long same-source floor now. |
-| **F4** | One source in two slews: the ZYT's CMOS against its sine, or one source with and without a low-pass filter, with a heater step and +3V3_A logged | 12 h | L6: does a slow sine make the board more sensitive to its own temperature and supply? |
+| **F4** | One source in two slews: the ZYT-Samsung's CMOS against its sine, or one source with and without a low-pass filter, with a heater step and +3V3_A logged | 12 h | L6: does a slow sine make the board more sensitive to its own temperature and supply? |
 | **F5** | A long floor: the F1 set-up left alone | 5-7 days | The floor at days, with the building's own temperature (the holiday's HVAC) |
 | **F6** | Instrument cross-checks: the RFSoC 4x2 and the HP 5370B (20 ps single-shot) on the same split source, and on two GPSDOs' pps | 1-2 days | The paper's instrument comparison, on the same signals at the same time |
 
@@ -150,8 +150,9 @@ board-to-board comparison.
 "Hands" means you at the bench or on the roof; everything else runs remotely.
 
 **Week 1, Dec 11-17: the roof, untouched for three days, then the settings tests.**
-- Record. Morning roof plots go into the README, with the roof version of the floor figure.
-- From Dec 14: LBE drone in FLL for 24 h, then the cart for 24 h; the ZYT in holdover for 12 h;
+- Record. Morning roof plots go into [`analysis/README.md`](analysis/README.md) (the headline ones into the
+  top-level README), with the roof version of the floor figure.
+- From Dec 14: LBE drone in FLL for 24 h, then the cart for 24 h; the ZYT-Samsung in holdover for 12 h;
   the TM-4 went to Static (by Auto Survey) on Dec 11. One at a time (`analysis/roof_20261210/SETTINGS_TESTS.md`).
 - About day 5: antenna-off holdover, 10 min then 60 min, two units at a time (phase 4). Hands,
   about 30 min.
@@ -185,7 +186,7 @@ best two lab units):
   a warm restart.
 - **Mobile mode,** where a receiver allows it (phase 5a). This changes settings: your decision.
 - **A cart run:** the board, the PYNQ and the candidates on battery, outdoors, moving for an
-  hour at a time, with the ZYT or TF on the cart as the reference. This answers "best for a
+  hour at a time, with the ZYT-Samsung or TF on the cart as the reference. This answers "best for a
   cart" directly.
 - **Vibration** on a speaker at 50-400 Hz (phase 6), for the drone.
 
@@ -204,15 +205,15 @@ best two lab units):
   the GPiBridge fun-numbers tests), would do the same job
   and F6's job too.
 - **Splitters:** there is no active GPS splitter wider than 4 ways, and buying one is not worth
-  it. So week 3 is F5, or a 4-way common-antenna run: the two LBE-1421s, the TM-4 and the ZYT.
+  it. So week 3 is F5, or a 4-way common-antenna run: the two LBE-1421s, the TM-4 and the ZYT-Samsung.
 - **RF splitters:** resistive splitters down to DC and one or two low-pass filters. A low-pass
   is not needed for the floor, because harmonics are common to every channel and the 5 MHz line
   lies below 10 MHz anyway.
 - **Settings may change** where it teaches something. Proposed:
   1. LBE-1421 PLL against FLL, one unit at a time, then swapped;
   2. the TM-4 in its dynamic (mobile) timing mode for a few hours;
-  3. the ZYT put into holdover by command (SYNC:HOLD:INIT) and recovered.
-  Each still needs a yes before anything is sent to the TM-4 or the ZYT.
+  3. the ZYT-Samsung put into holdover by command (SYNC:HOLD:INIT) and recovered.
+  Each still needs a yes before anything is sent to the TM-4 or the ZYT-Samsung.
 - **Settings (Jason, 2026-12-11): yes,** each put back when done, and no data mixed across a
   change that makes a difference or a burp. LBE: one unit, then the other for just as long.
   - The two LBE-1421s are set the same now (PLL, OUT1 PPS, OUT2 10 MHz, same drive, GPS only).
@@ -223,12 +224,12 @@ best two lab units):
     A 24 h Dynamic test may come later.
   - The cart is the beam-mapping project's RTK base and receiver station, so it does not move
     while it works. It can be wheeled about outside as a stand-in for a drone. The TM-4 and the
-    ZYT are too heavy to fly unless nothing else works.
+    ZYT-Samsung are too heavy to fly unless nothing else works.
   - Schedule, commands and the segment rule: `analysis/roof_20261210/SETTINGS_TESTS.md`.
 
 1. **Board #2 and a second PYNQ-Z2:** are both free, so that F0 and F1 can run during the roof
    week?
-2. **The F1 source:** the 8662A (move it to the bench) or the ZYT (after the roof)?
+2. **The F1 source:** the 8662A (move it to the bench) or the ZYT-Samsung (after the roof)?
 3. **Week 3:** the long floor, or a common-antenna roof run (needs an active splitter and roof
    access)?
 4. **Mobile mode:** may receiver settings be changed for week 4?
@@ -256,7 +257,7 @@ hat2, `hat2.py`; old against new in `analysis/roof_20261210/fig12_hat_adev*.png`
   Rb. (One free-running reference, which I suggested first, is not enough.) With GPSDO
   references the hat measures what differs from unit to unit, which is what ranks them.
 - **What changed in the code.** The HP 10811B became a reference. Every pair goes onto one
-  100 ms grid. The HP's and the Rb's linear drift is removed, estimated against the TF, the ZYT
+  100 ms grid. The HP's and the Rb's linear drift is removed, estimated against the TF, the ZYT-Samsung
   and the TM-4. Each point gets a 1-sigma bar from Greenhall's edf, or an upper bound where the
   hat cannot separate the unit. And cov(u - Rb, b - HP) over pairs of GPSDOs measures the shared
   GPS part directly.
@@ -266,7 +267,7 @@ hat2, `hat2.py`; old against new in `analysis/roof_20261210/fig12_hat_adev*.png`
     unit come out the same both ways, within their bars, at every tau. Their own noise is far
     above anything they share.
   - **The quiet lab units change at 1000 s and beyond.** Against true time they are only upper
-    bounds there: the ZYT below 1.0e-12 at 1000 s (the old hat said 6.5e-13; stretch a: below
+    bounds there: the ZYT-Samsung below 1.0e-12 at 1000 s (the old hat said 6.5e-13; stretch a: below
     1.9e-12, against 1.1e-12), the TF below 3.9e-12, the TM-4 in Static below 3.0e-12. That is the limit of the two free-running references (the
     Rb about 8e-13 at 1000 s; the HP 4-6e-12 once its drift is removed), not of the units.
   - **The shared GPS part is not resolved, so it is bounded:** below 1.6e-12 at 10 s, 4.4e-12 at
@@ -299,7 +300,7 @@ hat2, `hat2.py`; old against new in `analysis/roof_20261210/fig12_hat_adev*.png`
 - **What it found:**
   - **Per 10 ms bin there is a real, modest effect.** The pair's noise is 3.5-3.6 ps for offsets
     below about 0.1 ns, rises to 3.9-4.0 ps by 2-5 ns, and stays flat to 50 ns. That holds for
-    every clean partner (TF, ZYT, both LBEs, Amazon): an offset-dependent part of about 1.7 ps
+    every clean partner (TF, ZYT-Samsung, both LBEs, Amazon): an offset-dependent part of about 1.7 ps
     in quadrature.
     - It appears once the two beat edges are more than about 1 us apart, so it is the helper's
       fast noise (the Si5351C's PLL band) no longer cancelling. Nothing more is added from 40 us to
@@ -347,7 +348,7 @@ hat2, `hat2.py`; old against new in `analysis/roof_20261210/fig12_hat_adev*.png`
 | 4 | **F6: put the RFSoC's floor pair on one ADC tile** (ADC_D with ADC_C, or ADC_B with ADC_A), and also across tiles | `sherman2016oscillator`, `pomponio2024direct` | Shows how much of the RFSoC's floor is the tile-to-tile clock. Costs only the choice of cable. | 0 extra | 0 | week 5 |
 | 5 | **TM4313: its jumpers to the MCU UART on the last roof day,** logging its loop at 115200 baud (Ph, D, AF, LOS) | `shapirus2024tm4313`, `verbeure2023tm4313` | Its four jumps (01:00-03:03 PST Dec 11) would come with its own loop's numbers. It answers the TM4313's line in community question 1. One EEVblog user tied lock-ups to the MCU position, so watch for that too. It means opening the case, so it is a new data segment. | 15-20 min | 1 h (logger) | last roof day |
 | 6 | **F1 at two offsets:** half the run co-phased (equal cables), half with 1-2 m more in one leg (an offset above 5 ns) | `greenhall2000common`, `greenhall2007frequency` | A co-phased F1 alone would understate, by up to about 20 % at 10 ms, the floor that applies to independent oscillators (7.1, item 2). Two offsets give both numbers. | 10 min | 1 h | week 2, with F1 |
-| 7 | **Common-antenna run on the 4-way splitter** (week 3's option: the two LBE-1421s, the TM-4, the ZYT) | `lombardi2005characterizing`, `dorsic2024lowcost`, `clark2006lowcost` | On one antenna the antenna and sky become shared too, so the pairs show receiver and loop alone. Against week 1 that splits each unit's noise into antenna and sky against receiver and loop. It is the standard zero-baseline test. | 1 h on the roof | 2 h | week 3 |
+| 7 | **Common-antenna run on the 4-way splitter** (week 3's option: the two LBE-1421s, the TM-4, the ZYT-Samsung) | `lombardi2005characterizing`, `dorsic2024lowcost`, `clark2006lowcost` | On one antenna the antenna and sky become shared too, so the pairs show receiver and loop alone. Against week 1 that splits each unit's noise into antenna and sky against receiver and loop. It is the standard zero-baseline test. | 1 h on the roof | 2 h | week 3 |
 | 8 | External helper (R3004 in, R3005 out) at 10.0012344 MHz from the 8662A | `greenhall2000common` | The offset-dependent part looks like the helper's fast PLL noise, which a quieter helper would remove: at most about 20 % off the floor below 1 s, nothing in the 1 min-1 h band. Probably skip. | 1 h soldering, a day's run | 1 h | only if the paper wants the lowest 10 ms floor |
 | 9 | RFSoC inputs near full scale (squared, or less attenuation) | `RFSoC-MTS-GPSDO.md` 12.3 | The worst channel was at 38 % of full scale: up to 2.6x on the white floor below 1 s | 1 h | 0 | only if F6 needs a lower RFSoC floor |
 ### 7.3 Not worth doing
@@ -356,7 +357,7 @@ hat2, `hat2.py`; old against new in `analysis/roof_20261210/fig12_hat_adev*.png`
   10 MHz. The BG7TBL green+silver's -7e-11 is the documented pre-2020 frequency-lock bug,
   fixed only in boxes dated 2020-01-10 on, which are a different board with a different
   receiver (`ackermann2022bg7tbl`, `miles2015gpscomp`). Its firmware (an ATmega and a CPLD)
-  is undocumented; so is the TM4313's. The ZYT's hidden commands can wedge it (one user's
+  is undocumented; so is the TM4313's. The ZYT-Samsung's hidden commands can wedge it (one user's
   stuck in EFC EXCEED until power-cycled; another command erases a firmware bank). For the
   paper the BG7's offset is a known flaw to cite, measured.
 - **A lower beat frequency.** The floor at 1 s is about ten times the 12.34 ps quantization

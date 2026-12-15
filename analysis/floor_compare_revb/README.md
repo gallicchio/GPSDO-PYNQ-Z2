@@ -72,14 +72,14 @@ Read off the lower panels and the tables below:
     - the black-box PLL-GPSDO, 5 to 42x (its input chatters);
     - the FE-5680A Rb, 3 to 4x.
 - **At 1 s the best lab units are still near the floor.**
-  - ADEV: ZYT 1.2x, TF-GNSSDO 1.7x, TM-4 2.1x.
+  - ADEV: ZYT-Samsung 1.2x, TF-GNSSDO 1.7x, TM-4 2.1x.
   - TDEV: 1.6x, 2.9x, 2.4x.
   - So their published 1 s numbers would need rev B's noise subtracted, or a quieter channel.
   - The drone candidates are 13 to 37x above the floor by 1 s (TDEV 36 to 91x): their own noise.
 - **From 10 s, every unit is at least 5x the floor**, the TM-4 the closest (5.7x).
-- **From 100 s, at least 50x** (the ZYT); from 1000 s, at least 6000x.
+- **From 100 s, at least 50x** (the ZYT-Samsung); from 1000 s, at least 6000x.
 - **The 1 min to 1 h wander the campaign is after** is therefore the oscillators'.
-  - At one minute they are at least 45x the floor (the ZYT's ADEV).
+  - At one minute they are at least 45x the floor (the ZYT-Samsung's ADEV).
   - At an hour, at least 60 000x.
 
 ## How far to trust the floor
@@ -136,7 +136,7 @@ bins are as on the plot (10 ms below 1 s, then 100 ms means).
 | 9 PLL-GPSDO (black box) | 5.5 | 18 | | | | | |
 | 10 HP 10811B | 16 | 14 | 11 | 34 | 591 | 3e4 | 2e6 |
 | 11 TF-GNSSDO-10 | 0.8 | 1.5 | 1.7 | 24 | 426 | 1e4 | 8e5 |
-| 12 ZYT GPSDO | 1.0 | 1.6 | 1.2 | 8.3 | 50 | 7e3 | 5e5 |
+| 12 ZYT-Samsung GPSDO | 1.0 | 1.6 | 1.2 | 8.3 | 50 | 7e3 | 5e5 |
 | 13 FE-5680A Rb | 3.1 | 3.5 | 5.6 | 16 | 98 | 6e3 | 5e5 |
 
 **TDEV, one channel (floor in ps)**
@@ -155,7 +155,7 @@ bins are as on the plot (10 ms below 1 s, then 100 ms means).
 | 9 PLL-GPSDO (black box) | 5.5 | 42 | | | | | |
 | 10 HP 10811B | 16 | 14 | 13 | 252 | 6e3 | 3e5 | 6e6 |
 | 11 TF-GNSSDO-10 | 0.8 | 2.3 | 2.9 | 194 | 4e3 | 1e5 | 2e6 |
-| 12 ZYT GPSDO | 1.0 | 1.8 | 1.6 | 64 | 438 | 7e4 | 1e6 |
+| 12 ZYT-Samsung GPSDO | 1.0 | 1.8 | 1.6 | 64 | 438 | 7e4 | 1e6 |
 | 13 FE-5680A Rb | 3.1 | 4.3 | 11 | 100 | 965 | 7e4 | 1e6 |
 
 The black box stops at 1 s: its long-tau curve is not used, because its chatter breaks the

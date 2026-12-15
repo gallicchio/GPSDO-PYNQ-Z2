@@ -38,7 +38,8 @@ import devplot  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = json.load(open(os.path.join(HERE, "baseline.json")))
 FLOOR = json.load(open(os.path.join(HERE, "..", "revb_longrun", "cont_20261126T063133Z.json")))
-NAMES = {int(k): v for k, v in R["names"].items()}
+NAMES = {int(k): v.replace("ZYT GPSDO 2019 (Samsung)", "ZYT-Samsung GPSDO 2019")   # roof.display_name
+         for k, v in R["names"].items()}
 
 SLOT = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]
 GROUPS = [("Drone candidates", [2, 4, 3, 5]),
@@ -54,7 +55,7 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": "#c3c2b7", "axes.labelcol
                      "savefig.facecolor": "#fcfcfb"})
 PST = dt.timezone(dt.timedelta(hours=-8), "PST")
 when = lambda t: [dt.datetime.fromtimestamp(float(x), PST) for x in np.atleast_1d(t)]
-PROBES = {"1C28": "ambient (table)", "3A28": "ZYT top", "0E28": "Vectron cans (2, 4)",
+PROBES = {"1C28": "ambient (table)", "3A28": "ZYT-Samsung top", "0E28": "Vectron cans (2, 4)",
           "3928": "LBE-1421s (3, 5)", "6B28": "Rb case (13)"}
 MAIN = next(s for s in R["sessions"] if s["name"] == R["main_session"])
 def span_text(t0, t1):
@@ -173,6 +174,9 @@ def fig_wander():
         axT.plot(when(d[:, 0]), d[:, 1], color=MUTED, lw=1.2, label="board (mean of 8)")
     axT.set_ylabel("deg C")
     hh, ll = axT.get_legend_handles_labels()
+    # the legend in the traces' own order, top to bottom (Jason, 2026-12-14): each line's mean
+    k = sorted(range(len(hh)), key=lambda i: -np.nanmean(np.asarray(hh[i].get_ydata(), dtype=float)))
+    hh, ll = [hh[i] for i in k], [ll[i] for i in k]
     hh += [Patch(color=SHADE), Patch(color=VISITC)]
     ll += ["not recorded (recorder\nrestarts while working on it)", "someone at the bench"]
     axT.legend(hh, ll, loc="center left", bbox_to_anchor=(1.0, 0.5), fontsize=7)
@@ -276,7 +280,7 @@ def fig_dev(kind, fn):
 
 SHORT = {1: "TM4313", 2: "PLL-GPSDO tape", 3: "LBE-1421 drone", 4: "PLL-GPSDO no tape",
          5: "LBE-1421 cart", 6: "Amazon", 7: "BG7TBL green+silver", 8: "TM-4", 9: "PLL-GPSDO black box",
-         10: "HP 10811B", 11: "TF-GNSSDO-10", 12: "ZYT", 13: "FE-5680A Rb"}
+         10: "HP 10811B", 11: "TF-GNSSDO-10", 12: "ZYT-Samsung", 13: "FE-5680A Rb"}
 GROUP_LS = ("-", (0, (5, 2.2)), (0, (6, 2, 1.2, 2)))    # drone candidates, lab, the others
 
 

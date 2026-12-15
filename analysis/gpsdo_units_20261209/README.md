@@ -27,11 +27,11 @@ recordings there every 20 min, so re-running both scripts brings the figures up 
 
 - **Every number starts as a pair.** It is unit u minus unit r, as input time, so the
   helper's wander cancels. Each unit is paired with four references: 13 (Rb), 8 (TM-4),
-  11 (TF) and 12 (ZYT).
+  11 (TF) and 12 (ZYT-Samsung).
 - **The hat splits a pair's variance between its two units:**
   `var_u = (var_ub + var_uc - var_bc)/2`.
   - The references are the TM-4 and the TF up to hours.
-  - For the 5-minute points they are the Rb and the ZYT, because the TM-4 and the TF
+  - For the 5-minute points they are the Rb and the ZYT-Samsung, because the TM-4 and the TF
     drift.
   - Where a unit is quieter than its references, the hat cannot see it, and the curve
     has a gap.
@@ -75,7 +75,7 @@ harmless.
   | 3 LBE drone | -492 |
   | 5 LBE cart | +265 |
   | 9 black box | +670 (swinging ±1000) |
-  | 12 ZYT | -194 |
+  | 12 ZYT-Samsung | -194 |
   | 6 Amazon | +79 |
   | 10 HP | -1.0 |
   | 1, 7, 8, 11 | -9 to +4 |
@@ -86,7 +86,7 @@ harmless.
   103 ppb over 1.4 h, drifting +18 and +68 ppb/h, with TDEV ~10 ns at 50 s. The LBEs
   wander 16-17 ppb and drift about -10 ppb/h. The PLL-based units' excess is all below
   1 Hz; above it every pair is at the instrument floor.
-- **The lab units drift smoothly**, at -0.6 (TM-4), +0.35 (TF), -0.14 (ZYT), -0.27
+- **The lab units drift smoothly**, at -0.6 (TM-4), +0.35 (TF), -0.14 (ZYT-Samsung), -0.27
   (TM4313) and +1.4 (green+silver) ppb/h. Their ADEV at 300 s and above is the drift.
 - **The Rb.** Its hat ADEV has the FE-5680A's bump of ~6e-11 at 30-60 s. Over the
   1.4 h it is the steadiest unit: it moves against the TM-4 and the TF in opposite

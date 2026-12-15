@@ -6,7 +6,7 @@ in its place: it is what reaches an experiment.
 
     python3 height_phase.py      # -> fig19_height_phase.png, fig19_height_phase_b.png, height_phase.txt
 
-Phase: each unit against the ZYT (12), whose receiver holds a fixed surveyed position, so the ZYT's
+Phase: each unit against the ZYT-Samsung (12), whose receiver holds a fixed surveyed position, so the ZYT-Samsung's
 clock is not moved by a height.  roof.py's cached chunks (100 ms means), joined as roof.py joins
 them, then minute means.  Height: the receivers' own fixes (sky.py's parse()), minute means.  For the
 pair of LBE-1421s, (3-12) - (5-12) = 3 - 5 against h3 - h5: the nearest thing to SimpleClock's B-C.
@@ -62,7 +62,7 @@ def utc(s):
 
 
 def one(fn):
-    """A chunk's pairs against the ZYT as 1 s means of the phase, on UTC (off + helper s)."""
+    """A chunk's pairs against the ZYT-Samsung as 1 s means of the phase, on UTC (off + helper s)."""
     g = R.chunk(fn)
     if "error" in g:
         return None
@@ -166,7 +166,7 @@ def main():
             series.append(("LBE drone - LBE cart (3-5)",
                            {t: ph[3][t] - ph[5][t] for t in ph[3] if t in ph[5]},
                            {t: hh[3][t] - hh[5][t] for t in hh[3] if t in hh[5]}))
-        lines.append("stretch %s, %s to %s: phase against the ZYT (minute means, ns) and the unit's height (m), "
+        lines.append("stretch %s, %s to %s: phase against the ZYT-Samsung (minute means, ns) and the unit's height (m), "
                      "independent linear trends removed" % (name, s0, s1))
         lines.append("%-28s %6s %8s %8s %8s %7s %9s %9s %6s %8s %10s" % (
             "unit", "min", "sd ph ns", "sd h m", "sd h/c", "r", "slope", "best r", "lag", "r < 1 h", "slope<1h"))
@@ -215,7 +215,7 @@ def fig(out, name, s0, s1):
     for i, (lab, t, p, h, r, slope, br, bl, rh, sh) in enumerate(out):
         a, b = axs[i]
         hr = (t - t0) / 3600
-        a.plot(hr, p, color=PH_COL, lw=0.9, label="10 MHz phase against the ZYT")
+        a.plot(hr, p, color=PH_COL, lw=0.9, label="10 MHz phase against the ZYT-Samsung")
         a.plot(hr, h * C_NS_PER_M, color=H_COL, lw=0.9, label="height / c")
         a.axhline(0, color=GRID, lw=0.6, zorder=0)
         a.set_ylabel("ns", color=MUTED)
@@ -241,7 +241,7 @@ def fig(out, name, s0, s1):
     a0 = axs[0][0]
     f.legend(handles=[plt.Line2D([], [], color=PH_COL, lw=1.2), plt.Line2D([], [], color=H_COL, lw=1.2),
                       plt.Line2D([], [], color=MUTED, lw=1, ls="--")],
-             labels=["10 MHz phase against the ZYT", "height / c", "-1/c (right)"],
+             labels=["10 MHz phase against the ZYT-Samsung", "height / c", "-1/c (right)"],
              loc="upper right", ncol=3, fontsize=8, frameon=False)
     import textwrap
     f.text(0.01, 0.005, textwrap.fill(NOTE.get(name, "").replace("\n", " "), 200), fontsize=7.5, color=INK,

@@ -42,7 +42,8 @@ LONG = json.load(open(os.path.join(A, "revb_longrun", "longrun.json")))
 FC = json.load(open(os.path.join(A, "floor_compare", "floor_compare.json")))
 SAME = ("2-1", "11-10", "10-1", "11-1", "10-2", "11-2")
 S2 = np.sqrt(2.0)
-NAMES = {int(k): v for k, v in R["names"].items()}
+NAMES = {int(k): v.replace("ZYT GPSDO 2019 (Samsung)", "ZYT-Samsung GPSDO 2019")   # roof.display_name
+         for k, v in R["names"].items()}
 REF = R["refs"][0]                                 # the hat's join check: 13 (Rb) or 11 (TF)
 
 SLOT = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"]
