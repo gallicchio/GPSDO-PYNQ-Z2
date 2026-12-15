@@ -54,7 +54,7 @@ baseline (2026-12-10, 816 chunks).
 | 13 FE-5680A Rb | 5-10 % extra edges, more when cold | measured | its own deglitch |
 | 1, 3, 11 (and 5, 7) | height into time: units whose receivers navigate (position not held) move their 10 MHz by about -1/c (-3.3 ns/m) with their reported height, within an hour; the LBE cart's position is filtered 4x harder than the drone's | measured | the hat's GPS-correlated part includes this; hold position where the unit allows |
 | LB Mini (no channel) | standard u-blox M8, no timing mode, 97.6 kHz timepulse; its USB read hung once | measured | |
-| Recorder | FIFO overflows in 4 roof chunks (362, 1019, 1029, 2160), cause unknown | measured | drop those chunks |
+| Recorder | FIFO overflows in 5 roof chunks (362, 1019, 1029, 2160, 7018), cause unknown | measured | drop those chunks |
 | Temperatures | the I2C controller hangs; a watchdog now restarts the loop within ~2 min | measured | gaps of 2-15 min in temps.txt |
 | Network | the roof WiFi drops every ~8 h 5 min for ~6 min | measured | none: recording is local |
 | PYNQ clock | ran an hour slow at boot until NTP stepped it | measured | serial lines before 22:37:06Z Dec 10 are ~1 h late |
@@ -520,7 +520,7 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
 ## The measurement system
 
 **Recorder FIFO overflows.**
-- **What:** four roof chunks lost events. The poll loop stopped draining for 1.8-2.5 s, while
+- **What:** five roof chunks lost events. The poll loop stopped draining for 1.8-2.5 s, while
   the hardware FIFO holds about 1.7 s of events.
   - Each such chunk runs ~1.2 s long: 589 heartbeats, against 577.
 
@@ -530,11 +530,15 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
   | 1019 | 15:49Z Dec 11 (07:49 PST) | 576 | 0 | 1.8 s |
   | 1029 | 15:59Z Dec 11 (07:59 PST) | 10,019 | 35 | 2.3 s |
   | 2160 | 11:00Z Dec 12 (03:00 PST) | 2,472 | 40 | 1.9 s |
+  | 7018 | 20:43Z Dec 15 (12:43 PST) | 2,187 | 11 | 2.0 s |
 
 - **The basement:** chunk 535 of the baseline (16:51Z Dec 10) shows the same signature in the
   scan.
 - **Cause:** 362 came in the same minute as the LB Mini's hung USB read. The others are not
-  explained, and the journal shows nothing.
+  explained, and the journal shows nothing. In 7018's minute (20:42:37-20:43:38Z) it shows only
+  the routine: the WiFi watchdog's check, a roofwatch poll over the tunnel (2.9 s of CPU), the
+  units' status reads over serial and USB. All of these ran for the 3.4 days since 2160 with no
+  overflow. 7018 is in stretch d.
 - **Evidence:** the recorder's `log.txt` (`drops`, `sequence gaps`, `drain gaps`), which is the
   authority. The scan finds only the larger overflows: 1019, 1029 and 2160, but not 362.
 - **Confidence:** measured.
