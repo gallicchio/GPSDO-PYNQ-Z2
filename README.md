@@ -2,7 +2,7 @@
 
 **Compare up to 13 GPS Disciplined Oscillators (10 MHz and 1PPS) in 12 ps steps for $200 + a $150 FPGA board**
 
-A board for a [PYNQ-Z2](http://www.pynq.io/boards.html) that measures the phase of thirteen 10 MHz references against each other in 12 ps steps, with a floor below a picosecond.
+A board for a [PYNQ-Z2](https://www.amd.com/en/corporate/university-program/aup-boards/pynq-z2.html) that measures the phase of thirteen 10 MHz references against each other in 12 ps steps, with a floor below a picosecond.
 
 <a href="photos/20261214_160435_revB_on_table.jpg"><img src="photos/20261214_160435_revB_on_table_web.jpg" alt="The rev B board from above, assembled: thirteen 10 MHz SMA inputs and twelve 1 pps SMA inputs in two columns either side of the helper clock's fan-out down the middle, five green terminal blocks for external thermometers along the top, the power jack at the top right, and the outline of the PYNQ-Z2's 2x20 socket at the bottom right"></a>
 
