@@ -2286,6 +2286,27 @@
 		)
 		(uuid "380dfef0-eb07-df34-4e58-37004bdeb23e")
 	)
+	(text_box "WHERE THE BEAT GOES\nBEAT_04 leaves this sheet for sheet 'RPi\nheader': pin 29 of J4001, the 2x20 socket that\nplugs onto the PYNQ-Z2's Raspberry Pi\nconnector, and on to the Zynq's ball Y19\n(IO_L17N_T2_34).\nThere a plain counter clocked by the helper\n(HELPER_CLK, header pin 18) is latched on\nevery beat edge: one count is one helper cycle\nat the beat, 12.34 ps of this input's phase\n(gateware/rtl/dmtd_capture.v)."
+		(exclude_from_sim no)
+		(at 466.09 97.79 0)
+		(size 66.04 31.75)
+		(margins 0.9525 0.9525 0.9525 0.9525)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill
+			(type color)
+			(color 220 235 255 1)
+		)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left top)
+		)
+		(uuid "399badc5-5a06-692e-d2be-412c852747ac")
+	)
 	(text_box "THE BAV99 CLAMP IS DNP.\nFit only on a channel you will run UNTERMINATED with a source above about 6 Vpp\nopen circuit.  It is not fitted by default because its reverse leakage flows in\nthe 1M self-bias resistor: 10 nA is 10 mV of bias shift, leakage roughly doubles\nevery 10 degC, and at ~820 mV/ns that would swamp the whole long-tau drift\nbudget."
 		(exclude_from_sim no)
 		(at 15.24 204.47 0)

@@ -2370,6 +2370,27 @@
 		)
 		(uuid "a99b7380-6958-dce1-7382-174526c840ee")
 	)
+	(text_box "WHERE THE BEAT GOES\nBEAT_06 leaves this sheet for sheet 'RPi\nheader': pin 31 of J4001, the 2x20 socket that\nplugs onto the PYNQ-Z2's Raspberry Pi\nconnector, and on to the Zynq's ball U18\n(IO_L12P_T1_MRCC_34).\nThere a plain counter clocked by the helper\n(HELPER_CLK, header pin 18) is latched on\nevery beat edge: one count is one helper cycle\nat the beat, 12.34 ps of this input's phase\n(gateware/rtl/dmtd_capture.v)."
+		(exclude_from_sim no)
+		(at 466.09 97.79 0)
+		(size 66.04 31.75)
+		(margins 0.9525 0.9525 0.9525 0.9525)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill
+			(type color)
+			(color 220 235 255 1)
+		)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left top)
+		)
+		(uuid "aa9b624b-a812-9490-8914-9bc8aaaa2aa8")
+	)
 	(text_box "DC-COUPLED, DELIBERATELY.\nThe pps widths in this inventory span 1 us (FE-5680A) to 100 ms (ZED-F9T,\nLBE-1421), and no single AC-coupling RC covers five decades: a 10n/100k network\npasses the 1 us pulse and droops away to nothing 1% into the 100 ms one.\nThe 1k/10k divider is fitted on EVERY pps channel and suits a 3.3 V and a 5 V\nsource alike: 3.00 V and 4.55 V at the gate, both comfortably above the\nSchmitt's VT+ and below its 5.5 V recommended maximum.  74LVC inputs are 5 V\ntolerant on a 3.3 V rail, so the divider is there to keep the swing sane rather\nthan merely survivable -- and to keep every channel identically populated."
 		(exclude_from_sim no)
 		(at 15.24 358.14 0)

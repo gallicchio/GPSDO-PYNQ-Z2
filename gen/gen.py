@@ -142,8 +142,15 @@ def project_file(children):
             # 0.15 mm, not KiCad's 0.2 default: the Si5351's MSOP-10 is 0.5 mm
             # pitch and its own pads sit 0.2 mm apart, so the default rule fails
             # on the part itself.  JLCPCB's standard capability is 0.127 mm.
+            # The four schematic keys (KiCad's own defaults, as the other
+            # ~/pcbs projects write them) are needed by kicad-cli: without a
+            # wire_width it drew every wire at width 0, so "sch export svg/pdf"
+            # gave sheets with no wires at all (found 2026-12-14, making the
+            # README's schematic figure; the KiCad window filled in 6 mil).
             {"name": "Default", "clearance": 0.15, "track_width": 0.25,
-             "via_diameter": 0.6, "via_drill": 0.3}]},
+             "via_diameter": 0.6, "via_drill": 0.3,
+             "wire_width": 6, "bus_width": 12,
+             "schematic_color": "rgba(0, 0, 0, 0.000)", "line_style": 0}]},
         "pcbnew": {"page_layout_descr_file": ""},
         # Every gate sits behind its own ferrite bead, so the node at its Vcc
         # pin is a DIFFERENT net from +3V3_A, with no power-output pin on it.

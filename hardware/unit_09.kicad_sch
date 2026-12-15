@@ -2391,6 +2391,27 @@
 		)
 		(uuid "8f9fa8dd-c7f1-f47d-b5da-5389816adceb")
 	)
+	(text_box "WHERE THE BEAT GOES\nBEAT_08 leaves this sheet for sheet 'RPi\nheader': pin 33 of J4001, the 2x20 socket that\nplugs onto the PYNQ-Z2's Raspberry Pi\nconnector, and on to the Zynq's ball W8\n(IO_L15N_T2_DQS_13).\nThere a plain counter clocked by the helper\n(HELPER_CLK, header pin 18) is latched on\nevery beat edge: one count is one helper cycle\nat the beat, 12.34 ps of this input's phase\n(gateware/rtl/dmtd_capture.v)."
+		(exclude_from_sim no)
+		(at 466.09 97.79 0)
+		(size 66.04 31.75)
+		(margins 0.9525 0.9525 0.9525 0.9525)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill
+			(type color)
+			(color 220 235 255 1)
+		)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left top)
+		)
+		(uuid "a0e32fe9-2a05-0504-1010-67dc7f28c44d")
+	)
 	(text_box "SCHMITT BUFFER, NOT AN INVERTER.\nHysteresis is wrong for the 10 MHz path - it moves the trigger off the zero\ncrossing and turns amplitude into phase - but it is right here: a pps is a rare,\nfast, possibly noisy edge on a long cable, which is the chatter case hysteresis\nexists for.\nNo self-bias: a Schmitt sets its own thresholds and must not be biased into its\nown linear region.\nTimestamped in the FPGA twice: against the helper counter (100 ns, the same grid\nas the beats) and, from gateware v1.1, against the 100 MHz PS clock (10 ns). The\n10 ns one is what tells two channels' 10 MHz phases apart by whole 100 ns cycles\nafter a power cycle or a dropped edge; the picoseconds come from the beat.\n(Rounds 10-27 said '200.02 MHz to 5 ns'; no such clock was ever built.)"
 		(exclude_from_sim no)
 		(at 144.78 358.14 0)

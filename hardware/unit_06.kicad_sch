@@ -2286,6 +2286,27 @@
 		)
 		(uuid "3f0b9be2-dfb0-6e69-ff55-00d36be02615")
 	)
+	(text_box "WHERE THE BEAT GOES\nBEAT_05 leaves this sheet for sheet 'RPi\nheader': pin 13 of J4001, the 2x20 socket that\nplugs onto the PYNQ-Z2's Raspberry Pi\nconnector, and on to the Zynq's ball V7\n(IO_L11N_T1_SRCC_13).\nThere a plain counter clocked by the helper\n(HELPER_CLK, header pin 18) is latched on\nevery beat edge: one count is one helper cycle\nat the beat, 12.34 ps of this input's phase\n(gateware/rtl/dmtd_capture.v)."
+		(exclude_from_sim no)
+		(at 466.09 97.79 0)
+		(size 66.04 31.75)
+		(margins 0.9525 0.9525 0.9525 0.9525)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill
+			(type color)
+			(color 220 235 255 1)
+		)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left top)
+		)
+		(uuid "3f951b6d-d2a8-adf1-5ddd-f224ddbcc024")
+	)
 	(text_box "THE SAMPLING FLIP-FLOP (FF1) IS DELIBERATELY ALLOWED TO GO METASTABLE - that is\nmeasurement.  Never put a synchronizer in front of it.\nTHE RETIMER (FF2) re-clocks on the next helper edge, so what leaves the board is\nalways a clean transition aligned to a helper edge.  It costs exactly one helper\ncycle of latency and destroys no phase information.\nTHE 74LVC1G80 OUTPUT IS INVERTED, so the two stages restore the sense.  Both\ndatasheets NAME pin 4 'Q' in the pinout drawing and only say otherwise in the\ntext: TI SCES221T calls it 'Inverted output' and its Table 7-1 gives CLK up, D =\nH -> Q = L; Nexperia rev 17 Table 4 agrees.  Pinout confirmed from both: 1 D, 2\nCLK, 3 GND, 4 Q(inv), 5 VCC."
 		(exclude_from_sim no)
 		(at 144.78 204.47 0)

@@ -2030,6 +2030,27 @@
 		)
 		(uuid "54095589-3df3-9c1c-61cf-372a7c59ebbd")
 	)
+	(text_box "WHERE THE BEAT GOES\nBEAT_12 leaves this sheet for sheet 'RPi\nheader': pin 37 of J4001, the 2x20 socket that\nplugs onto the PYNQ-Z2's Raspberry Pi\nconnector, and on to the Zynq's ball W9\n(IO_L16N_T2_13).\nThere a plain counter clocked by the helper\n(HELPER_CLK, header pin 18) is latched on\nevery beat edge: one count is one helper cycle\nat the beat, 12.34 ps of this input's phase\n(gateware/rtl/dmtd_capture.v)."
+		(exclude_from_sim no)
+		(at 466.09 97.79 0)
+		(size 66.04 31.75)
+		(margins 0.9525 0.9525 0.9525 0.9525)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill
+			(type color)
+			(color 220 235 255 1)
+		)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left top)
+		)
+		(uuid "5e1509ef-f123-19ef-f519-c5ab13d53310")
+	)
 	(text_box "WHY THE 74LVC2GU04 (rev B)\nTWO unbuffered inverters on one die: half 1\nsquares, half 2 is its replica bias (item\n18).  U = UNBUFFERED, one gain stage: three\ncascaded stages inside a feedback loop\noscillate, one cannot.\nLVC = 5.5 V tolerant inputs on a 3.3 V rail,\nso a 5 V source survives contact, and no\ninput slew-rate limit: it is meant to run in\nits linear region.\nSC-70-6 (DCK): Nexperia's 74AUP2GU04GW fits\nthe same pads (item 8)."
 		(exclude_from_sim no)
 		(at 134.62 166.37 0)

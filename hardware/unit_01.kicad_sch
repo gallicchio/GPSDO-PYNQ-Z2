@@ -2349,6 +2349,27 @@
 		)
 		(uuid "b907930d-d045-9016-0310-c47fe7295485")
 	)
+	(text_box "WHERE THE BEAT GOES\nBEAT_00 leaves this sheet for sheet 'RPi\nheader': pin 23 of J4001, the 2x20 socket that\nplugs onto the PYNQ-Z2's Raspberry Pi\nconnector, and on to the Zynq's ball W10\n(IO_L16P_T2_13).\nThere a plain counter clocked by the helper\n(HELPER_CLK, header pin 18) is latched on\nevery beat edge: one count is one helper cycle\nat the beat, 12.34 ps of this input's phase\n(gateware/rtl/dmtd_capture.v)."
+		(exclude_from_sim no)
+		(at 466.09 97.79 0)
+		(size 66.04 31.75)
+		(margins 0.9525 0.9525 0.9525 0.9525)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill
+			(type color)
+			(color 220 235 255 1)
+		)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left top)
+		)
+		(uuid "c90e6318-c93e-f431-b2e4-8c18df0521ee")
+	)
 	(text_box "AT THE GATE, at TP_SQ\n2.00 Vpp, center 1.65 V\n0.65 to 2.65 V\nslew 63 mV/ns"
 		(exclude_from_sim no)
 		(at 172.72 78.74 0)

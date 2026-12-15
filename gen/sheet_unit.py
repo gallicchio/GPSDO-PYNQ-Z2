@@ -59,7 +59,7 @@ def build(s, u):
         s.note(365.76, 12.7, 213.36, 20.32, "PER-CHANNEL NOTE\n" + note,
                size=1.5, color=(255, 235, 200))
 
-    _ten_mhz(s, R, beat, hclk, rser, rsh2, term, L)
+    beat_note = _ten_mhz(s, R, beat, hclk, rser, rsh2, term, L)
     _ten_mhz_notes(s, L, term)
     if pps:
         _pps(s, R, pps)
@@ -85,6 +85,13 @@ def build(s, u):
                "real connector and cable in the loop, which is the honest thing to measure."
                % D.F_BEAT,
                size=2.0, color=(225, 240, 225))
+    # Added 2026-12-14, after the board was made, so it takes no number from the running count that
+    # salts every uuid (kigen._u): drawn in the middle, it renumbered all that followed, 32 symbols
+    # a sheet, and the board's footprints find their symbols by uuid.  Its own uuid still differs
+    # from the wire that shares its count, as the kind and the text go into the hash.
+    n = s._n
+    s.note(*beat_note[0], **beat_note[1])
+    s._n = n
 
 
 # ---------------------------------------------------------------------------
@@ -272,6 +279,22 @@ def _ten_mhz(s, R, beat, hclk, rser, rsh2, term, L):
     s.wires((ox, oy), (ox + 15.24, oy), (ox + 15.24, y), (ox + 40.64, y))
     testpoint(s, ox + 27.94, y, R("TP"), "TP_BEAT")
     s.glabel(ox + 40.64, y, beat, shape="output")
+    # Where the beat goes, on the sheet it leaves (Jason, 2026-12-14: notes like the shaded boxes,
+    # so that one unit sheet reads from the SMA to the FPGA).  The pin, ball and site come from
+    # design.HEADER after its reordering, so the note cannot disagree with sheet 'RPi header'.
+    # Returned, and drawn by build() at the very end of the sheet (see there).
+    hp = next(p for p, v in D.HEADER.items() if v[0] == beat)
+    hk = next(p for p, v in D.HEADER.items() if v[0] == "HELPER_CLK")
+    beat_note = ((ox + 55.88, y - 7.62, 66.04, 0,
+                  "WHERE THE BEAT GOES\n"
+                  "%s leaves this sheet for sheet 'RPi header': pin %d of J4001, the 2x20 socket "
+                  "that plugs onto the PYNQ-Z2's Raspberry Pi connector, and on to the Zynq's ball "
+                  "%s (%s).\n"
+                  "There a plain counter clocked by the helper (HELPER_CLK, header pin %d) is "
+                  "latched on every beat edge: one count is one helper cycle at the beat, %.2f ps "
+                  "of this input's phase (gateware/rtl/dmtd_capture.v)."
+                  % (beat, hp, D.HEADER[hp][1], D.HEADER[hp][2], hk, D.T_RES_PS)),
+                 dict(size=1.4, color=INFO, cols=46))
     s.text(288.29, y + 45.72,
            "into FF1.D:  0/3.3 V CMOS at 10 MHz, edges ~1-2 ns", size=1.5, italic=True)
     s.text(288.29, y + 50.80,
@@ -280,6 +303,7 @@ def _ten_mhz(s, R, beat, hclk, rser, rsh2, term, L):
     s.text(288.29, y + 55.88,
            "%s:  %.4f MHz, 0/3.3 V, this channel's own length-matched branch off the fan-out"
            % (hclk, D.F_HELPER / 1e6), size=1.5, italic=True)
+    return beat_note
 
 
 def _ten_mhz_notes(s, L, term):

@@ -5,7 +5,7 @@
 	(uuid "2c3cf0fb-4e05-b31e-55d8-ed3e3dbdfc70")
 	(paper "A2")
 	(title_block
-		(title "Unit 8 - BG7TBL GPSDO green 2019")
+		(title "Unit 8 - BG7TBL GPSDO green+silver 2019")
 		(rev "B")
 		(company "Harvey Mudd College")
 		(comment 1 "10 MHz DDMTD channel + 1 pps channel")
@@ -2010,7 +2010,7 @@
 		)
 		(uuid "3998b364-4ba5-f743-c7b0-8f156af83ab8")
 	)
-	(text "UNIT 8   -   BG7TBL GPSDO green 2019"
+	(text "UNIT 8   -   BG7TBL GPSDO green+silver 2019"
 		(exclude_from_sim no)
 		(at 15.24 20.32 0)
 		(effects
@@ -2306,6 +2306,27 @@
 			(justify left top)
 		)
 		(uuid "641c9b9d-b41b-05e8-06af-ca3617ace578")
+	)
+	(text_box "WHERE THE BEAT GOES\nBEAT_07 leaves this sheet for sheet 'RPi\nheader': pin 15 of J4001, the 2x20 socket that\nplugs onto the PYNQ-Z2's Raspberry Pi\nconnector, and on to the Zynq's ball U8\n(IO_L17N_T2_13).\nThere a plain counter clocked by the helper\n(HELPER_CLK, header pin 18) is latched on\nevery beat edge: one count is one helper cycle\nat the beat, 12.34 ps of this input's phase\n(gateware/rtl/dmtd_capture.v)."
+		(exclude_from_sim no)
+		(at 466.09 97.79 0)
+		(size 66.04 31.75)
+		(margins 0.9525 0.9525 0.9525 0.9525)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill
+			(type color)
+			(color 220 235 255 1)
+		)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left top)
+		)
+		(uuid "7be58458-30ed-a9e3-87dc-0559419568ec")
 	)
 	(text_box "DC-COUPLED, DELIBERATELY.\nThe pps widths in this inventory span 1 us (FE-5680A) to 100 ms (ZED-F9T,\nLBE-1421), and no single AC-coupling RC covers five decades: a 10n/100k network\npasses the 1 us pulse and droops away to nothing 1% into the 100 ms one.\nThe 1k/10k divider is fitted on EVERY pps channel and suits a 3.3 V and a 5 V\nsource alike: 3.00 V and 4.55 V at the gate, both comfortably above the\nSchmitt's VT+ and below its 5.5 V recommended maximum.  74LVC inputs are 5 V\ntolerant on a 3.3 V rail, so the divider is there to keep the swing sane rather\nthan merely survivable -- and to keep every channel identically populated."
 		(exclude_from_sim no)
