@@ -240,8 +240,17 @@ baseline (2026-12-10, 816 chunks).
 - **The switch steps the phase:**
   - the drone +2.31 µs going into FLL (16:00 PST Dec 13, 00:00Z Dec 14) and +8 ns coming back a day later;
   - the cart +3.59 µs over about 60 s going into FLL (17:00 PST Dec 14, 01:00Z Dec 15; 10 s means +535,
-    +2345, +572, +87, +16 and +7 ns).
+    +2345, +572, +87, +16 and +7 ns), and **+4.24 µs coming back** (17:00 PST Dec 15, 01:00:05-01:00:50Z;
+    +425, +2822, +810, +122, +19 ns).
   - Each stretch starts 2 min after its switch, so no plot contains a step.
+- **Back in PLL, the phase returns only modulo one 100 ns cycle.** Against the TF, from just before each
+  switch into FLL (the phase joined chunk to chunk over the whole test):
+  - the drone: +2.25 µs going in, +0.82 µs of walk in 24 h of FLL, +17 ns coming out; settled at
+    +3.09 µs, 31 cycles and -8 ns. It came back to the nearest cycle.
+  - the cart: +3.60 µs going in, -0.72 µs of walk, +4.24 µs coming out; settled at +7.13 µs, 71 cycles
+    and about +30 ns. It slewed 42 cycles to reach one.
+  - Their PPS, read at 100 ns, stayed on the ZYT-Samsung's through both tests. As with the TM4313's loop
+    jumps, someone counting 10 MHz cycles for time sees a lasting step; someone using the PPS does not.
 - **In FLL the two units are alike at short tau.** ADEV against the TF at 20 s, at night, in 3 h windows:
   - in FLL: the drone 2.5-3.3e-11, the cart 2.5-5.1e-11;
   - in PLL: the drone 1.2-1.4e-10, the cart 4.5-6.1e-11.
@@ -256,8 +265,8 @@ baseline (2026-12-10, 816 chunks).
   - the drone 42.7 ps in FLL against 60 ps in PLL;
   - the cart 43.1 ps in FLL (night only so far) against 82-108 ps in PLL (whole days).
 - **Evidence:** `lbe_fll.txt`; `peacc_test.txt`, `peacc_test_c.txt`, `peacc_test_d.txt`;
-  [`SETTINGS_TESTS.md`](analysis/roof_20261210/SETTINGS_TESTS.md).
-- **Confidence:** measured. The cart's FLL day ends at 17:00 PST Dec 15; its daytime is not in yet.
+  [`SETTINGS_TESTS.md`](analysis/roof_20261210/SETTINGS_TESTS.md) (the rows of 2026-12-14 to 16).
+- **Confidence:** measured. The cart's FLL daytime numbers come with the Dec 16 refresh (stretch d final).
 
 ### 6 Amazon (knob and screen)
 

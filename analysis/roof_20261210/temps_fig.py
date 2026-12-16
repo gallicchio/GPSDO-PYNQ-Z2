@@ -36,9 +36,8 @@ utc = lambda *a: dt.datetime(*a, tzinfo=dt.timezone.utc).timestamp()
 TESTS = [(utc(2026, 12, 14, 0, 0, 0), "drone LBE-1421 (3) to FLL"),
          (utc(2026, 12, 15, 0, 0, 4), "drone back to PLL"),
          (utc(2026, 12, 15, 1, 0, 0), "cart LBE-1421 (5) to FLL"),
-         (utc(2026, 12, 16, 1, 0, 0), "cart back to PLL"),
-         (utc(2026, 12, 16, 2, 0, 0), "ZYT (12) to holdover"),
-         (utc(2026, 12, 16, 14, 0, 0), "ZYT back to GPS")]
+         (utc(2026, 12, 16, 1, 0, 5), "cart back to PLL")]
+# The ZYT-Samsung's holdover (test 3, 2026-12-16 02:00Z) was refused by the unit: nothing changed, nothing drawn.
 TC = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"]       # the five probes, plot_roof's order
 
 

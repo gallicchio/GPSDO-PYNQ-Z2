@@ -84,7 +84,10 @@ method: [`roof_20261210/`](roof_20261210/) (`roof.py`, `plot_roof.py`,
   cart LBE-1421 has been in FLL since 17:00 PST Dec 14 (stretch d, below: 12.2 h so far, all of it night). At
   night it is as quiet as in PLL or a little quieter at 20 s, and noisier at 100 s, as the drone was. Its day in
   the sun comes today; it goes back to PLL at 17:00 PST Dec 15 (01:00Z Dec 16).
-- **Then the ZYT-Samsung's holdover:** 18:00 PST Dec 15 to 06:00 PST Dec 16 (stretch e).
+- **The ZYT-Samsung's holdover did not happen:** at 18:00 PST Dec 15 (02:00Z Dec 16) the unit answered both forms of
+  the command with "Undefined Header" and stayed locked ([`SETTINGS_TESTS.md`](roof_20261210/SETTINGS_TESTS.md)).
+  The cart went back to PLL at 17:00 PST, its phase stepping +4.24 µs. From 17:02 PST Dec 15 every unit is as it came
+  (stretch e).
 - **The first test is final** (stretch c): the drone LBE-1421 in FLL is better than in PLL from 1 to 75 s, not
   from 100 s up.
 - **Overnight:** the TM4313's 1.1-1.2 µs phase losses of Dec 13-14 did not recur, and unit 9 did not reset (it
