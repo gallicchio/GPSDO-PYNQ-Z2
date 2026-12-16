@@ -1,0 +1,20 @@
+PEACC's clock test on the roof units.  Bhopi et al. (arXiv:2604.09859, section 2.5, Precision Clocking) sample two Furuno GF-8804s' 10 MHz with an ICEBoard disciplined by the first (Time-Only mode, the correlator's reference); the second is in Navigation mode, as on the drone.  The phase is averaged over 169.972 ms and, since their calibration signal resets every second, each second's mean is removed; the requirement is that this stays within 1.7 ns.  Over 13 h they report an sd of 0.1 ns for the Navigation clock, with excursions that approach 1.7 ns, and ~100 ns of excursion before the means are removed.  (Their Time-Only figure, 0.15 ns, is that clock against the board it disciplines.)
+
+2026-12-16T01:02Z to none, 740 chunks: 200 ms means less each second's mean (ps)
+pair                                                  sd   largest    seconds    >= 0.1 ns    >= 1.7 ns
+TM4313 - ZYT-Samsung GPSDO 2019 BNC               1064.9   25252.3      44402 1322 (2.98%) 266 (0.599%)
+PLL-GPSDO BG7TBL tape - ZYT-Samsung GPSDO 2019      18.9     129.5      44402  60 (0.135%)       0 (0%)
+LBE-1421 drone - ZYT-Samsung GPSDO 2019 BNC         62.9     496.4      44402 12128 (27.3%)       0 (0%)
+PLL-GPSDO BG7TBL no tape - ZYT-Samsung GPSDO 2      42.3     405.4      44402 4426 (9.97%)       0 (0%)
+LBE-1421 cart - ZYT-Samsung GPSDO 2019 BNC          47.0    1075.8      44402 6016 (13.5%)       0 (0%)
+Amazon knob screen - ZYT-Samsung GPSDO 2019 BN     578.1    7872.9      44402 22898 (51.6%) 2080 (4.68%)
+BG7TBL GPSDO green+silver 2019 - ZYT-Samsung G      26.8      92.6      44402       0 (0%)       0 (0%)
+Spectrum Instruments TM-4 - ZYT-Samsung GPSDO       18.0      77.2      44402       0 (0%)       0 (0%)
+PLL-GPSDO BG7TBL black box - ZYT-Samsung GPSDO       8.6      72.5      44402       0 (0%)       0 (0%)
+HP 10811B - ZYT-Samsung GPSDO 2019 BNC            1417.2    2084.1      44402 44402 (100%) 44402 (100%)
+TF-GNSSDO-10 IRIG-B - ZYT-Samsung GPSDO 2019 B       6.8      53.0      44402       0 (0%)       0 (0%)
+FE-5680A Rb - ZYT-Samsung GPSDO 2019 BNC           518.5     768.6      44402 44402 (100%)       0 (0%)
+LBE-1421 drone - LBE-1421 cart                      89.4    1012.1      44402 19906 (44.8%)       0 (0%)
+PLL-GPSDO BG7TBL tape - PLL-GPSDO BG7TBL no ta      45.2     427.2      44402 5376 (12.1%)       0 (0%)
+
+For reference, not PEACC's metric: the largest excursion (peak to peak) of the 10 s phase means in 13 h windows sliding by 10 min, ns (best / median / worst window), roof_e.json

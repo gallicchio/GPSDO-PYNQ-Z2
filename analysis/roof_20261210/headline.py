@@ -5,13 +5,15 @@ on the roof, each in its best setting (fig_headline_adev.png).
     python3 headline.py
 
 Stretch b (Dec 11-13, 60 h) is the base: the TM-4 in Static after its survey, nothing touched.  The
-two LBE-1421s each come from the stretch with their better mode (SETTINGS_TESTS.md): the drone (3)
-from stretch c, a day in FLL.  Over that whole day FLL is better than PLL from 1 to 75 s (3.4 times
-at 10-20 s), the same at 100 s, and up to 1.5 times worse from 130 to 1000 s; a drone's correlator
-needs the short taus.  The cart (5) comes from stretch b, PLL, until its FLL day (stretch d, to
-01:00Z Dec 16) is final and compared.  Each unit's curve is that stretch's three-cornered hat, so curves from two
-stretches can sit on one plot; the stretches are never mixed inside a curve.  To change a unit's
-source, edit BEST.
+two LBE-1421s each come from the stretch with their better mode (SETTINGS_TESTS.md): FLL for both,
+the drone (3) from stretch c (Dec 14 in FLL) and the cart (5) from stretch d (Dec 15 in FLL).  Each
+spent one of those two days, equally warm, in FLL and the other in PLL as the control.  Against its
+own PLL day, FLL is better below 25 s for both (the drone up to 3.2 times at 10-18 s, the cart up to
+1.7 times at 3-6 s); beyond, PLL is never better by more than 1.17 times and FLL by no more than
+1.35 times, less than the same unit in the same mode moves from one day to the next (up to 1.44
+times); a drone's correlator needs the short taus.  Each unit's curve is that stretch's three-cornered hat, so curves from
+three stretches can sit on one plot; the stretches are never mixed inside a curve.  To change a
+unit's source, edit BEST.
 
 It is plot_roof.py's fig_dev_all, with the module's R switched to the other stretch's results while
 that unit is drawn.
@@ -27,7 +29,7 @@ import roof                                              # noqa: E402
 
 # unit -> (stretch's json, the mode it ran in, its label)
 BEST = {3: ("roof_c.json", "FLL", "c"),
-        5: ("roof_b.json", "PLL", "b")}
+        5: ("roof_d.json", "FLL", "d")}
 OUT = "fig_headline_adev.png"
 
 RB = P.R
@@ -86,13 +88,14 @@ def relabel(ax, kind, curves, texts, colors, ranges, avoid):
 
 
 def main():
-    rc = RS["roof_c.json"]
-    span_c = P.span_text(max(rc["start"], next(s for s in rc["sessions"] if s["name"] == rc["main_session"])["first"]),
-                         rc.get("end") or rc["sessions"][-1]["last"])
+    def span(r):
+        return P.span_text(max(r["start"], next(s for s in r["sessions"] if s["name"] == r["main_session"])["first"]),
+                           r.get("end") or r["sessions"][-1]["last"])
+    rc, rd = RS["roof_c.json"], RS["roof_d.json"]
     title = ("Overlapping ADEV of each unit alone (three-cornered hat), GPS-locked on the roof, each in its best "
-             "setting\nstretch b: %s, %.0f h, the TM-4 in Static, the LBE-1421 cart (5) in PLL;  "
-             "the LBE-1421 drone (3) from stretch c: %s, %.0f h, in FLL"
-             % (P.MSPAN, hours(RB), span_c, hours(rc)))
+             "setting\nstretch b: %s, %.0f h, the TM-4 in Static\nthe LBE-1421s in FLL: the drone (3) "
+             "from stretch c, %s, and the cart (5) from stretch d, %s"
+             % (P.MSPAN, hours(RB), span(rc), span(rd)))
     P.fig_dev_all("adev", OUT, extra=relabel, title=title)
     print("wrote", OUT)
 

@@ -87,16 +87,17 @@ Two runs so far: on the roof for a few days, preceded by one night in the baseme
 ![Overlapping ADEV of each unit alone (three-cornered hat), GPS-locked on the roof, each in its best setting, every unit labelled](analysis/roof_20261210/fig_headline_adev.png)
 
 Each unit alone, by the three-cornered hat, over 60 h (Dec 11-13) with nothing changed and the TM-4 in Static
-after its survey. The drone LBE-1421 is from the next day, in FLL; the cart LBE-1421 stays in PLL until its own
-FLL day is done (17:00 PST Dec 15, 01:00Z Dec 16).
+after its survey. The two LBE-1421s are each from their day in FLL, their better mode: the drone's on Dec 14,
+the cart's on Dec 15.
 - **The ZYT-Samsung and the TF-GNSSDO-10 are the quietest locked units:** 4.9e-12 at 1 s and 3.6-3.7e-12 at
   10 s. The ZYT-Samsung reaches 6.3e-13 at 3000 s, and the TM-4 in Static matches it from 1000 s.
 - **The free-running rubidium is the quietest from 10 s to 1000 s.** The HP 10811B drifts beyond that.
-- **The drone candidates** (solid lines) are 2e-11 to 2.6e-10 from 1 to 1000 s.
+- **The drone candidates** (solid lines) are 2e-11 to 2.1e-10 from 1 to 1000 s.
   - The PLL-GPSDO boards are 2e-11 at 1 s and 4-10e-11 from 10 to 100 s.
-  - The drone LBE-1421 is 4e-11 from 1 to 10 s in FLL, 3.4 times better than in PLL at 10-20 s. From 130 to
-    1000 s, PLL is better by up to 1.5 times.
-  - The cart LBE-1421 is noisy when warm: 2.6e-10 at 100 s, from its afternoons in the sun.
+  - **The LBE-1421s are better in FLL than in PLL, as they came,** each tested for a day in each mode. Below
+    25 s FLL wins by up to 3.2 times (the drone, 4e-11 from 1 to 10 s) and 1.7 times (the cart). Beyond, the
+    two modes differ by less than the weather changes one unit from day to day.
+  - The cart LBE-1421 is noisy when warm: 2.0e-10 at 100 s, from its afternoon in the sun.
 - **Not trustworthy beyond 1 s:** the Amazon unit (its frequency jumps minute to minute) and unit 9 (it resets
   itself in the sun).
 - **The board is not the limit.** Its floor (grey) is far below every unit from 1 s up.

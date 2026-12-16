@@ -1,7 +1,7 @@
-BG7TBL green+silver UBX, 12-11 07:34Z to 12-15 13:15Z: 366067 TIM-TP, 366067 NAV-CLOCK, 36607 MON-HW, 36607 NAV-SVINFO; 0 frames failed the checksum
+BG7TBL green+silver UBX, 12-11 07:34Z to 12-16 13:30Z: 453378 TIM-TP, 453378 NAV-CLOCK, 45339 MON-HW, 45339 NAV-SVINFO; 0 frames failed the checksum
 qErr span 20.88 ns (a 48 MHz tick is 20.83 ns)
 clkD (the u-blox crystal) 1863 to 2191 ns/s; tAcc median 6 ns
-sawtooth period per minute: median 4 s; longest 20833 s at 12-13 17:25Z; minutes with a period over 60 s: 214 of 6102
+sawtooth period per minute: median 4 s; longest 20833 s at 12-13 17:25Z; minutes with a period over 60 s: 246 of 7557
 MON-HW: noise 55-114, jamInd 5-93
 
 Did the hanging bridges reach the BG7's 10 MHz?  Not visibly (2026-12-11 13:30Z, by hand).

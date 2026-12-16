@@ -299,7 +299,9 @@ def fig_wander():
     grid(axT)
     fig.suptitle("Each unit's frequency against the TF-GNSSDO-10 (11), one point a minute, each panel on its "
                  "own scale, on the roof: %s" % MSPAN, x=0.06, y=0.955, ha="left", fontsize=10.5, color=INK)
-    fig.text(0.06, 0.005, "Left out: %d minutes in which the whole recording jumped.  1 ppb = 1e-9." % len(bad),
+    # count only the stretch's own: bad_chunk_times() covers the whole run (it said 48 for stretch e, Dec 16)
+    nbad = int(sum(1 for t0 in bad if t0 - 30 >= START and (END is None or t0 + 30 <= END)))
+    fig.text(0.06, 0.005, "Left out: %d minutes in which the whole recording jumped.  1 ppb = 1e-9." % nbad,
              fontsize=7.5, color=MUTED, ha="left", va="bottom")
     # every stretch shows its own span only (stretch a's ran on to its JSON's last chunk, Dec 12, under
     # a title that said 15:40 to 22:52 PST, and crowded its tick labels)

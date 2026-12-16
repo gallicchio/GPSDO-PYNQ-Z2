@@ -85,6 +85,13 @@ test that day.
 24 h windows let each LBE see a whole day's temperature cycle. Windows of the same length, at the
 same time of day, keep the two LBEs comparable.
 
+**The LBE-1421 tests' outcome (2026-12-16; `analysis/README.md`, stretches c and d):** Dec 14 and Dec 15 were
+equally warm, so each unit's FLL day is compared with its own PLL day. FLL is better below 25 s for both (the
+drone by up to 3.2 times at 10-18 s, the cart by up to 1.7 times at 3-6 s). Beyond, PLL is never better by more
+than 1.17 times, and FLL by no more than 1.35 times, less than one unit in one mode moves from day to day (up
+to 1.44 times). The headline plot (`headline.py`, BEST) takes both in FLL. Both units are back in PLL, as they
+came.
+
 ## Extra NMEA messages (2026-12-11 07:15Z)
 
 Jason asked for any helpful NMEA messages the units can give, with a before-and-after check of
