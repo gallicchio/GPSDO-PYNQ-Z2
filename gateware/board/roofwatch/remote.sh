@@ -1,4 +1,7 @@
 # Runs ON the PYNQ (bash -s), read-only: prints one "KEY value" line per item for roofmon.py.
+# Lowest CPU and disk priority, for this shell and all it runs: each poll costs ~3 s of CPU, once a
+# minute, beside the recorder (its FIFO overflows, GPSDO_QUIRKS.md; 2026-12-16 19:45Z).
+renice -n 19 -p $$ > /dev/null 2>&1; ionice -c 3 -p $$ > /dev/null 2>&1
 R=$(sed -n 's/^RUN=//p' ~/gpsdo-dmtd/gpsdo-week.env)
 cd "$R" 2>/dev/null || { echo "ERR no run dir $R"; exit 0; }
 now=$(date +%s); echo "NOW $now"
@@ -6,7 +9,7 @@ d=$(ls -d "$R"/cont_* 2>/dev/null | tail -1)
 echo "RECDIR $(basename "$d")"
 p=$(cat "$d/pid" 2>/dev/null); [ -n "$p" ] && [ -d "/proc/$p" ] && echo "RECPID alive" || echo "RECPID dead"
 [ -f "$d/done" ] && echo "RECDONE yes"
-l=$(grep ' chunk ' "$d/log.txt" 2>/dev/null | tail -1); echo "CHUNK $l"
+l=$(tail -n 50 "$d/log.txt" 2>/dev/null | grep ' chunk ' | tail -1); echo "CHUNK $l"   # not the whole log (3 MB by Dec 16)
 echo "CHUNKAGE $(( now - $(stat -c %Y "$d/log.txt" 2>/dev/null || echo 0) ))"
 echo "EVENT $(tail -1 events.txt 2>/dev/null)"
 echo "SUPERVISOR $(systemctl is-active gpsdo-week) $(systemctl is-active serial-log) $(systemctl is-active pynq-tunnel)"
