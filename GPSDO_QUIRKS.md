@@ -41,7 +41,7 @@ baseline (2026-12-10, 816 chunks).
 
 | Unit | Quirk | Confidence | For the analysis |
 |---|---|---|---|
-| 1 TM4313 | turns its PPS off for 1.5-2 min at each loop jump of 20-50 ppb, with its GPS fix kept; nine jumps by Dec 16 01:00 PST, three of them within 12 h and the eighth the first in daylight; after each its 10 MHz came back 9-12 cycles (0.9-1.2 µs) late, about 9.8 µs in all, while its PPS did not move (after the eighth and ninth it wandered ±0.3 µs for 10-15 min) | measured | mark each ~5 min window; its 10 MHz time error has steps |
+| 1 TM4313 | turns its PPS off for 1.5-2 min at each loop jump of 20-50 ppb, with its GPS fix kept; ten jumps by Dec 16 02:00 PST, in clusters (three within 63 min, three within 12 h, two within 52 min) and the eighth the first in daylight; after each its 10 MHz came back 9-12 cycles (0.9-1.2 µs) late, about 11.0 µs in all, while its PPS did not move (after the eighth and ninth it wandered ±0.3 µs for 10-15 min) | measured | mark each ~5 min window; its 10 MHz time error has steps |
 | 2, 4 PLL-GPSDO boards | a 5 MHz component in every chunk; -25 and -52 ppb/°C free-running | measured | none (it shows at short tau only) |
 | 3, 5 LBE-1421 | GGA stamped at x.90 s; +20-24 ppb/°C; the cart unit is 10x noisier minute to minute at 30 °C than at 17 °C, the drone unit not; the drone unit drops two PPS pulses now and then, once with a 27 ns step of its 10 MHz phase a minute before | measured | none: a 27 ns step is not a cycle slip (the join check allows 20 ns) |
 | 6 Amazon | PPS pulses missing (1 %) or 100-300 ms off; frequency jumps of ±5-20 ppb a minute; never pulls its time error back | measured | not trustworthy beyond a few minutes; no PPS-based time error |
@@ -102,9 +102,14 @@ baseline (2026-12-10, 816 chunks).
     both the ZYT-Samsung and the TF (30 s means: -19 ns at 08:28-08:34Z; -925 to -940 ns at
     09:00-09:10Z), settled by ~09:00Z. Its PPS again: +0.2 µs from the ZYT-Samsung's when it came back,
     -0.2 µs to 08:46Z, then -0.1 µs.
+  - Dec 16: 09:29:07Z (01:29 PST), 51 min after the ninth. Chunks 7777-7779: 28, 0 and 37 pulses, off
+    to ~09:31:17Z, after one 2.2 s NMEA stall at 09:28:53Z; fix kept (quality 1, 12-14 satellites).
+    About -1.23 µs, about 12 cycles, against the ZYT-Samsung (30 s means: +2 ns at 09:15-09:26Z;
+    -1218 to -1229 ns at 09:40-09:59Z; -1.22 µs against the TF), settled within ~9 min. Its PPS stayed
+    at -0.1 µs this time.
   - The first four were in the small hours. Three came within 12 h on Dec 13-14, as Dec 11's three
     came within 63 min. The eighth came 28 h after the seventh, the first in daylight; the ninth
-    15 h after that, in the small hours again.
+    15 h after that, in the small hours again, and the tenth 51 min after the ninth.
   - None began on the hour. Two began about 30 s before one (09:59:27Z and 01:59:30Z), which
     may be chance. (The times first written here were one chunk late, the chunk's end read as
     its start; corrected 2026-12-14 from the 10 s phase, whose step at 01:59:40Z agrees.)
@@ -125,7 +130,7 @@ baseline (2026-12-10, 816 chunks).
   its count is uncertain by one cycle), steady to 12:20Z. Its PPS stayed at -0.1 µs from the
   ZYT-Samsung's in every chunk (`unit_events.json`). With Dec 12's, its 10 MHz has slipped about 4.3 µs
   against its own PPS in four jumps, about 7.9 µs in the seven to Dec 14 13:50Z (the last three
-  from chunk means, about 1.1-1.2 µs each), about 8.9 µs with Dec 15's and about 9.8 µs with Dec 16's.
+  from chunk means, about 1.1-1.2 µs each), about 8.9 µs with Dec 15's, and about 11.0 µs in the ten to Dec 16 09:29Z.
 - **At power-on:** no PPS for the first ~2 min (chunks 0-1), until its first fix.
 - **Evidence:** `unit_events.txt`; `roof_b.json` (`long["1-11"]`, 10 s phase) and
   `fig5_time_error_b.png`; for Dec 15, chunks 6826-6869 (1 s means joined as in `tm4313_cycles.py`)
