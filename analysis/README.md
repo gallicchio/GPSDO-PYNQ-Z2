@@ -90,9 +90,9 @@ method: [`roof_20261210/`](roof_20261210/) (`roof.py`, `plot_roof.py`,
   17:00 PST Dec 15, its phase stepping +4.24 µs. Since 17:02 PST Dec 15 every unit is as it came (stretch e,
   below), and the run goes on for long-term stability.
 - **Overnight:** the TM4313 lost 0.9 and 1.2 µs of 10 MHz phase in two jumps 51 min apart (00:37 and 01:29
-  PST), its ninth and tenth, about 11 µs in all. The recorder lost events in three chunks (21:53 PST Dec 15,
-  05:31 and 05:43 PST Dec 16), ten in all; six of the ten fell within 2 min of a quarter hour, when bell pulls
-  the chunks over the tunnel ([`GPSDO_QUIRKS.md`](../GPSDO_QUIRKS.md), "Recorder FIFO overflows"). Unit 9 did
+  PST), its ninth and tenth, about 11 µs in all. The recorder lost events in four chunks (21:53 PST Dec 15,
+  05:31, 05:43 and 06:28 PST Dec 16), eleven in all; the cause is not known
+  ([`GPSDO_QUIRKS.md`](../GPSDO_QUIRKS.md), "Recorder FIFO overflows"). Unit 9 did
   not reset (it does only in the sun); the Amazon unit keeps losing PPS pulses. The roof WiFi dropped for 6 min
   at 05:41 PST without touching the recording; the PYNQ's card has 3.8 GB free, about 3 weeks at 180 MB a day.
 

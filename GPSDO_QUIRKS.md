@@ -54,7 +54,7 @@ baseline (2026-12-10, 816 chunks).
 | 13 FE-5680A Rb | 5-10 % extra edges, more when cold | measured | its own deglitch |
 | 1, 3, 11 (and 5, 7) | height into time: units whose receivers navigate (position not held) move their 10 MHz by about -1/c (-3.3 ns/m) with their reported height, within an hour; the LBE cart's position is filtered 4x harder than the drone's | measured | the hat's GPS-correlated part includes this; hold position where the unit allows |
 | LB Mini (no channel) | standard u-blox M8, no timing mode, 97.6 kHz timepulse; its USB read hung once | measured | |
-| Recorder | FIFO overflows in 10 roof chunks to 05:43 PST Dec 16 (362, 1019, 1029, 2160, 5281, 6672, 7018, 7563, 8016, 8028); 6 of 10 within 2 min of a quarter hour, when bell's sync runs; cause not proven | measured | drop those chunks |
+| Recorder | FIFO overflows in 11 roof chunks to 06:28 PST Dec 16 (362, 1019, 1029, 2160, 5281, 6672, 7018, 7563, 8016, 8028, 8073); cause unknown | measured | drop those chunks |
 | Temperatures | the I2C controller hangs; a watchdog now restarts the loop within ~2 min, 14 times in 4.5 days | measured | gaps of 2-15 min in temps.txt |
 | Network | the roof WiFi drops every ~8 h 5 min for ~6 min | measured | none: recording is local |
 | PYNQ clock | ran an hour slow at boot until NTP stepped it | measured | serial lines before 22:37:06Z Dec 10 are ~1 h late |
@@ -545,7 +545,7 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
 ## The measurement system
 
 **Recorder FIFO overflows.**
-- **What:** ten roof chunks lost events by 05:43 PST Dec 16. The poll loop stopped draining for 1.8-9.0 s,
+- **What:** eleven roof chunks lost events by 06:28 PST Dec 16. The poll loop stopped draining for 1.8-9.0 s,
   while the hardware FIFO holds about 1.7 s of events.
   - Each such chunk runs ~1.2 s long: 589 heartbeats, against 577.
 
@@ -561,6 +561,7 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
   | 7563 | 05:53Z Dec 16 (21:53 PST Dec 15) | 863 | 31 | 1.8 s |
   | 8016 | 13:31Z Dec 16 (05:31 PST) | 132,197 | 37 | 9.0 s |
   | 8028 | 13:43Z Dec 16 (05:43 PST), in a WiFi drop | 28,199 | 39 | 3.3 s |
+  | 8073 | 14:28Z Dec 16 (06:28 PST) | 46,088 | 8 | 4.3 s |
 
 - **The basement:** chunk 535 of the baseline (16:51Z Dec 10) shows the same signature in the
   scan.
@@ -568,18 +569,23 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
   explained, and the journal shows nothing. In 7018's minute (20:42:37-20:43:38Z) it shows only
   the routine: the WiFi watchdog's check, a roofwatch poll over the tunnel (2.9 s of CPU), the
   units' status reads over serial and USB, which run all day.
-  - **Six of the ten fell within about 2 min of a quarter hour** (362, 1029, 2160, 5281, 7018, 8016,
-    8028 is 2.3 min before), when bell's 15-min sync (`gpsdo_sync.sh`, cron `*/15`) pulls chunks over
-    the tunnel. Chance would give about 2.7 of 10 (p about 0.03). The sync slows the recorder's own
-    chunk writes: every 15th chunk takes 30-40 s, against a median of 13 s (46 chunks over 30 s,
-    none of them overflowed). The PYNQ side of the sync runs `rsync` at normal priority, with no
-    `nice` or `ionice`. A likely contributor, not proven: about 550 syncs for 10 overflows.
-  - **Six of the ten came between 05:31 and 07:59 PST** (1019, 1029, 5281, 6672, 8016, 8028), around
-    sunrise (about 06:45 PST); 8016 and 8028 came before it. A guess, not a finding.
+  - **Not bell's 15-min sync, as far as the timing shows.** This entry said so for an hour on Dec 16
+    (6 of 10 "within 2 min of a quarter hour"), but that count took in overflows 1-2 min *before* the
+    quarter hour, when the sync (`gpsdo_sync.sh`, cron `*/15`) has not started. In the 2.5 min after
+    one, when it runs, there are 4 of 11 (362, 2160, 5281, 8016), against about 1.8 by chance (p about
+    0.1); 8028 came in a WiFi drop, with no sync and no poll able to reach the PYNQ. The sync does slow
+    the recorder's chunk writes (every 15th chunk takes 30-40 s, against a median of 13 s; 46 chunks
+    over 30 s, none of them overflowed), and its PYNQ side runs `rsync` with no `nice` or `ionice`.
+  - **Something runs on the PYNQ in every minute,** so timing alone cannot single out a cause: the
+    roofwatch's ssh sessions over the tunnel (one in 8073's window, 14:28:23-29Z, took 3.0 s of CPU; one
+    in 7018's too), the units' status reads over serial and USB (`lb_read.py`, `clock`, `gnss`), and
+    `dhclient` retrying on the unplugged eth0 every few seconds.
+  - **Seven of the eleven came between 05:31 and 07:59 PST** (1019, 1029, 5281, 6672, 8016, 8028, 8073),
+    around sunrise (about 06:45 PST); 8016, 8028 and 8073 came before it. A guess, not a finding.
   - 7563 came 2.3 min after the temperature loop's supervisor restarted it (05:50:27Z), in the minute of
     its first read. But only 1 of the loop's 19 gaps over 90 s since Dec 10 coincides with an overflow.
   - 8016 is the largest: the drain stopped for 9.0 s, and the chunk before it took 45.3 s to write.
-  - 6672 and 7018 are in stretch d; 7563, 8016 and 8028 in stretch e.
+  - 6672 and 7018 are in stretch d; 7563, 8016, 8028 and 8073 in stretch e.
 - **Roofwatch misses most of them:** it reads the recorder's drop count every 5 min, from the latest
   chunk only, so it alerted on 7018 and 7563 and not on 5281 or 6672. The recorder's `log.txt` has them
   all (`grep "EVENTS LOST"`); since 06:20Z Dec 16 the watch reads that too.
