@@ -41,13 +41,13 @@ baseline (2026-12-10, 816 chunks).
 
 | Unit | Quirk | Confidence | For the analysis |
 |---|---|---|---|
-| 1 TM4313 | turns its PPS off for 1.5-2 min at each loop jump of 20-50 ppb, with its GPS fix kept; ten jumps by Dec 16 02:00 PST, in clusters (three within 63 min, three within 12 h, two within 52 min) and the eighth the first in daylight; after each its 10 MHz came back 9-12 cycles (0.9-1.2 µs) late, about 11.0 µs in all, while its PPS did not move (after the eighth and ninth it wandered ±0.3 µs for 10-15 min) | measured | mark each ~5 min window; its 10 MHz time error has steps |
+| 1 TM4313 | turns its PPS off for 1.5-2 min at each loop jump of 20-50 ppb, with its GPS fix kept; eleven jumps by Dec 17 06:00 PST, in clusters (three within 63 min, three within 12 h, two within 52 min), the eighth and the eleventh in daylight; after each its 10 MHz came back 9-12 cycles (0.9-1.2 µs) late, about 12.2 µs in all, while its PPS did not move (after the eighth and ninth it wandered ±0.3 µs for 10-15 min) | measured | mark each ~5 min window; its 10 MHz time error has steps |
 | 2, 4 PLL-GPSDO boards | a 5 MHz component in every chunk; -25 and -52 ppb/°C free-running | measured | none (it shows at short tau only) |
 | 3, 5 LBE-1421 | GGA stamped at x.90 s; +20-24 ppb/°C; the cart unit is 10x noisier minute to minute at 30 °C than at 17 °C, the drone unit not; the drone unit drops two PPS pulses now and then, once with a 27 ns step of its 10 MHz phase a minute before | measured | none: a 27 ns step is not a cycle slip (the join check allows 20 ns) |
 | 6 Amazon | PPS pulses missing (1 %) or 100-300 ms off; frequency jumps of ±5-20 ppb a minute; never pulls its time error back | measured | not trustworthy beyond a few minutes; no PPS-based time error |
 | 7 BG7TBL green+silver | -7e-11 offset (the known pre-2020 bug); walks off ~250 ns/h, never pulled back; u-blox 7 sawtooth and hanging bridges | measured | report as found; the bridges do not reach its 10 MHz |
 | 8 TM-4 | at power-on its PPS is 284 ms off the second for ~5 min; Dynamic mode (as it came) is 5-8x noisier than Static; 3.1 ps extra jitter per transition on its channel; in Static, 2-8x noisier at 20 s by day (09:00-18:00 PST) than at night | measured | segment at its 06:52Z Dec 11 change to Auto Survey; storage rule |
-| 9 PLL-GPSDO black box | resets itself in daylight on the roof (29 times Dec 10-11, ~10 more on Dec 12, 9 on Dec 13, all 09:40-16:30 PST); with no GPS, its frequency sweeps 1.6 ppm with a 27 min period | measured | drop each reset and the 30 min after; drop its basement data |
+| 9 PLL-GPSDO black box | resets itself in daylight on the roof (29 times Dec 10-11, ~10 more on Dec 12, 9 on Dec 13, then every day in episodes from about 09:15 to 16:40 PST; never at night); with no GPS, its frequency sweeps 1.6 ppm with a 27 min period | measured | drop each reset and the 30 min after; drop its basement data |
 | 10 HP 10811B | ~2.4-2.8 edges per beat on its channel; still settling after power-on | measured | needs its own deglitch; remove its drift |
 | 11 TF-GNSSDO-10 | none in the scan; its receiver navigates, and its 10 MHz follows its reported height at about -1/c | measured | the time-error reference; see "Height into time" |
 | 12 ZYT-Samsung | 2.6 ps extra jitter per transition on its channel (fig. 14), gone by 1 s | measured | the frequency reference |
@@ -107,10 +107,16 @@ baseline (2026-12-10, 816 chunks).
     About -1.23 µs, about 12 cycles, against the ZYT-Samsung (30 s means: +2 ns at 09:15-09:26Z;
     -1218 to -1229 ns at 09:40-09:59Z; -1.22 µs against the TF), settled within ~9 min. Its PPS stayed
     at -0.1 µs this time.
+  - Dec 17: 00:00:20Z (16:00 PST Dec 16), 14.5 h after the tenth, in daylight. Chunks 8640-8642: 28, 0
+    and 37 pulses; roofwatch: +12.2 ppb against the TF by the 00:02Z chunk. Its 10 MHz slewed at about
+    65 ppb to -3.4 µs behind where it was by 00:01:24Z, came back, and settled by ~00:20Z: -1.20 µs,
+    12 cycles, against both the ZYT-Samsung and the TF (10 s means: -2160 ns at 23:58-00:00:14Z; -3362
+    ns at 00:20-00:40Z). Cut out of fig. 5 for stretch e. The NMEA around it is not yet checked.
   - The first four were in the small hours. Three came within 12 h on Dec 13-14, as Dec 11's three
     came within 63 min. The eighth came 28 h after the seventh, the first in daylight; the ninth
-    15 h after that, in the small hours again, and the tenth 51 min after the ninth.
-  - None began on the hour. Two began about 30 s before one (09:59:27Z and 01:59:30Z), which
+    15 h after that, in the small hours again, and the tenth 51 min after the ninth. The eleventh came
+    14.5 h after the tenth, at 16:00 PST, the second in daylight.
+  - None began on the hour, though the eleventh began 20 s after one (00:00:20Z). Two began about 30 s before one (09:59:27Z and 01:59:30Z), which
     may be chance. (The times first written here were one chunk late, the chunk's end read as
     its start; corrected 2026-12-14 from the 10 s phase, whose step at 01:59:40Z agrees.)
   - Smaller kicks with no PPS lost: Dec 11 09:00Z (01:00 PST, -1.1 ppb) and 13:56Z
@@ -191,13 +197,18 @@ baseline (2026-12-10, 816 chunks).
 - **Confidence:** measured.
 
 **The drone unit's PPS hiccups, and a phase step.**
-- **What:** three times so far its PPS has missed two pulses:
+- **What:** five times so far its PPS has missed pulses or put one off the second:
   - Dec 11 at 11:28Z (03:28 PST, chunk 760): a spurious pulse 0.16 s after a good one, then the
     next two missing.
   - Dec 12 at 09:59:18Z and 09:59:19Z (01:59 PST, chunk 2098): the last two pulses of the chunk
     missing. The ZYT-Samsung's PPS has both in the same chunk, so this is the unit, not the chunk's edge
     (an earlier version of this file said otherwise).
   - Dec 12 at 11:20Z (03:20 PST, chunk 2179): two missing.
+  - Dec 17 at about 11:50Z (03:50 PST, chunk 9343): two missing and one pulse 0.14 s off; and 11 min
+    later, about 12:01Z (04:01 PST, chunk 9354), one pulse 0.26 s off. Both came with a quick rise of its
+    10 MHz phase against the TF: about +30 ns over 11:49-11:51Z and +13 ns within 30 s at 12:01Z (10 s
+    means). That is the size of its usual wander in PLL, if faster, and neither stayed, unlike Dec 12's
+    step. Stretch e (all units as they came, the drone in PLL).
 - **The phase step:** a minute before the 09:59Z hiccup, from 09:58:20Z, its 10 MHz phase
   against the TF stepped by about -27 ns in 20-30 s and stayed there (10 s means: 42, 34, 16,
   14 ns). Its PPS, read at 100 ns resolution, shows nothing. Most likely the receiver lost
@@ -398,6 +409,10 @@ baseline (2026-12-10, 816 chunks).
   - **Dec 13: 9 more** by the same rule, 10:14-15:05 PST (18:14-23:05Z), in three episodes:
     10:14-10:57, 12:32-12:58 and 14:31-15:35 PST. None at night: in stretch c (16:02-05:58 PST)
     it is 5.5e-12 at 1 s and 9.0e-12 at 10 s, among the quietest.
+  - **Dec 14-16, every day, in four episodes a day** (`unit_events.txt`, not counted reset by reset):
+    Dec 14 09:13-16:39 PST, Dec 15 09:47-16:27 PST, Dec 16 09:27-16:28 PST. The longest runs 4.3 h
+    (Dec 14 10:46-15:06 PST). None at night. On Dec 16 its frequency against the TF swung by up to
+    about ±1 ppm between resets (fig. 1, stretch e).
 - **Cause:** heat or sun on the box (guess).
 - **At night, with no resets, it is among the quietest units** (stretch e, 17:02 PST Dec 15 to 05:28 PST
   Dec 16, `roof_summary_e.txt`, `peacc_test_e.txt`): 5.8e-12 at 1 s, 8.1e-12 at 10 s and 1.5e-11 at 100 s

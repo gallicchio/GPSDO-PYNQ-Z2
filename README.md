@@ -80,7 +80,7 @@ The other twelve channels are the same. The shaded boxes are the schematic's own
 
 ## Results
 
-Two runs so far: on the roof for a few days, preceded by one night in the basement with no GPS signal. **More figures and tables in [`analysis/README.md`](analysis/README.md)**, with the status of the roof run, updated each morning.
+Two runs so far: on the roof since Dec 10 and still going, preceded by one night in the basement with no GPS signal. **More figures and tables in [`analysis/README.md`](analysis/README.md)**, with the status of the roof run, updated each morning.
 
 ### On the roof, GPS-locked
 
@@ -115,8 +115,8 @@ the cart's on Dec 15.
 
 ![Temperatures on the roof for the whole run: the board's mean, five probes on the units, the outside air, and the sun on a flat surface below](analysis/roof_20261210/fig20_temps.png)
 
-- **The board swings 16-23 K a day** under its cover, which is in direct sun. It goes from 8-11 °C before dawn to 27-32 °C in the afternoon.
-  The outside air at Brackett Field (KPOC) swings 9-14 K.
+- **The board swings 16-23 K a day** under its cover, which is in direct sun. It goes from 8-11 °C before dawn to 27-33 °C in the afternoon.
+  The outside air at Brackett Field (KPOC) swings 9-15 K.
 - The probes on the units follow the board: the Vectron cans run 13-17 K above it, the LBE-1421s about 5 K,
   the Rb's case 4 K and the ZYT-Samsung's top 1 K; the table is 2 K below.
 

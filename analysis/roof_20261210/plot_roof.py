@@ -770,13 +770,18 @@ def fig_time_error():
                         txt = ("%s: %+.0f ns here\n(%.0f cycles lost), cut out;\nthe rest moved back by it"
                                % (SHORT[u], step, -step / 100))
                     else:
-                        txt = ("%s: %d jumps cut out, the rest\nmoved back by each: %s ns\n(%s cycles lost)"
-                               % (SHORT[u], len(jumps), ", ".join("%+.0f" % st for _, st in jumps),
-                                  ", ".join("%.0f" % (-st / 100) for _, st in jumps)))
+                        # narrow, three steps a line: with three jumps one long line ran into the legend
+                        # (stretch e, Dec 17)
+                        st = ["%+.0f" % s_ for _, s_ in jumps]
+                        cy = ["%.0f" % (-s_ / 100) for _, s_ in jumps]
+                        txt = ("%s: %d jumps\ncut out; the rest\nmoved back by each:\n%s ns\n(%s cycles lost)"
+                               % (SHORT[u], len(jumps),
+                                  ",\n".join(", ".join(st[i:i + 3]) for i in range(0, len(st), 3)),
+                                  ", ".join(cy)))
                     ax.text(0.985, 0.975, txt, transform=ax.transAxes, fontsize=6.5, color=INK, ha="right", va="top")
                     for ta, step in jumps:
                         ax.axvline(when(ta)[0], color=COLOR[u], lw=0.8, ls=(0, (2, 2)), zorder=1)
-                        ax.annotate("", xy=(mdates.date2num(when(ta)[0]), 0.66), xycoords=tr, xytext=(0.80, 0.85),
+                        ax.annotate("", xy=(mdates.date2num(when(ta)[0]), 0.66), xycoords=tr, xytext=(0.80, 0.80),
                                     textcoords="axes fraction",
                                     arrowprops=dict(arrowstyle="-", color=COLOR[u], lw=0.7, shrinkA=0, shrinkB=0))
                 if jumps:
