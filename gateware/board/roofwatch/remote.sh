@@ -1,4 +1,4 @@
-# Runs ON the PYNQ (bash -s), read-only: prints one "KEY value" line per item for roofmon.py.
+# Runs ON the PYNQ (bash -s), read-only but for ~/roofwatch_mem.log (below): prints one "KEY value" line per item for roofmon.py.
 # Lowest CPU and disk priority, for this shell and all it runs: each poll costs ~3 s of CPU, once a
 # minute, beside the recorder (its FIFO overflows, GPSDO_QUIRKS.md; 2026-12-16 19:45Z).
 renice -n 19 -p $$ > /dev/null 2>&1; ionice -c 3 -p $$ > /dev/null 2>&1
@@ -10,6 +10,12 @@ echo "RECDIR $(basename "$d")"
 p=$(cat "$d/pid" 2>/dev/null); [ -n "$p" ] && [ -d "/proc/$p" ] && echo "RECPID alive" || echo "RECPID dead"
 [ -f "$d/done" ] && echo "RECDONE yes"
 l=$(tail -n 50 "$d/log.txt" 2>/dev/null | grep ' chunk ' | tail -1); echo "CHUNK $l"   # not the whole log (3 MB by Dec 16)
+# The recorder's memory, one line a minute to ~/roofwatch_mem.log (the only thing this script writes):
+# majflt = its page faults that went to the disk, i.e. reads back from swap on the SD card. To test
+# whether its FIFO overflows come from swap stalls (13 by Dec 17; GPSDO_QUIRKS.md, Recorder).
+if [ -n "$p" ] && [ -d "/proc/$p" ]; then
+  echo "$(date -u +%FT%TZ) chunk=$(echo "$l" | sed -n 's/.* chunk \([0-9]*\):.*/\1/p') majflt=$(awk '{print $12}' /proc/$p/stat) $(awk '/^VmRSS|^VmSwap/{printf "%s%s ", $1, $2}' /proc/$p/status)$(awk '/^pswpin|^pswpout/{printf "%s=%s ", $1, $2}' /proc/vmstat)$(awk '/^MemAvailable/{printf "avail=%s", $2}' /proc/meminfo)" >> ~/roofwatch_mem.log 2>/dev/null
+fi
 echo "CHUNKAGE $(( now - $(stat -c %Y "$d/log.txt" 2>/dev/null || echo 0) ))"
 echo "EVENT $(tail -1 events.txt 2>/dev/null)"
 echo "SUPERVISOR $(systemctl is-active gpsdo-week) $(systemctl is-active serial-log) $(systemctl is-active pynq-tunnel)"
