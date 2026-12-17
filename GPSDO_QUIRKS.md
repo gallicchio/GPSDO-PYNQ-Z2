@@ -54,7 +54,7 @@ baseline (2026-12-10, 816 chunks).
 | 13 FE-5680A Rb | 5-10 % extra edges, more when cold | measured | its own deglitch |
 | 1, 3, 11 (and 5, 7) | height into time: units whose receivers navigate (position not held) move their 10 MHz by about -1/c (-3.3 ns/m) with their reported height, within an hour; the LBE cart's position is filtered 4x harder than the drone's | measured | the hat's GPS-correlated part includes this; hold position where the unit allows |
 | LB Mini (no channel) | standard u-blox M8, no timing mode, 97.6 kHz timepulse; its USB read hung once | measured | |
-| Recorder | FIFO overflows in 13 roof chunks to 03:07 PST Dec 17 (362, 1019, 1029, 2160, 5281, 6672, 7018, 7563, 8016, 8028, 8073, 8373, 9300); cause unknown; the roofwatch poll at lowest priority from 19:35Z Dec 16 did not stop them; the recorder's swap faults logged from 11:17Z Dec 17 | measured | drop those chunks |
+| Recorder | FIFO overflows in 14 roof chunks to 15:42 PST Dec 17 (362, 1019, 1029, 2160, 5281, 6672, 7018, 7563, 8016, 8028, 8073, 8373, 9300, 10049); every one a stall of 1.8-9 s at a chunk boundary, in the recorder's own end-of-chunk work, which takes 0.53-0.61 s of the FIFO's 1.7 s at every boundary; not swap, not bell's sync, not the roofwatch poll | measured | drop those chunks; a fix in the recorder waits for Jason |
 | Temperatures | the I2C controller hangs; a watchdog now restarts the loop within ~2 min, 14 times in 4.5 days | measured | gaps of 2-15 min in temps.txt |
 | Network | the roof WiFi drops every ~8 h 5 min for ~6 min | measured | none: recording is local |
 | PYNQ clock | ran an hour slow at boot until NTP stepped it | measured | serial lines before 22:37:06Z Dec 10 are ~1 h late |
@@ -560,7 +560,7 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
 ## The measurement system
 
 **Recorder FIFO overflows.**
-- **What:** thirteen roof chunks lost events by 03:07 PST Dec 17. The poll loop stopped draining for 1.8-9.0 s,
+- **What:** fourteen roof chunks lost events by 15:42 PST Dec 17. The poll loop stopped draining for 1.8-9.0 s,
   while the hardware FIFO holds about 1.7 s of events.
   - Each such chunk runs ~1.2 s long: 589 heartbeats, against 577.
 
@@ -579,6 +579,7 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
   | 8073 | 14:28Z Dec 16 (06:28 PST) | 46,088 | 8 | 4.3 s |
   | 8373 | 19:31Z Dec 16 (11:31 PST) | 10,617 | 57 | 2.4 s |
   | 9300 | 11:07Z Dec 17 (03:07 PST) | 93,820 | 60 | 6.9 s |
+  | 10049 | 23:42Z Dec 17 (15:42 PST) | 6,256 | 48 | 2.2 s |
 
 - **The basement:** chunk 535 of the baseline (16:51Z Dec 10) shows the same signature in the
   scan.
@@ -608,24 +609,36 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
     later, so the poll's priority was not the cause, or not the only one. 9300's minute (11:06:03-11:07:04Z)
     held no sync (the 11:00Z one ended about 11:00:25Z), one roofwatch poll at its new priority
     (11:06:21-33Z, 3.0 s of CPU), the WiFi watchdog's check (11:06:16Z) and `dhclient`.
-  - **Memory, a hypothesis to test** (looked at after 9300, 11:16Z Dec 17): the PYNQ has 494 MB of RAM
-    and a 512 MB swap file on the SD card, 133 MB of it in use. The recorder (`week_record.py`, nice -20)
-    has 40 MB in swap and 33 MB resident; an idle `jupyter-notebook` 38 MB in swap; the temperature loop
-    13 MB. Load average 3.4-4.4 on two cores, no CPU idle in 4 of 5 two-second samples, and a nice -20
-    Python process with 55 MB resident starts every minute (the chunk's verification, ~35 s). If the
-    recorder touches pages in swap (Python's garbage collector walks every object), it waits on the SD
-    card. Against it: the recorder had taken only 266 page faults to the disk in 6.5 days. From 11:17Z
-    Dec 17 `roofwatch/remote.sh` appends, each minute, the chunk number, the recorder's disk faults
-    (`majflt`), its resident and swapped memory, and the system's swap-in and swap-out counts, to
-    `~/roofwatch_mem.log` on the PYNQ. If the faults jump in the overflow chunks, this is the cause; the
-    remedies (`vm.swappiness`, stopping the notebook server, `gc.freeze()` or `mlockall` in the
-    recorder) touch the running system and wait for Jason.
-  - **Seven of the thirteen came between 05:31 and 07:59 PST** (1019, 1029, 5281, 6672, 8016, 8028, 8073),
+  - **Where: at a chunk boundary, every time** (found 2026-12-17 after 10049, from each chunk's
+    `stalls`, `wall0` and `mono0`; `stalls.py` below). Each of the fourteen stalls begins at the start of
+    its chunk, 61-62 s before the chunk's end (64-69 s for the three longest), measured from the last drain
+    of the chunk before. So it is the poll loop's own work between two chunks: the chunk's statistics,
+    the `alive` file written to the SD card, and the fork of the writer child (`week_record.py`,
+    `fifo_loop`, after "the chunk's end"). **Every boundary stalls:** 0.53-0.61 s, in every chunk
+    sampled from chunk 5 (Dec 10) to 10035 (Dec 17), no drift; mid-chunk there are no stalls of 100 ms
+    or more. That is a third of the FIFO's ~1.7 s at about 19,000 events a second. The overflows are the
+    boundaries that took 3-15 times as long (1.8-9.0 s): 14 of about 10,050 (0.14 %). Which step grows
+    is not measured. The recorder never waited for its four writers (no "writers busy" in `log.txt`),
+    and the chunk written across each stall took a normal time (median 14 s) in 11 of the 14, so the
+    SD card was not generally busy. Each overflow chunk itself took 20-46 s to write and verify, all
+    above the 90th percentile (18.6 s; median 13.1 s): probably the lost events' doing, not the cause.
+  - **Not swap:** the PYNQ has 133 MB of its swap in use (40 MB of it the recorder's), but 375 MB of
+    its 494 MB is available: these are old pages, left alone. From 11:17Z Dec 17 `roofwatch/remote.sh`
+    logs the recorder's disk faults (`majflt`) and the system's swap traffic each minute to
+    `~/roofwatch_mem.log` on the PYNQ: across 10049 neither moved (`majflt` 267, one more than 12 h
+    earlier).
+  - **Not the outside load as such:** the sync and the roofwatch run at their own times; the stall is
+    at the boundary whatever else runs. They may lengthen it; that is not separated.
+  - **What would fix it, in the recorder, at the next stop (Jason's call):** time each step of the
+    boundary in the log line; drain the FIFO just before and just after the fork, so it only has to
+    cover the fork itself; write `alive` in the child. A deeper FIFO in the PL would also do, if the
+    BRAM allows: twice the depth (3.4 s) would have saved 10 of the 13 chunks that lost events.
+  - **Seven of the fourteen came between 05:31 and 07:59 PST** (1019, 1029, 5281, 6672, 8016, 8028, 8073),
     around sunrise (about 06:45 PST); 8016, 8028 and 8073 came before it. A guess, not a finding.
   - 7563 came 2.3 min after the temperature loop's supervisor restarted it (05:50:27Z), in the minute of
     its first read. But only 1 of the loop's 19 gaps over 90 s since Dec 10 coincides with an overflow.
   - 8016 is the largest: the drain stopped for 9.0 s, and the chunk before it took 45.3 s to write.
-  - 6672 and 7018 are in stretch d; 7563, 8016, 8028, 8073, 8373 and 9300 in stretch e.
+  - 6672 and 7018 are in stretch d; 7563, 8016, 8028, 8073, 8373, 9300 and 10049 in stretch e.
 - **Roofwatch misses most of them:** it reads the recorder's drop count every 5 min, from the latest
   chunk only, so it alerted on 7018 and 7563 and not on 5281 or 6672. The recorder's `log.txt` has them
   all (`grep "EVENTS LOST"`); since 06:20Z Dec 16 the watch reads that too.

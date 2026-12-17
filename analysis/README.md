@@ -86,12 +86,13 @@ method: [`roof_20261210/`](roof_20261210/) (`roof.py`, `plot_roof.py`,
   LBE-1421, in PLL, wandered 930 ns against the TF over the day (fig. 5, stretch e): its known noise when warm.
 - **The TM4313's eleventh jump,** at 16:00 PST Dec 16, the second in daylight: 1.20 µs (12 cycles) of its
   10 MHz lost, about 12.2 µs in all since Dec 10.
-- **The recorder lost events in two more chunks,** 11:31 PST Dec 16 and 03:07 PST Dec 17: thirteen in all,
-  each left out. Running the roof watch's minute-by-minute check at the lowest priority (from 11:35 PST
-  Dec 16) did not stop them. The PYNQ is short of memory, with 133 MB of its swap on the SD card in use and
-  40 MB of that the recorder's, so from 03:17 PST Dec 17 the recorder's memory is logged each minute, to see
-  whether the next loss comes with reads from swap ([`GPSDO_QUIRKS.md`](../GPSDO_QUIRKS.md), "Recorder FIFO
-  overflows"). Nothing on the recorder has been changed.
+- **The recorder lost events in two more chunks,** 11:31 PST Dec 16 and 03:07 PST Dec 17, and a third since this
+  morning's refresh (15:42 PST Dec 17): fourteen in all, each left out. **Each was a stall at a chunk boundary,**
+  in the recorder's own work between chunks (writing its `alive` file, forking the chunk's writer). That work
+  takes 0.53-0.61 s at every boundary, a third of the FIFO's 1.7 s, and 0.14 % of boundaries took 1.8-9 s.
+  Not swap (nothing was read back from it across the latest), not bell's sync and not the roof watch's check
+  ([`GPSDO_QUIRKS.md`](../GPSDO_QUIRKS.md), "Recorder FIFO overflows"). Nothing on the recorder has been
+  changed; a fix waits for the next stop.
 - **Also:** the drone LBE-1421 missed PPS pulses twice (03:50 and 04:01 PST Dec 17), its fourth and fifth
   such hiccups; the Amazon unit keeps losing PPS pulses; the roof WiFi dropped for a few minutes at 13:46
   and 21:51 PST Dec 16 and 05:56 PST Dec 17, every 8 h as before, without touching the recording. The PYNQ's card has
