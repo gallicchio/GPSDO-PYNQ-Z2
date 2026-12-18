@@ -50,7 +50,7 @@ baseline (2026-12-10, 816 chunks).
 | 9 PLL-GPSDO black box | resets itself in daylight on the roof (29 times Dec 10-11, ~10 more on Dec 12, 9 on Dec 13, then every day in episodes from about 09:15 to 16:40 PST; never at night); with no GPS, its frequency sweeps 1.6 ppm with a 27 min period | measured | drop each reset and the 30 min after; drop its basement data |
 | 10 HP 10811B | ~2.4-2.8 edges per beat on its channel; still settling after power-on | measured | needs its own deglitch; remove its drift |
 | 11 TF-GNSSDO-10 | none in the scan; its receiver navigates, and its 10 MHz follows its reported height at about -1/c | measured | the time-error reference; see "Height into time" |
-| 12 ZYT-Samsung | 2.6 ps extra jitter per transition on its channel (fig. 14), gone by 1 s | measured | the frequency reference |
+| 12 ZYT-Samsung | 2.6 ps extra jitter per transition on its channel (fig. 14), gone by 1 s; one garbled serial answer (` O` for `NONE`, 07:23Z Dec 18), a false hardware alarm | measured | the frequency reference |
 | 13 FE-5680A Rb | 5-10 % extra edges, more when cold | measured | its own deglitch |
 | 1, 3, 11 (and 5, 7) | height into time: units whose receivers navigate (position not held) move their 10 MHz by about -1/c (-3.3 ns/m) with their reported height, within an hour; the LBE cart's position is filtered 4x harder than the drone's | measured | the hat's GPS-correlated part includes this; hold position where the unit allows |
 | LB Mini (no channel) | standard u-blox M8, no timing mode, 97.6 kHz timepulse; its USB read hung once | measured | |
@@ -483,6 +483,14 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
 - **Position:** it holds its own surveyed position (`MODE fixed`).
 - **From the literature:** its hidden commands can wedge it (`PAPER_PLAN.md` 7.3). Only the
   approved holdover test is sent to it (Dec 16 02:00-14:00Z).
+- **One garbled answer, a false alarm (07:23:44Z Dec 18, 23:23 PST Dec 17):** the logger's
+  `ALAR:HARD?` came back as ` O` instead of `NONE`, and the line after it was the unit's status dump
+  with a `+1.450E-9` that belongs to another query: characters lost or crossed on the serial line.
+  The lines before it bunch into 4 ms (07:23:43.831-.835), as if they arrived or were read late.
+  Not at a recorder chunk boundary (10505 ended 07:23:12Z). The next `ALAR:HARD?` (07:23:46.7Z) and
+  every one since read `NONE`; it stayed `Locked`, TFOM 1, `PLL stabilized`, ALAR:OPER `NONE`. The
+  roof watch's "ZYT HARDWARE ALARM" fired on it and cleared at 07:24:47Z. The only answer other than
+  `NONE` in all its serial logs since Dec 10.
 
 ### 13 FE-5680A Rb
 
