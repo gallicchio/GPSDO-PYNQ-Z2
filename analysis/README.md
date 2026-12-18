@@ -79,24 +79,24 @@ stretches at every settings change, and no plot crosses one ([`SETTINGS_TESTS.md
 method: [`roof_20261210/`](roof_20261210/) (`roof.py`, `plot_roof.py`,
 `sky.py`; summary in `roof_summary.txt`).
 
-**Status, 06:20 PST Dec 17 (14:20Z):** all 13 units recording (chunk 9489), every one as it came since
+**Status, 06:30 PST Dec 18 (14:30Z):** all 13 units recording (chunk 10922), every one as it came since
 17:02 PST Dec 15 (stretch e, below), and the run goes on for long-term stability.
-- **Dec 16 was the run's warmest day:** the board's mean reached 33 °C, the Vectron cans 47 °C, the air at
-  Brackett Field 23 °C. Unit 9 reset itself from 09:27 to 16:28 PST, as on every sunny day, and the cart
-  LBE-1421, in PLL, wandered 930 ns against the TF over the day (fig. 5, stretch e): its known noise when warm.
-- **The TM4313's eleventh jump,** at 16:00 PST Dec 16, the second in daylight: 1.20 µs (12 cycles) of its
-  10 MHz lost, about 12.2 µs in all since Dec 10.
-- **The recorder lost events in two more chunks,** 11:31 PST Dec 16 and 03:07 PST Dec 17, and a third since this
-  morning's refresh (15:42 PST Dec 17): fourteen in all, each left out. **Each was a stall at a chunk boundary,**
-  in the recorder's own work between chunks (writing its `alive` file, forking the chunk's writer). That work
-  takes 0.53-0.61 s at every boundary, a third of the FIFO's 1.7 s, and 0.14 % of boundaries took 1.8-9 s.
-  Not swap (nothing was read back from it across the latest), not bell's sync and not the roof watch's check
+- **Dec 17 was as warm as Dec 16:** the board's mean went from 8 °C before dawn to 32 °C, the widest swing of
+  the run (24 K); the air at Brackett Field 7-23 °C. Unit 9 reset itself from 10:51 to 16:32 PST, as on every
+  sunny day, and the cart LBE-1421, in PLL, wandered again at midday (fig. 5, stretch e).
+- **Since yesterday's refresh:** no new TM4313 jump (still eleven, about 12.2 µs lost in all) and no new
+  PPS hiccup on the drone LBE-1421.
+- **The recorder lost events in two more chunks,** 15:42 PST Dec 17 and 04:40 PST Dec 18: fifteen in all,
+  each left out. **Each was a stall at a chunk boundary,** in the recorder's own work between chunks (writing
+  its `alive` file, forking the chunk's writer). That work takes 0.53-0.61 s at every boundary, a third of
+  the FIFO's 1.7 s, and 0.14 % of boundaries took 1.8-9 s. Not swap (nothing was read back from it across
+  the last two), not bell's sync and not the roof watch's check
   ([`GPSDO_QUIRKS.md`](../GPSDO_QUIRKS.md), "Recorder FIFO overflows"). Nothing on the recorder has been
   changed; a fix waits for the next stop.
-- **Also:** the drone LBE-1421 missed PPS pulses twice (03:50 and 04:01 PST Dec 17), its fourth and fifth
-  such hiccups; the Amazon unit keeps losing PPS pulses; the roof WiFi dropped for a few minutes at 13:46
-  and 21:51 PST Dec 16 and 05:56 PST Dec 17, every 8 h as before, without touching the recording. The PYNQ's card has
-  3.75 GB free, about 3 weeks at 180 MB a day.
+- **Also:** one garbled serial answer from the ZYT-Samsung at 23:23 PST Dec 17 (` O` for `NONE` to the
+  hardware-alarm query), a false alarm: it stayed locked. The Amazon unit keeps losing PPS pulses; the roof
+  WiFi dropped for a few minutes at about 14:00 and 22:08 PST Dec 17, every 8 h as before, without touching
+  the recording. The PYNQ's card has 3.9 GB free: bell's sync takes each chunk and serial log off it.
 
 The roof plots and this section are remade once a day: `update_roof.py` starts at about
 05:20 PST, and the results are pushed by about 06:20. Every unit's quirks, with evidence: [`GPSDO_QUIRKS.md`](../GPSDO_QUIRKS.md).
@@ -434,31 +434,32 @@ settled by 17:00:50, and the stretch ends at 17:00. Made by `roof.py` with OUT `
 
 ![Each unit free-running in the basement against GPS-locked on the roof, the cart LBE-1421 in FLL](roof_20261210/fig18_free_vs_locked_d.png)
 
-### Every unit as it came, after the tests: from Dec 15 17:02 PST (01:02Z Dec 16), in progress, 36.2 h
+### Every unit as it came, after the tests: from Dec 15 17:02 PST (01:02Z Dec 16), in progress, 60.2 h
 
 From 17:00 PST Dec 15 both LBE-1421s are back in PLL and every unit is as it came, the TM-4 in Static: stretch
 b's settings. The ZYT-Samsung's holdover (the third test, planned for 18:00 PST) did not happen: the unit refused
 both forms of the command ("Undefined Header"), though its HELP lists it
 ([`SETTINGS_TESTS.md`](roof_20261210/SETTINGS_TESTS.md)). The stretch runs on and is cut at the next change. So
-far it is 36.2 h, to 05:13 PST Dec 17 (13:13Z): two nights and Dec 16, the warmest day of the run. Made by `roof.py` with OUT `roof_e.json` and
+far it is 60.2 h, to 05:13 PST Dec 18 (13:13Z): three nights and Dec 16 and 17, the warmest days of the run. Made by `roof.py` with OUT `roof_e.json` and
 `ROOF_JSON=roof_e.json plot_roof.py` (figures `*_e.png`).
 
 - **Unit 9, the black-box PLL-GPSDO, is among the best at night and useless by day.** On the first night alone
   (to 05:28 PST Dec 16) it was 5.8e-12 at 1 s, 8.1e-12 at 10 s and 1.5e-11 at 100 s, and 8.6 ps in PEACC's
-  test against the ZYT-Samsung, second only to the TF. From 09:27 to 16:28 PST Dec 16 it reset itself again,
-  its frequency swinging by up to 1 ppm, so over the whole stretch it is 1.4e-8 at 1 s and is shown to 1 s only.
-- **The quietest:** the ZYT-Samsung, 5.0e-12 at 1 s, 3.0e-12 at 10 s, 1.4e-12 at 1000 s and 4.8e-13 at 3000 s;
-  the TF, 5.0e-12 and 3.9e-12. The TM-4 matches the ZYT-Samsung from 1000 s (1.9e-12 and 7.7e-13). At 300 MHz
-  the TF stays coherent with the ZYT-Samsung for 10.7 s and the TM-4 for 7.4 s, against 10.4 s on the first
+  test against the ZYT-Samsung, second only to the TF. From 09:27 to 16:28 PST Dec 16 and 10:51 to 16:32 PST
+  Dec 17 it reset itself again, its frequency swinging by up to 1 ppm, so over the whole stretch it is 1.5e-8
+  at 1 s and is shown to 1 s only.
+- **The quietest:** the ZYT-Samsung, 4.9e-12 at 1 s, 3.0e-12 at 10 s, 1.4e-12 at 1000 s and 5.4e-13 at 3000 s;
+  the TF, 5.0e-12 and 4.0e-12. The TM-4 matches the ZYT-Samsung from 1000 s (1.8e-12 and 7.2e-13). At 300 MHz
+  the TF stays coherent with the ZYT-Samsung for 10.7 s and the TM-4 for 7.6 s, against 10.4 s on the first
   night alone: the TM-4's daytime noise (`coherence_e.txt`).
-- **The LBE-1421s, in PLL, day and night:** the cart 5.0e-11 at 1 s, 7.2e-11 at 10 s and 1.4e-10 at 100 s
-  (4.9e-11, 8.6e-11 and 2.6e-10 over stretch b), the drone 5.9e-11, 1.2e-10 and 1.2e-10
-  (5.1e-11, 1.2e-10 and 8.8e-11). In PEACC's test against the ZYT-Samsung: the cart 63 ps, the drone 71 ps,
-  the TF 6.9 ps, the TM-4 19 ps (`peacc_test_e.txt`).
+- **The LBE-1421s, in PLL, day and night:** the cart 5.0e-11 at 1 s, 7.5e-11 at 10 s and 1.6e-10 at 100 s
+  (4.9e-11, 8.6e-11 and 2.6e-10 over stretch b), the drone 5.7e-11, 1.2e-10 and 1.2e-10
+  (5.1e-11, 1.2e-10 and 8.8e-11). In PEACC's test against the ZYT-Samsung: the cart 70 ps, the drone 71 ps,
+  the TF 7.0 ps, the TM-4 18 ps (`peacc_test_e.txt`).
 - **Glitches:** the TM4313's ninth, tenth and eleventh jumps (00:37, 01:29 and 16:00 PST Dec 16; 9, 12 and
-  12 cycles, cut out of fig. 5) set its curves. The recorder lost events in six chunks (21:53 PST Dec 15;
-  05:31, 05:43, 06:28 and 11:31 PST Dec 16; 03:07 PST Dec 17), all left out. The drone LBE-1421 missed PPS
-  pulses at 03:50 and 04:01 PST Dec 17.
+  12 cycles, cut out of fig. 5) set its curves. The recorder lost events in eight chunks (21:53 PST Dec 15;
+  05:31, 05:43, 06:28 and 11:31 PST Dec 16; 03:07 and 15:42 PST Dec 17; 04:40 PST Dec 18), all left out.
+  The drone LBE-1421 missed PPS pulses at 03:50 and 04:01 PST Dec 17.
 
 ![Allan deviation of each unit alone, every unit as it came, every unit on one plot](roof_20261210/fig2_adev_all_e.png)
 

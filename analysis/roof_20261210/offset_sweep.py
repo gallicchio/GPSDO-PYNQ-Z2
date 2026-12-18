@@ -194,8 +194,9 @@ def plot():
         ax.text(COUNT * 1.08, ax.get_ylim()[1] if False else 0.98, "one count (12.34 ps)",
                 transform=ax.get_xaxis_transform(), fontsize=7, color="#898781", va="top")
         ax.axvline(250, color="#898781", lw=0.7, ls="--")
-        ax.text(270, 0.9 if kind == "tr" else 0.2, "bench pairs: 2-22 counts (25-270 ps)", transform=ax.get_xaxis_transform(),
-                fontsize=7, color="#898781", va="top")
+        # low, right of the line, in both panels: at the top the note's box covered it (Dec 18)
+        ax.text(270, 0.24 if kind == "tr" else 0.2, "bench pairs: 2-22 counts (25-270 ps)",
+                transform=ax.get_xaxis_transform(), fontsize=7, color="#898781", va="top")
         ax.set_xscale("log")
         ax.set_xlim(0.25, 6e4)
         sec = ax.secondary_xaxis("top", functions=(lambda d: d * 8.1e-3, lambda s: s / 8.1e-3))

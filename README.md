@@ -115,8 +115,8 @@ the cart's on Dec 15.
 
 ![Temperatures on the roof for the whole run: the board's mean, five probes on the units, the outside air, and the sun on a flat surface below](analysis/roof_20261210/fig20_temps.png)
 
-- **The board swings 16-23 K a day** under its cover, which is in direct sun. It goes from 8-11 °C before dawn to 27-33 °C in the afternoon.
-  The outside air at Brackett Field (KPOC) swings 9-15 K.
+- **The board swings 16-24 K a day** under its cover, which is in direct sun. It goes from 8-11 °C before dawn to 27-33 °C in the afternoon.
+  The outside air at Brackett Field (KPOC) swings 9-16 K.
 - The probes on the units follow the board: the Vectron cans run 13-17 K above it, the LBE-1421s about 5 K,
   the Rb's case 4 K and the ZYT-Samsung's top 1 K; the table is 2 K below.
 
