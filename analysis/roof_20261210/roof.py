@@ -403,9 +403,19 @@ def trim(res):
     - x10_resid_ps is not stored: it is x10_ps less its own quadratic fit, so load() recomputes it;
     - phase is rounded to 0.01 ps (a 10 s mean's floor is ~0.06 ps), join misfits to 0.1 ps,
       each chunk's time to 0.01 s and frequency to 6 significant figures;
-    - each chunk's session name is kept as runs, [[first chunk, name], ...]."""
+    - each chunk's session name is kept as runs, [[first chunk, name], ...];
+    - (2026-12-19: roof_e.json reached 42 MB at 84 h, and grows about 9 MB a day) the 10 s phase and each
+      chunk's time are stored as steps: x10_d is the first value and then each difference, in integer
+      0.01 ps, and t_d the same in integer 0.01 s.  The same precision as before, in about half the room."""
     def r(v, nd):
         return [None if x is None else round(float(x), nd) for x in v]
+
+    def steps(v, nd):
+        """[first, diff, diff, ...] in integer units of 10**-nd, or None if v has a gap (kept as it was)."""
+        if any(x is None for x in v) or not len(v):
+            return None
+        q = np.rint(np.asarray(v, float) * 10 ** nd).astype(np.int64)
+        return [int(q[0])] + np.diff(q).tolist()
     grid = None
     for part in ("long", "like"):
         for d in res.get(part, {}).values():
@@ -419,13 +429,23 @@ def trim(res):
                     d["t10"] = r(t, 2)
             d.pop("x10_resid_ps", None)
             if "x10_ps" in d:
-                d["x10_ps"] = r(d["x10_ps"], 2)
+                st = steps(d["x10_ps"], 2)
+                if st is None:
+                    d["x10_ps"] = r(d["x10_ps"], 2)
+                else:
+                    d.pop("x10_ps")
+                    d["x10_d"] = st
             if "join_misfit_ps" in d:
                 d["join_misfit_ps"] = r(d["join_misfit_ps"], 1)
     if grid is not None:
         res["grid10"] = list(grid)
     for d in res.get("y", {}).values():
-        d["t"] = r(d["t"], 2)
+        st = steps(d["t"], 2)
+        if st is None:
+            d["t"] = r(d["t"], 2)
+        else:
+            d.pop("t")
+            d["t_d"] = st
         d["y"] = [float("%.6g" % x) for x in d["y"]]
         if "s" in d:
             runs = []
@@ -449,8 +469,13 @@ def load(path):
     res = json.load(open(path))
     res["names"] = {k: display_name(v) for k, v in res.get("names", {}).items()}
     grid = res.get("grid10")
+
+    def unstep(st):
+        return (np.cumsum(np.asarray(st, np.int64)) / 100.0).tolist()
     for part in ("long", "like"):
         for d in res.get(part, {}).values():
+            if "x10_d" in d:
+                d["x10_ps"] = unstep(d.pop("x10_d"))
             if d.get("t10") == "grid10":
                 d["t10"] = (grid[0] + grid[1] * np.arange(int(grid[2]))).tolist()
             if part == "long" and "x10_ps" in d and "x10_resid_ps" not in d:
@@ -459,6 +484,8 @@ def load(path):
                 tt = t - t.mean()
                 d["x10_resid_ps"] = (x - np.polyval(np.polyfit(tt, x, 2), tt)).tolist()
     for d in res.get("y", {}).values():
+        if "t_d" in d:
+            d["t"] = unstep(d.pop("t_d"))
         if "s_runs" in d and "s" not in d:
             runs = d["s_runs"] + [[len(d["t"]), None]]
             d["s"] = [name for (a, name), (b, _) in zip(runs, runs[1:]) for _ in range(b - a)]

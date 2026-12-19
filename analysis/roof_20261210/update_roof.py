@@ -87,7 +87,8 @@ def main():
             fails.append("roof.py" + tag)
             continue
         # committed once a day: GitHub warns at 50 MB and refuses 100 MB (roof.trim keeps stretch b
-        # near 24 MB at 60 h; an open-ended stretch could still get there)
+        # near 24 MB at 60 h; an open-ended stretch could still get there: stretch e was 42 MB at 84 h on
+        # Dec 19, 30 MB once trim() stored the phase and chunk times as steps, and grows ~6 MB a day)
         mb = os.path.getsize(os.path.join(HERE, js)) / 1e6
         if mb > 45:
             fails.append("%s is %.0f MB: split the stretch or trim more (GitHub warns at 50 MB)" % (js, mb))

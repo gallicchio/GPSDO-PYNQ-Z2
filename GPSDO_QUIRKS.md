@@ -50,11 +50,11 @@ baseline (2026-12-10, 816 chunks).
 | 9 PLL-GPSDO black box | resets itself in daylight on the roof (29 times Dec 10-11, ~10 more on Dec 12, 9 on Dec 13, then every day in episodes from about 09:15 to 16:40 PST; never at night); with no GPS, its frequency sweeps 1.6 ppm with a 27 min period | measured | drop each reset and the 30 min after; drop its basement data |
 | 10 HP 10811B | ~2.4-2.8 edges per beat on its channel; still settling after power-on | measured | needs its own deglitch; remove its drift |
 | 11 TF-GNSSDO-10 | none in the scan; its receiver navigates, and its 10 MHz follows its reported height at about -1/c | measured | the time-error reference; see "Height into time" |
-| 12 ZYT-Samsung | 2.6 ps extra jitter per transition on its channel (fig. 14), gone by 1 s; one garbled serial answer (` O` for `NONE`, 07:23Z Dec 18), a false hardware alarm | measured | the frequency reference |
+| 12 ZYT-Samsung | 2.6 ps extra jitter per transition on its channel (fig. 14), gone by 1 s; two garbled serial answers (` O` and `NON` for `NONE`, 07:23Z Dec 18 and 05:09Z Dec 19), false hardware alarms | measured | the frequency reference |
 | 13 FE-5680A Rb | 5-10 % extra edges, more when cold | measured | its own deglitch |
 | 1, 3, 11 (and 5, 7) | height into time: units whose receivers navigate (position not held) move their 10 MHz by about -1/c (-3.3 ns/m) with their reported height, within an hour; the LBE cart's position is filtered 4x harder than the drone's | measured | the hat's GPS-correlated part includes this; hold position where the unit allows |
 | LB Mini (no channel) | standard u-blox M8, no timing mode, 97.6 kHz timepulse; its USB read hung once | measured | |
-| Recorder | FIFO overflows in 20 roof chunks to 19:55 PST Dec 18 (362, 1019, 1029, 2160, 5281, 6672, 7018, 7563, 8016, 8028, 8073, 8373, 9300, 10049, 10820, 11132, 11207, 11540, 11603, 11727), six of them in 24 h; every one a stall of 1.8-17 s at a chunk boundary; lead: the SD card's slow, bursty writes (TRIM last run Dec 14), in the recorder's own end-of-chunk work, which takes 0.53-0.61 s of the FIFO's 1.7 s at every boundary; not swap, not bell's sync, not the roofwatch poll | measured | drop those chunks; a fix in the recorder waits for Jason |
+| Recorder | FIFO overflows in 22 roof chunks to 02:02 PST Dec 19 (362, 1019, 1029, 2160, 5281, 6672, 7018, 7563, 8016, 8028, 8073, 8373, 9300, 10049, 10820, 11132, 11207, 11540, 11603, 11727, 11800, 12090), seven of them in 24 h; every one a stall of 1.8-17 s at a chunk boundary; the SD card's write stalls: caught at the boundary of both 11800 and 12090 (TRIM last run Dec 14), in the recorder's own end-of-chunk work, which takes 0.53-0.61 s of the FIFO's 1.7 s at every boundary; not swap, not bell's sync, not the roofwatch poll | measured | drop those chunks; a fix in the recorder waits for Jason |
 | Temperatures | the I2C controller hangs; a watchdog now restarts the loop within ~2 min, 14 times in 4.5 days | measured | gaps of 2-15 min in temps.txt |
 | Network | the roof WiFi drops every ~8 h 5 min for ~6 min | measured | none: recording is local |
 | PYNQ clock | ran an hour slow at boot until NTP stepped it | measured | serial lines before 22:37:06Z Dec 10 are ~1 h late |
@@ -342,6 +342,12 @@ baseline (2026-12-10, 816 chunks).
     Dec 11, and is over 60 s in 16 of 342 minutes.
 - **The 10 MHz:** the bridges do not show in it. Its phase residual is 6.4 ns rms, against the
   qErr minute means' 0.7 ns, with correlation -0.01.
+- **Two UBX frames failed their checksum, the first since Dec 11, both in the PYNQ's SD card stalls:**
+  one in the hour from 06:00Z Dec 19 and one from 12:00Z. The logged frames stop for 10.95 s after
+  06:16:38.2Z and for 11.3 s after 12:21:06.2Z, the card's two worst stalls (writes done at 06:16:50.8Z
+  after 1,797 s of waiting in all, and at 12:21:19.0Z after 1,469 s; `~/sdlat.log`). The serial logger
+  was held up writing to the card, and bytes it did not read in time were lost. Not the receiver
+  (Recorder, "the SD card").
 - **Evidence:** [`analysis/roof_20261210/bg7_ubx.txt`](analysis/roof_20261210/bg7_ubx.txt).
 - **Confidence:** measured.
 
@@ -409,11 +415,11 @@ baseline (2026-12-10, 816 chunks).
   - **Dec 13: 9 more** by the same rule, 10:14-15:05 PST (18:14-23:05Z), in three episodes:
     10:14-10:57, 12:32-12:58 and 14:31-15:35 PST. None at night: in stretch c (16:02-05:58 PST)
     it is 5.5e-12 at 1 s and 9.0e-12 at 10 s, among the quietest.
-  - **Dec 14-17, every day, in three or four episodes a day** (`unit_events.txt`, not counted reset by
+  - **Dec 14-18, every day, in three to six episodes a day** (`unit_events.txt`, not counted reset by
     reset): Dec 14 09:13-16:39 PST, Dec 15 09:47-16:27 PST, Dec 16 09:27-16:28 PST, Dec 17 10:51-16:32
-    PST (three episodes, the longest 10:51-14:20). The longest runs 4.3 h (Dec 14 10:46-15:06 PST). None
-    at night. On Dec 16 and 17 its frequency against the TF swung by up to about ±1 ppm between resets
-    (fig. 1, stretch e).
+    PST (three episodes, the longest 10:51-14:20), Dec 18 09:28-16:49 PST (six, the longest 10:47-15:33).
+    The longest runs 4.8 h (Dec 18 10:47-15:33 PST), on the warmest day. None at night. On Dec 16-18 its
+    frequency against the TF swung by up to about ±1 ppm between resets (fig. 1, stretch e).
 - **Cause:** heat or sun on the box (guess).
 - **At night, with no resets, it is among the quietest units** (stretch e, 17:02 PST Dec 15 to 05:28 PST
   Dec 16, `roof_summary_e.txt`, `peacc_test_e.txt`): 5.8e-12 at 1 s, 8.1e-12 at 10 s and 1.5e-11 at 100 s
@@ -484,14 +490,21 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
 - **Position:** it holds its own surveyed position (`MODE fixed`).
 - **From the literature:** its hidden commands can wedge it (`PAPER_PLAN.md` 7.3). Only the
   approved holdover test is sent to it (Dec 16 02:00-14:00Z).
-- **One garbled answer, a false alarm (07:23:44Z Dec 18, 23:23 PST Dec 17):** the logger's
+- **Two garbled answers, false alarms (07:23:44Z Dec 18, 23:23 PST Dec 17; 05:09:36Z Dec 19, 21:09 PST Dec 18):** the logger's
   `ALAR:HARD?` came back as ` O` instead of `NONE`, and the line after it was the unit's status dump
   with a `+1.450E-9` that belongs to another query: characters lost or crossed on the serial line.
   The lines before it bunch into 4 ms (07:23:43.831-.835), as if they arrived or were read late.
   Not at a recorder chunk boundary (10505 ended 07:23:12Z). The next `ALAR:HARD?` (07:23:46.7Z) and
   every one since read `NONE`; it stayed `Locked`, TFOM 1, `PLL stabilized`, ALAR:OPER `NONE`. The
   roof watch's "ZYT HARDWARE ALARM" fired on it and cleared at 07:24:47Z. The only answer other than
-  `NONE` in all its serial logs since Dec 10.
+  `NONE` in all its serial logs since Dec 10, until the second: at 05:09:36Z Dec 19 `ALAR:HARD?` came
+  back as `NON ` (236 ms late), and the next line was again the status dump with a `-3.139E-10` that
+  belongs to `SYNC:TINT?`. About 40 s from a recorder chunk boundary. The next answer (05:09:38.6Z) read
+  `NONE`; the alarm cleared at 05:10:25Z. Same signature both times: the answer cut short and the next
+  queries' answers run into it. The roof watch could ask twice before it alarms. **The second came
+  in an SD card stall**, the one that cost recorder chunk 11800 (Recorder above): the logger was held up
+  writing to the card while the answers piled up. Likely the first too (its lines bunched as if read
+  late). So not the ZYT: the PYNQ's card.
 
 ### 13 FE-5680A Rb
 
@@ -569,7 +582,7 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
 ## The measurement system
 
 **Recorder FIFO overflows.**
-- **What:** twenty roof chunks lost events by 19:55 PST Dec 18, six of them in the 24 h before. The poll loop stopped draining for 1.8-9.0 s,
+- **What:** twenty-two roof chunks lost events by 02:02 PST Dec 19, seven of them in the 24 h before. The poll loop stopped draining for 1.8-9.0 s,
   while the hardware FIFO holds about 1.7 s of events.
   - Each such chunk runs ~1.2 s long: 589 heartbeats, against 577.
 
@@ -595,6 +608,8 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
   | 11540 | 00:46Z Dec 19 (16:46 PST Dec 18) | 3,280 | 16 | 2.0 s |
   | 11603 | 01:50Z Dec 19 (17:50 PST Dec 18) | 27,360 | 32 | 3.3 s |
   | 11727 | 03:55Z Dec 19 (19:55 PST Dec 18) | 273,257 | 41 | 16.8 s, the longest |
+  | 11800 | 05:09Z Dec 19 (21:09 PST Dec 18) | 56,046 | 46 | 4.9 s |
+  | 12090 | 10:02Z Dec 19 (02:02 PST) | 76,667 | 59 | 6.0 s |
 
 - **The basement:** chunk 535 of the baseline (16:51Z Dec 10) shows the same signature in the
   scan.
@@ -625,14 +640,14 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
     held no sync (the 11:00Z one ended about 11:00:25Z), one roofwatch poll at its new priority
     (11:06:21-33Z, 3.0 s of CPU), the WiFi watchdog's check (11:06:16Z) and `dhclient`.
   - **Where: at a chunk boundary, every time** (found 2026-12-17 after 10049, from each chunk's
-    `stalls`, `wall0` and `mono0`; `stalls.py` below). Each of the twenty stalls begins at the start of
+    `stalls`, `wall0` and `mono0`; `stalls.py` below). Each of the twenty-two stalls begins at the start of
     its chunk, 61-62 s before the chunk's end (64-69 s for the three longest), measured from the last drain
     of the chunk before. So it is the poll loop's own work between two chunks: the chunk's statistics,
     the `alive` file written to the SD card, and the fork of the writer child (`week_record.py`,
     `fifo_loop`, after "the chunk's end"). **Every boundary stalls:** 0.53-0.61 s, in every chunk
     sampled from chunk 5 (Dec 10) to 10035 (Dec 17), no drift; mid-chunk there are no stalls of 100 ms
     or more. That is a third of the FIFO's ~1.7 s at about 19,000 events a second. The overflows are the
-    boundaries that took 3-30 times as long (1.8-16.8 s): 20 of about 11,730 (0.17 %). Six came on Dec 18 PST
+    boundaries that took 3-30 times as long (1.8-16.8 s): 22 of about 12,090 (0.18 %). Seven came on Dec 18 PST
     alone, while the ordinary boundary stayed at 0.53-0.60 s all day: the tail, not the body, grew or bunched. Which step grows
     is not measured. The recorder never waited for its four writers (no "writers busy" in `log.txt`),
     and the chunk written across each stall took a normal time (median 14 s) in 15 of the 19, so the
@@ -653,6 +668,30 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
     and ext4's `auto_da_alloc` starts that file's writeback on close; if the card's queue is full, the
     close waits. Not proven: the stall's own steps are not timed. To test it: `sdlat.sh` logs each second
     in which the card's writes waited 10 s or more in all, to set beside the next overflows' stall times.
+    In its first 32 minutes (04:10-04:42Z Dec 19) sixteen bursts queued 40-263 s of writes each, none of
+    them inside a boundary's half-second, and all 32 boundaries took the usual 0.53-0.61 s: a burst in
+    mid-chunk does the recorder no harm. The test waits for a burst that overlaps a boundary.
+    **Caught at 11800 (21:09 PST Dec 18):** its boundary stall ran 05:09:30.78-35.65Z (4.9 s). In the
+    second ending 05:09:37.38Z the card finished 106 writes that had waited 801 s in all, 7.6 s each,
+    so queued at about 05:09:30: the worst second the logger has seen (the next worst, 263 s, was in
+    mid-chunk and harmless). The chunk took 32.6 s to write (usual 12-14 s). No swap traffic (`pswpout`
+    181971 throughout), `majflt` 279. And the ZYT-Samsung's serial logger, which writes to the same card,
+    got its garbled `NON ` answer at 05:09:36.09Z, just as the stall ended (unit 12 below). One overflow,
+    one card stall at its boundary: not yet proof, but the first direct match. Check each one after.
+    The other side of the test: the card's worst stall so far, 06:16:36-50Z Dec 19 (263 writes done at
+    06:16:50.75Z after 1,797 s of waiting in all, 6.8 s each), fell 24 s after one boundary and 21 s
+    before the next, and both boundaries took 0.57-0.58 s. A stall costs a chunk only if it covers
+    the boundary's half-second. In 3.5 h the logger saw eight seconds with 200 s or more of waiting.
+    **Every writer to the card stalls with it:** the BG7TBL's serial logger lost two UBX frames in the
+    card's two worst stalls, 06:16:38-49Z and 12:21:06-19Z Dec 19 (unit 7), and the ZYT-Samsung's
+    logger garbled an answer in 11800's (unit 12). The recorder's boundary is only the most costly.
+    **Caught again at 12090 (02:02 PST Dec 19):** its boundary stall ran 10:02:16.49-22.46Z (6.0 s).
+    The card had two writes stuck for about 15 s each (done 10:02:15.07 and 10:02:16.18Z), then
+    finished 96 writes at 10:02:26.46Z after 582 s of waiting in all (6.1 s each): stalled from about
+    10:02:00 to 10:02:26Z, across the boundary. No swap traffic; the chunk took 36.6 s to write.
+    Two of two overflows since the logger started sit inside a card stall; the worst stall that missed
+    a boundary cost nothing. The chunks' own writes are slowing: 16-18 s by 02:00 PST Dec 19 against
+    12-14 s the evening before.
     **Remedies, each Jason's call:** `fstrim` now (one burst of I/O, best between chunks); in the
     recorder, write `alive` in the writer child, or touch it (`os.utime`) instead of rewriting it, and
     drain the FIFO right before and after the fork; fewer small writes (the minute's sudo and ssh lines,
@@ -673,12 +712,12 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
     boundary in the log line; drain the FIFO just before and just after the fork, so it only has to
     cover the fork itself; write `alive` in the child. A deeper FIFO in the PL would also do, if the
     BRAM allows: twice the depth (3.4 s) would have saved 10 of the 13 chunks that lost events.
-  - **Seven of the twenty came between 05:31 and 07:59 PST** (1019, 1029, 5281, 6672, 8016, 8028, 8073),
+  - **Seven of the twenty-two came between 05:31 and 07:59 PST** (1019, 1029, 5281, 6672, 8016, 8028, 8073),
     around sunrise (about 06:45 PST); 8016, 8028 and 8073 came before it. A guess, not a finding.
   - 7563 came 2.3 min after the temperature loop's supervisor restarted it (05:50:27Z), in the minute of
     its first read. But only 1 of the loop's 19 gaps over 90 s since Dec 10 coincides with an overflow.
-  - 8016 is the largest: the drain stopped for 9.0 s, and the chunk before it took 45.3 s to write.
-  - 6672 and 7018 are in stretch d; 7563, 8016, 8028, 8073, 8373, 9300, 10049, 10820, 11132, 11207, 11540, 11603 and 11727 in stretch e.
+  - 8016 was the largest until 11727 (16.8 s): the drain stopped for 9.0 s, and the chunk before it took 45.3 s to write.
+  - 6672 and 7018 are in stretch d; 7563, 8016, 8028, 8073, 8373, 9300, 10049, 10820, 11132, 11207, 11540, 11603, 11727, 11800 and 12090 in stretch e.
 - **Roofwatch misses most of them:** it reads the recorder's drop count every 5 min, from the latest
   chunk only, so it alerted on 7018 and 7563 and not on 5281 or 6672. The recorder's `log.txt` has them
   all (`grep "EVENTS LOST"`); since 06:20Z Dec 16 the watch reads that too.
