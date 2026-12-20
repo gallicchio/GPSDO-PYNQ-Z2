@@ -301,6 +301,21 @@ def main():
     t_end = None if end == "none" else calendar.timegm(time.strptime(end, "%Y-%m-%dT%H:%MZ"))
     M1 = [x for x in M[1:] if x["pairs"] and min(p["t_mid"] for p in x["pairs"].values()) - 30 >= t_start
           and (t_end is None or max(p["t_mid"] for p in x["pairs"].values()) + 30 <= t_end)]
+    # A chunk in which the recorder lost events (a FIFO overflow: a stall of 1.8-17 s at its start,
+    # GPSDO_QUIRKS.md) is wrong in two ways.  Its own short-tau statistics include the stall; and its
+    # time axis is off, by about 13 s at the stalls of Dec 19 (chunks 11727, 12090: probably a lost
+    # counter wrap), which puts a pair's phase off by the pair's frequency offset times that: 22-40 ns
+    # for the HP and the Rb (4.9 and 1.8 ppb off), past JOIN_OK, so hat2 lost both references; femto-
+    # seconds for two GPSDOs.  So: such chunks are left out of every pair's short taus; and out of the
+    # joined record of a pair whose offset makes 15 s worth more than 1 ns (|y| > 7e-11: the HP, the Rb).
+    # For the others the chunk is kept, since bridging two minutes of a wandering LBE-1421 is worse
+    # (27-30 ns).  (2026-12-19; the final stretches b-d were made before this and keep their lost
+    # chunks, whose stalls were short: 8016's join was 11 ns.)
+    # fifo_stats[2] is the chunk's sequence gaps (fifo_stats[4], FIFO_DROPS, counts from the session's start)
+    lost = [x["n"] for x in M1 if x.get("fifo") and x["fifo"][2] > 0]
+    res["lost_chunks"] = lost
+    M1all, M1 = M1, [x for x in M1 if x["n"] not in lost]
+    LOST_Y = 7e-11
     res["start"] = t_start
     res["end"] = t_end
     f = np.arange(1, NFFT // 2 + 1) * (100.0 / NFFT)
@@ -322,7 +337,9 @@ def main():
     T_main = None
     series = {}
     for k in keys:
-        segs = [(x["pairs"][k]["t100"], x["pairs"][k]["x100"]) for x in M1 if k in x["pairs"]]
+        ys = [x["pairs"][k]["y"] for x in M1 if k in x["pairs"] and x["pairs"][k].get("y") is not None]
+        Mk = M1 if ys and abs(float(np.median(ys))) > LOST_Y else M1all
+        segs = [(x["pairs"][k]["t100"], x["pairs"][k]["x100"]) for x in Mk if k in x["pairs"]]
         if len(segs) < 10:
             continue
         t, x, mis = join(segs)
@@ -540,6 +557,8 @@ def hat_two(res, series, off):
 def summary(res):
     nm = lambda u: res["names"][str(u)]
     print("main session %s: %.2f h" % (res["main_session"], res["long"]["12-11"]["hours"]))
+    if res.get("lost_chunks"):
+        print("left out, the recorder lost events in them: chunks %s" % ", ".join(map(str, res["lost_chunks"])))
     for s in res["sessions"]:
         print("  %s  %3d chunks  %s %s  %s - %s UTC" % (
             s["name"], s["chunks"], s["mode"], s["gateware"],
