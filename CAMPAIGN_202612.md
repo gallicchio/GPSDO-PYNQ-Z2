@@ -245,7 +245,9 @@ dissent. Check the wind before leaving the tent.
 **The takedown (evening of Dec 20):** the run ended early, ahead of a wind advisory, rain and a two-day
 campus power outage. Jason took it down alone, in pieces: the oscillators in boxes, then the platform
 (an upside-down whiteboard, 90 x 120 cm, aligned with the building) and its plywood base. The
-Amazon unit's connectors were tight.
+Amazon unit's connectors were tight. Moving the Rb's fan at 21:15 PST warmed its case from 21 to 35 °C,
+so the Rb is no steady reference after that. Every unit and antenna was labelled by channel and
+photographed before it came apart.
 
 **After the roof:** a calibration run, one source into all 13 channels for 24 h (plan 1a),
 and a channel swap (plan phase 4). Together they bound the board's share of every pair.

@@ -83,16 +83,16 @@ cabling (`gateware/driver/cabling.py`) did not change between the basement and t
 ### The takedown (2026-12-20, evening)
 
 Taken by Jason at night as he took the set-up down, the units still recording. The platform is
-90 x 120 cm and aligned with the building. The numbers taped on some antennas are not channel numbers.
+90 x 120 cm and aligned with the building. The antennas labelled 2 and 4 in the first two photos are those of units 2 and 4; Jason then labelled every unit and antenna by channel, in photos still to come.
 
 | photo | when (local, PST) | what |
 |---|---|---|
-| `20261220_takedown_antenna4_web.jpg` | 2026-12-20, about 21:10 | an edge of the platform: an antenna with a tape label "4" (not a channel number), a GPS puck, a PLL-GPSDO box's SMA and BNC connectors, the board's blue LEDs behind |
-| `20261220_takedown_antenna2_web.jpg` | the same | the same corner from the side: the antenna labelled "2", the cables to the board, the yellow extension cord |
+| `20261220_takedown_antenna4_web.jpg` | 2026-12-20, about 21:10 | an edge of the platform: antenna 4 (unit 4's, labelled), a GPS puck, a PLL-GPSDO box's SMA and BNC connectors, the board's blue LEDs behind |
+| `20261220_takedown_antenna2_web.jpg` | the same | the same corner from the side: antenna 2 (unit 2's), the cables to the board, the yellow extension cord |
 | `20261220_takedown_amazon_screen_web.jpg` | the same | the Amazon unit's screen: `PPb 0.5`, `PWM37427` |
 | `20261220_takedown_platform_web.jpg` | the same | the whole platform at an angle, lit by a bike light, a metre rule along its near long edge: the antennas along the edges, the board in the middle, a vent pipe on the roof beyond |
 | `20261220_takedown_overhead_web.jpg` | the same | the platform from above, a metre rule along its far edge: the board and PYNQ, the units, the power supplies, the WiFi antennas on the left |
-| `20261220_takedown_power_end_web.jpg` | the same | the power-supply end from above: the Rb, the supplies (each labelled), a coil of antenna cable, the antenna labelled "4" |
+| `20261220_takedown_power_end_web.jpg` | the same | the power-supply end from above: the Rb, the supplies (each labelled), a coil of antenna cable, antenna 4 |
 | `20261220_takedown_corner_rules_web.jpg` | the same | one corner with metre rules along both edges, for the scale and the square |
 | `20261220_takedown_corner_dome_web.jpg` | the same | the same corner from above: the white dome antenna at the corner, a GNSS puck, the ZYT-Samsung's box |
 

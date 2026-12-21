@@ -547,6 +547,14 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
 - **Confidence:** measured.
 - **For the analysis:** its own deglitch.
 
+**Its fan moved at the takedown (21:15 PST Dec 20, 05:15Z Dec 21).**
+- **What:** Jason moved the fan that cooled its case. The case probe rose from 20.7 °C at 05:16Z to
+  35 °C by 05:35Z and levelled off. During the rise its channel crossed the chattering line (83,900
+  edges in the minute to 05:22Z, 12 %); warm, it fell to about 77,550 (4 %).
+- **For the analysis:** after 05:15Z Dec 21 the Rb is not a steady reference: use the HP for the
+  takedown hour, or segment there.
+- **Evidence:** the 05:15Z note; roofwatch's alerts at 05:18:47Z and 05:22:51Z; `temps.txt`.
+
 ### LB Mini (Leo Bodnar, not on a channel since Dec 10)
 
 - **What:**
