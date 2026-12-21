@@ -89,6 +89,11 @@ CACHE = os.path.join(HERE, "cache")      # chunk() results, one pickle a chunk (
 JOIN_OK = 20e3   # ps: a chunk join further off the line than this might hide a whole 100 ns cycle;
                  # under a fifth of a cycle it cannot (the LBE drone's 14.6 ns at 09:58Z Dec 12
                  # is its own phase step: it slewed ~27 ns as it lost two PPS pulses)
+JOIN_CHECKED = {                 # chunk: the units whose join into it is past JOIN_OK but checked by hand
+    12341: (1,), 12342: (1,),    # the TM4313's twelfth jump (14:15Z Dec 19): its slew crossed both chunks'
+}                                # starts, the join into 12341 33 ns off its line (100 ms means; 12342 in 1 s
+                                 # means); 12 cycles (-1.20 us) by 4-min means against the TF and the
+                                 # ZYT-Samsung (GPSDO_QUIRKS.md, unit 1)
 KEY = None                                  # set by the first chunk(): _cache_key()
 
 
@@ -309,8 +314,9 @@ def main():
     # seconds for two GPSDOs.  So: such chunks are left out of every pair's short taus; and out of the
     # joined record of a pair whose offset makes 15 s worth more than 1 ns (|y| > 7e-11: the HP, the Rb).
     # For the others the chunk is kept, since bridging two minutes of a wandering LBE-1421 is worse
-    # (27-30 ns).  (2026-12-19; the final stretches b-d were made before this and keep their lost
-    # chunks, whose stalls were short: 8016's join was 11 ns.)
+    # (27-30 ns); a pair of the two kinds is made through the TF (below).  (2026-12-19; the final
+    # stretches b-d were made before this and keep their lost chunks, whose stalls were short: 8016's
+    # join was 11 ns.)
     # fifo_stats[2] is the chunk's sequence gaps (fifo_stats[4], FIFO_DROPS, counts from the session's start)
     lost = [x["n"] for x in M1 if x.get("fifo") and x["fifo"][2] > 0]
     res["lost_chunks"] = lost
@@ -335,14 +341,45 @@ def main():
                                empty=float(np.mean([r["empty"] for r in rs])))
     # the main session joined: long taus, PSD, phase
     T_main = None
-    series = {}
+    built = {}
     for k in keys:
         ys = [x["pairs"][k]["y"] for x in M1 if k in x["pairs"] and x["pairs"][k].get("y") is not None]
-        Mk = M1 if ys and abs(float(np.median(ys))) > LOST_Y else M1all
+        hi = bool(ys) and abs(float(np.median(ys))) > LOST_Y
+        Mk = M1 if hi else M1all
         segs = [(x["pairs"][k]["t100"], x["pairs"][k]["x100"]) for x in Mk if k in x["pairs"]]
         if len(segs) < 10:
             continue
         t, x, mis = join(segs)
+        ns = [x["n"] for x in Mk if k in x["pairs"]]
+        keep = np.repeat([n not in lost for n in ns], [len(sg[0]) for sg in segs])
+        us = {int(v) for v in k.split("-")}
+        misw = [m for m, n in zip(mis, ns[1:]) if not us & set(JOIN_CHECKED.get(n, ()))]
+        built[k] = dict(t=t, x=x, mis=mis, misw=misw, keep=keep, hi=hi)
+    # A pair far off in frequency (the HP's, the Rb's) with a unit that wanders (an LBE-1421) can be
+    # joined neither way across a chunk that lost events: kept, its time axis puts the phase off by
+    # the offset times ~13 s; left out, the join bridges two minutes of the wander (28-42 ns off for
+    # the LBE-1421s against the HP and the Rb, Dec 20).  So such a pair is made from its two pairs
+    # against the TF, a - b = (a - 11) - (b - 11): b - 11 joined without the lost chunks (the HP and
+    # the Rb bridge two minutes within 2 ns), a - 11 with them (its offset is small), its samples in
+    # the lost chunks then dropped.  The TF's own noise cancels; the board's, from three channels
+    # instead of two, is far below these units.  Its join misfit is the worse of the two pairs'.
+    # (2026-12-20)
+    for k, d in built.items():
+        a, b = k.split("-")
+        ka, kb = a + "-11", b + "-11"
+        if not lost or not d["hi"] or "11" in (a, b) or ka not in built or kb not in built or built[ka]["hi"]:
+            continue
+        A, B = built[ka], built[kb]
+        ta, xa = A["t"][A["keep"]], A["x"][A["keep"]]
+        tb, xb = B["t"][B["keep"]], B["x"][B["keep"]]
+        m = (tb >= ta[0]) & (tb <= ta[-1])
+        d.update(t=tb[m], x=np.interp(tb[m], ta, xa) - xb[m], mis=A["mis"] + B["mis"], misw=A["misw"] + B["misw"],
+                 closure=True)
+    series = {}
+    for k in keys:
+        if k not in built:
+            continue
+        t, x, mis = built[k]["t"], built[k]["x"], built[k]["mis"]
         series[k] = (t, x)
         span = t[-1] - t[0]
         # onto a uniform 100 ms grid (the boundary gaps, ~0.5 s, interpolated)
@@ -363,7 +400,8 @@ def main():
         q = np.polyfit(tt, x10, 2)
         res["long"][k] = dict(
             taus=taus, dev=dv, psd=[fo, po], coh=dict(T=list(COH_T), C=coh), join_misfit_ps=[float(v) for v in mis],
-            worst_join_ps=float(np.max(np.abs(mis))) if mis else 0.0,
+            worst_join_ps=float(np.max(np.abs(built[k]["misw"]))) if built[k]["misw"] else 0.0,
+            closure=bool(built[k].get("closure")),
             max_gap_s=float(gaps.max()), hours=span / 3600,
             t10=(g10 + M1[0]["off"]).tolist(), x10_ps=(x10 - x10[0]).tolist(),
             x10_resid_ps=(x10 - np.polyval(q, tt)).tolist(),

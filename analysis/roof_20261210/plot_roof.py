@@ -81,9 +81,10 @@ def span_text(t0, t1):
 
 
 def time_axis(ax, t0, t1):
-    """PST time ticks: every 2 h up to 12 h, else every 6 h (12 h past two days), midnight as the date."""
+    """PST time ticks: every 2 h up to 12 h, else every 6 h (12 h past two days, midnight only past four),
+    midnight as the date."""
     h = (t1 - t0) / 3600
-    loc = mdates.HourLocator(byhour=range(0, 24, 2 if h <= 12 else 6 if h <= 48 else 12), tz=PST)
+    loc = mdates.HourLocator(byhour=range(0, 24, 2 if h <= 12 else 6 if h <= 48 else 12 if h <= 96 else 24), tz=PST)
     fmt = mdates.ConciseDateFormatter(loc, tz=PST, formats=["%Y", "%b", "%b %-d", "%H:%M", "%H:%M", "%S.%f"],
                                       offset_formats=["", "", "", "", "", ""])
     ax.xaxis.set_major_locator(loc)

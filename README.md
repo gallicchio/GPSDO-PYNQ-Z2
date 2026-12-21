@@ -80,7 +80,7 @@ The other twelve channels are the same. The shaded boxes are the schematic's own
 
 ## Results
 
-Two runs so far: on the roof since Dec 10 and still going, preceded by one night in the basement with no GPS signal. **More figures and tables in [`analysis/README.md`](analysis/README.md)**, with the status of the roof run, updated each morning.
+Two runs: ten days on the roof, Dec 10-20, preceded by one night in the basement with no GPS signal. The roof run ended on the evening of Dec 20, when the set-up came down ahead of a wind advisory and a two-day campus power outage. **More figures and tables in [`analysis/README.md`](analysis/README.md)**, with the roof run's last status.
 
 ### On the roof, GPS-locked
 
@@ -116,7 +116,7 @@ the cart's on Dec 15.
 ![Temperatures on the roof for the whole run: the board's mean, five probes on the units, the outside air, and the sun on a flat surface below](analysis/roof_20261210/fig20_temps.png)
 
 - **The board swings 16-24 K a day** under its cover, which is in direct sun. It goes from 8-13 °C before dawn to 27-34 °C in the afternoon.
-  The outside air at Brackett Field (KPOC) swings 9-19 K (7-26 °C on Dec 18 and 9-25 °C on Dec 19, the warmest days yet).
+  The outside air at Brackett Field (KPOC) swings 9-19 K (7-26 °C on Dec 18 and 9-25 °C on Dec 19, the warmest days of the run).
 - The probes on the units follow the board: the Vectron cans run 13-17 K above it, the LBE-1421s about 5 K,
   the Rb's case 4 K and the ZYT-Samsung's top 1 K; the table is 2 K below.
 
@@ -151,7 +151,7 @@ Every unit's quirks, with the evidence: [`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md).
 | Host | PYNQ-Z2 (Zynq-7020), on its Raspberry Pi header; a Python driver |
 | Board | 207 x 180 mm, 4 layers, 27 SMA jacks, 5 V from the PYNQ |
 | Cost | about $246 for two assembled (rev B's estimate, bare boards extra) |
-| Status | rev A: built, repaired by hand, measured. Rev B: built, brought up, measuring 13 GPSDOs at once (December 2026) |
+| Status | rev A: built, repaired by hand, measured. Rev B: built, brought up, measured 13 GPSDOs at once for ten days on a roof (December 2026) |
 
 The files in this repository are rev B. Rev A is the tag `GPSDO-PYNQ-Z2-revA` and
 [`hardware/GPSDO-PYNQ-Z2-revA.zip`](hardware/GPSDO-PYNQ-Z2-revA.zip).

@@ -116,9 +116,11 @@ baseline (2026-12-10, 816 chunks).
     3, 60 and 54 pulses between them; roofwatch: its fix kept. -1.20 µs, 12 cycles, against the TF and
     -1.21 µs against the ZYT-Samsung (4-min means of the 1 s phase: +38 ns at 14:12Z; -1160 to -1174 ns
     at 14:30-15:15Z), while the ZYT-Samsung held within 10 ns of the TF. Its slew was still under way at
-    the start of chunk 12342, so that join misses the line by 33 ns (42 ns in 1 s means), past JOIN_OK:
-    from Dec 20 stretch e shows the TM4313 to 1 s only and leaves it out of fig. 5 and of hat2. Not a
-    step in its phase; a join check that cannot follow a 65 ppb slew. (tm4313_cycles.py with the times
+    the starts of chunks 12341 and 12342, so the join into 12341 misses the line by 33 ns (100 ms means;
+    the one into 12342 42 ns in 1 s means), past JOIN_OK, and on Dec 20 stretch e showed the TM4313 to 1 s
+    only. Not a step in its phase; a join check that cannot follow a 65 ppb slew. From Dec 21 `roof.py`
+    lets these two joins through for the TM4313 alone (JOIN_CHECKED, checked by hand against the 12-cycle
+    step above), and it is back in stretch e's long taus, in fig. 5 (the jump cut out) and in hat2. (tm4313_cycles.py with the times
     changed.)
   - The first four were in the small hours. Three came within 12 h on Dec 13-14, as Dec 11's three
     came within 63 min. The eighth came 28 h after the seventh, the first in daylight; the ninth
@@ -362,6 +364,8 @@ baseline (2026-12-10, 816 chunks).
   (Recorder, "the SD card").
   Two more by 06:00 PST Dec 20 (four in all): one in the hour from 04:00Z Dec 20 (20:00 PST Dec 19) and
   one from 07:00Z, the hour of overflow 26's card stall (07:45:21Z). The first is not yet matched to a stall.
+  One more by the end of the run (five in all): in the hour from 15:00Z Dec 20 (07:00 PST), not yet
+  matched to a stall.
 - **Evidence:** [`analysis/roof_20261210/bg7_ubx.txt`](analysis/roof_20261210/bg7_ubx.txt).
 - **Confidence:** measured.
 
@@ -429,11 +433,12 @@ baseline (2026-12-10, 816 chunks).
   - **Dec 13: 9 more** by the same rule, 10:14-15:05 PST (18:14-23:05Z), in three episodes:
     10:14-10:57, 12:32-12:58 and 14:31-15:35 PST. None at night: in stretch c (16:02-05:58 PST)
     it is 5.5e-12 at 1 s and 9.0e-12 at 10 s, among the quietest.
-  - **Dec 14-19, every day, in three to six episodes a day** (`unit_events.txt`, not counted reset by
+  - **Dec 14-20, every day, in three to six episodes a day** (`unit_events.txt`, not counted reset by
     reset): Dec 14 09:13-16:39 PST, Dec 15 09:47-16:27 PST, Dec 16 09:27-16:28 PST, Dec 17 10:51-16:32
     PST (three episodes, the longest 10:51-14:20), Dec 18 09:28-16:49 PST (six, the longest 10:47-15:33),
-    Dec 19 09:21-16:48 PST (three, the longest 10:20-15:53).
-    The longest runs 4.8 h (Dec 18 10:47-15:33 PST), on the warmest day. None at night. On Dec 16-18 its
+    Dec 19 09:21-16:48 PST (three, the longest 10:20-15:53), Dec 20 09:55-16:17 PST (three, the longest
+    10:59-14:22, by roofwatch), the last day of the run.
+    The longest runs 5.6 h (Dec 19 10:20-15:53 PST), on one of the two warmest days. None at night. On Dec 16-18 its
     frequency against the TF swung by up to about ±1 ppm between resets (fig. 1, stretch e).
 - **Cause:** heat or sun on the box (guess).
 - **At night, with no resets, it is among the quietest units** (stretch e, 17:02 PST Dec 15 to 05:28 PST

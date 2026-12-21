@@ -1,28 +1,28 @@
 PEACC's clock test on the roof units.  Bhopi et al. (arXiv:2604.09859, section 2.5, Precision Clocking) sample two Furuno GF-8804s' 10 MHz with an ICEBoard disciplined by the first (Time-Only mode, the correlator's reference); the second is in Navigation mode, as on the drone.  The phase is averaged over 169.972 ms and, since their calibration signal resets every second, each second's mean is removed; the requirement is that this stays within 1.7 ns.  Over 13 h they report an sd of 0.1 ns for the Navigation clock, with excursions that approach 1.7 ns, and ~100 ns of excursion before the means are removed.  (Their Time-Only figure, 0.15 ns, is that clock against the board it disciplines.)
 
-2026-12-16T01:02Z to none, 6491 chunks: 200 ms means less each second's mean (ps)
+2026-12-16T01:02Z to none, 7293 chunks: 200 ms means less each second's mean (ps)
 pair                                                  sd   largest    seconds    >= 0.1 ns    >= 1.7 ns
-TM4313 - ZYT-Samsung GPSDO 2019 BNC                510.0   25890.3     389532    3896 (1%) 543 (0.139%)
-PLL-GPSDO BG7TBL tape - ZYT-Samsung GPSDO 2019      24.9    6744.1     389532 3239 (0.832%) 2 (0.000513%)
-LBE-1421 drone - ZYT-Samsung GPSDO 2019 BNC         73.8    7250.9     389532 120972 (31.1%) 5 (0.00128%)
-PLL-GPSDO BG7TBL no tape - ZYT-Samsung GPSDO 2      44.1    6771.7     389532 39625 (10.2%) 2 (0.000513%)
-LBE-1421 cart - ZYT-Samsung GPSDO 2019 BNC          68.2    1075.8     389532 92650 (23.8%)       0 (0%)
-Amazon knob screen - ZYT-Samsung GPSDO 2019 BN     562.8   11870.9     389532 176081 (45.2%) 16929 (4.35%)
-BG7TBL GPSDO green+silver 2019 - ZYT-Samsung G      30.1     116.9     389532 641 (0.165%)       0 (0%)
-Spectrum Instruments TM-4 - ZYT-Samsung GPSDO       16.9     131.8     389532 46 (0.0118%)       0 (0%)
-PLL-GPSDO BG7TBL black box - ZYT-Samsung GPSDO   62239.0  471552.7     389509 98957 (25.4%) 89051 (22.9%)
-HP 10811B - ZYT-Samsung GPSDO 2019 BNC            1406.5   19434.0     389532 389532 (100%) 389523 (100%)
-TF-GNSSDO-10 IRIG-B - ZYT-Samsung GPSDO 2019 B       7.0      79.2     389531       0 (0%)       0 (0%)
-FE-5680A Rb - ZYT-Samsung GPSDO 2019 BNC           520.4   16853.3     389532 389532 (100%) 20 (0.00513%)
-LBE-1421 drone - LBE-1421 cart                      93.2    7263.8     389532 172920 (44.4%) 6 (0.00154%)
-PLL-GPSDO BG7TBL tape - PLL-GPSDO BG7TBL no ta      48.9     746.1     389532 56436 (14.5%)       0 (0%)
+TM4313 - ZYT-Samsung GPSDO 2019 BNC                481.2   25890.3     437654 4207 (0.961%) 543 (0.124%)
+PLL-GPSDO BG7TBL tape - ZYT-Samsung GPSDO 2019      25.1    6744.1     437654 3983 (0.91%) 2 (0.000457%)
+LBE-1421 drone - ZYT-Samsung GPSDO 2019 BNC         73.4    7250.9     437654 135120 (30.9%) 5 (0.00114%)
+PLL-GPSDO BG7TBL no tape - ZYT-Samsung GPSDO 2      43.7    6771.7     437654 43600 (9.96%) 2 (0.000457%)
+LBE-1421 cart - ZYT-Samsung GPSDO 2019 BNC          71.5    1075.8     437654 112548 (25.7%)       0 (0%)
+Amazon knob screen - ZYT-Samsung GPSDO 2019 BN     604.3   18719.5     437654 200484 (45.8%) 18975 (4.34%)
+BG7TBL GPSDO green+silver 2019 - ZYT-Samsung G      29.8     116.9     437654 773 (0.177%)       0 (0%)
+Spectrum Instruments TM-4 - ZYT-Samsung GPSDO       17.8     131.8     437654 46 (0.0105%)       0 (0%)
+PLL-GPSDO BG7TBL black box - ZYT-Samsung GPSDO   63033.4  471552.7     437631 119945 (27.4%) 105530 (24.1%)
+HP 10811B - ZYT-Samsung GPSDO 2019 BNC            1415.0   19434.0     437654 437654 (100%) 437645 (100%)
+TF-GNSSDO-10 IRIG-B - ZYT-Samsung GPSDO 2019 B       7.0      79.5     437653       0 (0%)       0 (0%)
+FE-5680A Rb - ZYT-Samsung GPSDO 2019 BNC           520.2   16853.3     437654 437654 (100%) 20 (0.00457%)
+LBE-1421 drone - LBE-1421 cart                      93.6    7263.8     437654 195097 (44.6%) 6 (0.00137%)
+PLL-GPSDO BG7TBL tape - PLL-GPSDO BG7TBL no ta      49.2     746.1     437654 64377 (14.7%)       0 (0%)
 
 For reference, not PEACC's metric: the largest excursion (peak to peak) of the 10 s phase means in 13 h windows sliding by 10 min, ns (best / median / worst window), roof_e.json
-Spectrum Instruments TM-4 - ZYT-Samsung GPSDO      11.6     17.7     23.0
-TF-GNSSDO-10 IRIG-B - ZYT-Samsung GPSDO 2019 B     38.9     93.2    133.5
+Spectrum Instruments TM-4 - ZYT-Samsung GPSDO      11.6     17.3     23.0
+TF-GNSSDO-10 IRIG-B - ZYT-Samsung GPSDO 2019 B     38.7     91.2    133.5
 LBE-1421 drone - LBE-1421 cart                    316.0    679.5   1141.0
-PLL-GPSDO BG7TBL tape - PLL-GPSDO BG7TBL no ta    193.0    528.2    667.6
-LBE-1421 drone - ZYT-Samsung GPSDO 2019 BNC       175.5    316.9    383.4
+PLL-GPSDO BG7TBL tape - PLL-GPSDO BG7TBL no ta    193.0    529.7    667.6
+LBE-1421 drone - ZYT-Samsung GPSDO 2019 BNC       175.5    306.4    383.4
 LBE-1421 cart - ZYT-Samsung GPSDO 2019 BNC        156.7    577.7   1047.7
-BG7TBL GPSDO green+silver 2019 - ZYT-Samsung G   3633.2   4338.9   5279.7
-TM4313 - ZYT-Samsung GPSDO 2019 BNC                42.7    103.1   4357.1
+BG7TBL GPSDO green+silver 2019 - ZYT-Samsung G   3614.8   4321.1   5279.7
+TM4313 - ZYT-Samsung GPSDO 2019 BNC                33.3     72.5   4357.1
