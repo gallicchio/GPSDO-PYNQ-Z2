@@ -242,6 +242,11 @@ holds the week and nothing is lost, but nobody can watch it.
 63-76 F, lows 44-54 F. The Farmer's Almanac's showers on the 11th-14th are the only
 dissent. Check the wind before leaving the tent.
 
+**The takedown (evening of Dec 20):** the run ended early, ahead of a wind advisory, rain and a two-day
+campus power outage. Jason took it down alone, in pieces: the oscillators in boxes, then the platform
+(an upside-down whiteboard, 90 x 120 cm, aligned with the building) and its plywood base. The
+Amazon unit's connectors were tight.
+
 **After the roof:** a calibration run, one source into all 13 channels for 24 h (plan 1a),
 and a channel swap (plan phase 4). Together they bound the board's share of every pair.
 

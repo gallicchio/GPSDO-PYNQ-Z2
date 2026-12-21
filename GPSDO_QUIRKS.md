@@ -334,7 +334,8 @@ baseline (2026-12-10, 816 chunks).
 - Not trustworthy beyond a few minutes.
 - Do not use its PPS for time error.
 - Jason's decision (Dec 12): leave it alone on the roof.
-- End of run: photograph its screen and check its antenna and knob.
+- End of run: photograph its screen and check its antenna and knob. At the takedown (21:10 PST Dec 20) its
+  connectors were tight (Jason), so a loose antenna or output cable does not explain its jumps.
 
 ### 7 BG7TBL GPSDO green+silver (2019)
 
