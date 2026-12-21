@@ -396,6 +396,10 @@ baseline (2026-12-10, 816 chunks).
 - **For the analysis:** segment at 06:52:57Z Dec 11.
 - **Storage rule:** at the end-of-week cold start, if `#57` comes up 1, send `#07,0` before
   packing, so it goes back as it came.
+- **Done at the takedown (Dec 20, 23:27 PST):** power-cycled with nothing sent, it came back `#57,1`
+  (Static): the Auto Survey's result is stored and survives a power-off. `#07,0` sent at 07:27:41Z
+  Dec 21, acknowledged (`#50,1`), and `#57,0` (Dynamic) from 07:27:43Z: back as it came. At a fixed
+  site, `#07,3` surveys it again (about 3 h).
 
 **Extra jitter on its channel.**
 - **What:** in the offset sweep (fig. 14) its pair with unit 7 reads 3.1 ps more per transition
