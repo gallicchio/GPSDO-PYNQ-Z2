@@ -247,7 +247,9 @@ campus power outage. Jason took it down alone, in pieces: the oscillators in box
 (an upside-down whiteboard, 90 x 120 cm, aligned with the building) and its plywood base. The
 Amazon unit's connectors were tight. Moving the Rb's fan at 21:15 PST warmed its case from 21 to 35 °C,
 so the Rb is no steady reference after that. Every unit and antenna was labelled by channel and
-photographed before it came apart.
+photographed before it came apart. Then every antenna was unplugged at about 21:58 PST (05:58Z) for an
+hour of antenna-off holdover, the units powered and recording, the Rb's fan put back but the brown-paper
+cover left off (damp and torn), and the Vectron-cans probe (units 2 and 4) put back by hand.
 
 **After the roof:** a calibration run, one source into all 13 channels for 24 h (plan 1a),
 and a channel swap (plan phase 4). Together they bound the board's share of every pair.
