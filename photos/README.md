@@ -79,6 +79,17 @@ cabling (`gateware/driver/cabling.py`) did not change between the basement and t
 - **Still to come:** an overhead photo with a tape measure and a compass bearing, to place each
   antenna. Also each antenna cable's length, for the PPS cable delays.
 
+### The takedown (2026-12-20, evening)
+
+Taken by Jason at night as he took the set-up down, the units still recording. The platform is
+90 x 120 cm and aligned with the building.
+
+| photo | when (local, PST) | what |
+|---|---|---|
+| `20261220_takedown_antenna4_web.jpg` | 2026-12-20, about 21:10 | an edge of the platform: antenna 4 (its unit number on tape), a GPS puck, a PLL-GPSDO box's SMA and BNC connectors, the board's blue LEDs behind |
+| `20261220_takedown_antenna2_web.jpg` | the same | the same corner from the side: antenna 2, the cables to the board, the yellow extension cord |
+| `20261220_takedown_amazon_screen_web.jpg` | the same | the Amazon unit's screen: `PPb 0.5`, `PWM37427` |
+
 ## Rev A on the bench (October-November 2026)
 
 The originals are committed as taken (4 MB each), with the phone's metadata removed. In the two bench

@@ -336,6 +336,8 @@ baseline (2026-12-10, 816 chunks).
 - Jason's decision (Dec 12): leave it alone on the roof.
 - End of run: photograph its screen and check its antenna and knob. At the takedown (21:10 PST Dec 20) its
   connectors were tight (Jason), so a loose antenna or output cable does not explain its jumps.
+  Its screen then read `PPb 0.5` and `PWM37427` (photo: `photos/20261220_takedown_amazon_screen_web.jpg`):
+  its own estimate of its frequency error, and presumably the PWM word that tunes its oscillator.
 
 ### 7 BG7TBL GPSDO green+silver (2019)
 
