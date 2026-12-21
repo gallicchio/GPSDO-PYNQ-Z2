@@ -76,8 +76,9 @@ cabling (`gateware/driver/cabling.py`) did not change between the basement and t
 - **Thermometers:** five 1-Wire probes are taped on (ambient, the ZYT-Samsung top, the Vectron cans, the
   LBE-1421s, the Rb case).
 - **The PurpleAir** station is about 10 m S-SE on the parapet.
-- **Still to come:** an overhead photo with a tape measure and a compass bearing, to place each
-  antenna. Also each antenna cable's length, for the PPS cable delays.
+- **Still to come:** each antenna's position, from the takedown photos below (metre rules on the
+  platform's edges; the platform is aligned with the building, whose bearing a map gives), and each
+  antenna cable's length, for the PPS cable delays.
 
 ### The takedown (2026-12-20, evening)
 
@@ -89,6 +90,11 @@ Taken by Jason at night as he took the set-up down, the units still recording. T
 | `20261220_takedown_antenna4_web.jpg` | 2026-12-20, about 21:10 | an edge of the platform: antenna 4 (its unit number on tape), a GPS puck, a PLL-GPSDO box's SMA and BNC connectors, the board's blue LEDs behind |
 | `20261220_takedown_antenna2_web.jpg` | the same | the same corner from the side: antenna 2, the cables to the board, the yellow extension cord |
 | `20261220_takedown_amazon_screen_web.jpg` | the same | the Amazon unit's screen: `PPb 0.5`, `PWM37427` |
+| `20261220_takedown_platform_web.jpg` | the same | the whole platform at an angle, lit by a bike light, a metre rule along its near long edge: the antennas along the edges, the board in the middle, a vent pipe on the roof beyond |
+| `20261220_takedown_overhead_web.jpg` | the same | the platform from above, a metre rule along its far edge: the board and PYNQ, the units, the power supplies, the WiFi antennas on the left |
+| `20261220_takedown_power_end_web.jpg` | the same | the power-supply end from above: the Rb, the supplies (each labelled), a coil of antenna cable, antenna 4 |
+| `20261220_takedown_corner_rules_web.jpg` | the same | one corner with metre rules along both edges, for the scale and the square |
+| `20261220_takedown_corner_dome_web.jpg` | the same | the same corner from above: the white dome antenna at the corner, a GNSS puck, the ZYT-Samsung's box |
 
 ## Rev A on the bench (October-November 2026)
 
