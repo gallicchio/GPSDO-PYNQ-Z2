@@ -1,9 +1,13 @@
-# December 2026 campaign: an undisciplined baseline, then a week on the roof
+# December 2026 campaign: an undisciplined baseline, then ten days on the roof
 
 All 13 references on the rev B board, run in two stages:
 
 - **The baseline.** One night in the basement, with no GPS, from 2026-12-10 03:41Z.
-- **The roof run.** About a week on a campus roof with GPS. Every GPSDO has its own antenna.
+- **The roof run.** Ten days on a campus roof with GPS, 2026-12-10 22:40Z to 2026-12-21 07:30Z. Every GPSDO has its own
+  antenna.
+
+**It is done.** The results are in [`analysis/README.md`](analysis/README.md), with a table per unit in
+[`GPSDO_UNITS.md`](GPSDO_UNITS.md). The plan below is kept as it was written, with what came of it noted.
 
 The questions come from `GPSDO_COMPARISON_PLAN.md` §0/§1/§6 and
 `DroneSDR/GPSDO-comparison/README.md` §0/§7. The cabling is in `gateware/driver/cabling.py`
@@ -63,7 +67,8 @@ tonight, `roof_<date>` on the roof.
 | Supervisor events (starts, bringups, restarts) | as they happen | `events.txt` |
 | **Hand events** (power, antennas, cables, touches, fan, tent) | as they happen | `notes.txt` (`gateware/board/gpsdo_note.sh 'text'` on bell) |
 
-- **Nothing is sent to the ZYT-Samsung, the TM-4 or the NMEA units.**
+- **Nothing is sent to the ZYT-Samsung, the TM-4 or the NMEA units** in normal recording. The exceptions, each with
+  Jason's OK, are logged in [`SETTINGS_TESTS.md`](analysis/roof_20261210/SETTINGS_TESTS.md).
   - The ZYT-Samsung box's own controller already polls everything, and a write could collide with
     it.
   - TM-4 commands can reach its NVRAM.
@@ -89,7 +94,8 @@ tonight, `roof_<date>` on the roof.
   - From v1.2 the core also writes every edge into a 1.7 s FIFO, and the recorder drains it.
     A drain gap shorter than that loses nothing; one at a chunk's end is ~0.3 s.
   - Every event carries a sequence number, and the core counts what it could not write. Any
-    loss would show as `EVENTS LOST` in the log line; there has been none since 07:12Z.
+    loss would show as `EVENTS LOST` in the log line. None in the basement after 07:12Z; on the roof, 26 of the
+    14,793 chunks lost some, most likely in stalls of the PYNQ's SD card ([`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md)).
   - The capture path (where each beat is sampled) is physically the v1.1 one: see
     `gateware/README.md`, "What v1.2 added".
   - Measured before and after: the 10 ms floor did not move, and the FIFO is drained busily,
@@ -216,8 +222,10 @@ before this recorder.
 **Hands off for at least 7 days**, apart from the designed tests, each logged with
 `gpsdo_note.sh`:
 - around day 5, antennas off for 10 min, then later for 60 min: holdover, and how each unit
-  reports the loss and re-acquires;
-- at the end, a warm restart (power-cycle one group).
+  reports the loss and re-acquires. (Done once, at the takedown, all units together, for 88 min. The re-acquiring was
+  not recorded.)
+- at the end, a warm restart (power-cycle one group). (Not done: the run ended early, ahead of the power outage. Only
+  the TM-4 was power-cycled, to see whether it kept its Static mode.)
 - Sidereal-day comparisons (23 h 56 min) need the 7 days untouched.
 
 **Network:** check the campus WiFi on the roof with a phone first. Without it, the SD card
@@ -251,10 +259,21 @@ photographed before it came apart. Then every antenna was unplugged at about 21:
 hour of antenna-off holdover, the units powered and recording, the Rb's fan put back but the brown-paper
 cover left off (damp and torn), and the Vectron-cans probe (units 2 and 4) put back by hand.
 
+**What the holdover gave** (88 minutes, 21:57 to 23:26 PST; [`analysis/README.md`](analysis/README.md), "The
+antennas unplugged"): the ZYT-Samsung and the TM-4 within 50 ns; the BG7TBL green+silver, the TF and the Amazon unit
+within 1 µs; the TM4313 1.9 µs; the LBE-1421s 58 and 200 µs; the taped PLL-GPSDO board 1.25 ms. Units 4 and 9 show no
+sign of having lost GPS, so their antennas may have stayed connected. The recorder was stopped at 23:30 PST
+(07:30Z Dec 21): 14,793 chunks in all, every one readable on bell.
+
 **After the roof:** a calibration run, one source into all 13 channels for 24 h (plan 1a),
 and a channel swap (plan phase 4). Together they bound the board's share of every pair.
 
 ## 6. Analysis plan
+
+**Where it stands (2026-12-22).** Done: ADEV, MDEV and TDEV with error bars, HDEV, S_y(f), the time error, the holdover, the
+frequency series, and lock times from one cold start. The hat is three-cornered, with the quietest references at
+each tau, and its bars come from the equivalent degrees of freedom, not from a bootstrap over all 78 pairs. Not made
+yet: W(T), the price plot that rests on it, the steering pages, and the reported lock state against the measured phase.
 
 - **One unbroken record per run.**
   - The chunks join on the core's counter.
@@ -280,10 +299,12 @@ and a channel swap (plan phase 4). Together they bound the board's share of ever
 
 ## 7. Open items
 
-- **Roof WiFi coverage**; and a UPS.
+- **Roof WiFi coverage**; and a UPS. (The WiFi held for the ten days, but for a drop about every 8 h; the recorder does
+  not need it.)
 - **The FE-5680A's lock pin** (DB9 pin 3 in one manual variant: ~4.2 V unlocked, 0 V locked).
   Wired to a modem-status line of its FTDI cable, the serial logger could log it.
 - **The black box's 3.5 mm RS-232 jack (NMEA)**, if a cable exists.
 - **The HP 10811B's channel still chatters,** so its short-tau curves are the channel's.
-  Check its cable and SMB before the roof.
+  Check its cable and SMB before the roof. (It did the same on the roof. The bench look is F0 in
+  [`PAPER_PLAN.md`](PAPER_PLAN.md).)
 - The sync on bell runs from cron every 15 min (installed 2026-12-10).

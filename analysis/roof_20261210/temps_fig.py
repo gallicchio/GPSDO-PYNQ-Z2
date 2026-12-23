@@ -6,23 +6,20 @@ the settings changes and the visits marked.
 
     python3 temps_fig.py [roof_X.json]
 
-The temperatures come from the newest roof JSON (by default the roof*.json last written), whose
-"temps" run from the start of the recording to its last chunk, whatever its stretch.  The sun is on
+The temperatures are temps.txt whole, from the start of the recording to the end of the takedown; the
+roof JSON (roof_e.json by default) gives only the plot settings.  The sun is on
 its own panel under the temperatures, sharing the time axis: two quantities, two scales, two panels.
 """
 import datetime as dt
-import glob
 import os
 import sys
+import textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-if len(sys.argv) > 1:
-    os.environ["ROOF_JSON"] = sys.argv[1]
-else:
-    os.environ["ROOF_JSON"] = os.path.basename(max(glob.glob(os.path.join(HERE, "roof*.json")),
-                                                   key=os.path.getmtime))
+os.environ["ROOF_JSON"] = sys.argv[1] if len(sys.argv) > 1 else "roof_e.json"
 import plot_roof as P                                    # noqa: E402
+import roof                                              # noqa: E402
 import update_roof                                       # noqa: E402  (its STRETCHES)
 import matplotlib.dates as mdates                        # noqa: E402
 import matplotlib.pyplot as plt                          # noqa: E402
@@ -38,15 +35,18 @@ TESTS = [(utc(2026, 12, 14, 0, 0, 0), "drone LBE-1421 (3) to FLL"),
          (utc(2026, 12, 15, 1, 0, 0), "cart LBE-1421 (5) to FLL"),
          (utc(2026, 12, 16, 1, 0, 5), "cart back to PLL")]
 # The ZYT-Samsung's holdover (test 3, 2026-12-16 02:00Z) was refused by the unit: nothing changed, nothing drawn.
+# The takedown (CAMPAIGN_202612.md): the cover off, then every antenna off, then the power.
+TAKEDOWN = [(utc(2026, 12, 21, 4, 49, 0), "the cover off"),
+            (utc(2026, 12, 21, 5, 57, 20), "the antennas off (the holdover, fig. 21)")]
 TC = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"]       # the five probes, plot_roof's order
 
 
 def main():
     R = P.R
-    T = R["temps"]
+    T = roof.whole_temps()
     board = np.array(T["board"])
     t0, t1 = board[0, 0], board[-1, 0]
-    fig, (ax, axS) = plt.subplots(2, 1, figsize=(14, 7.6), dpi=130, sharex=True,
+    fig, (ax, axS) = plt.subplots(2, 1, figsize=(14, 7.2), dpi=130, sharex=True,
                                   gridspec_kw=dict(height_ratios=[3, 1], hspace=0.08))
     for a in (ax, axS):
         P.shade_gaps(a)
@@ -62,7 +62,7 @@ def main():
         ax.plot(P.when(ot[ko]), oT[ko], "o--", ms=2.6, color=P.MUTED, lw=0.8, label="outside air, KPOC (hourly)")
     if km.any():
         ax.plot(P.when(mt[km]), mT[km], color=P.MUTED, lw=1.0, ls=":", label="outside air, Open-Meteo")
-    ax.set_ylabel("deg C")
+    ax.set_ylabel("\u00b0C")
     # the stretches, along the top; the settings changes, dashed
     tr = ax.get_xaxis_transform()
     for tag, a, b, what in update_roof.STRETCHES:
@@ -79,8 +79,8 @@ def main():
                 ha="center", va="bottom", fontsize=7.5, color=P.INK)
     # every settings change, numbered at the top (changes under 3 h apart share one label), listed
     # under the figure; plot_roof.shade_gaps has drawn the first night's lines already
-    ch = [c for c in P.CHANGES + TESTS if t0 <= c[0] <= t1]
-    for t, what in TESTS:
+    ch = [c for c in P.CHANGES + TESTS + TAKEDOWN if t0 <= c[0] <= t1]
+    for t, what in TESTS + TAKEDOWN:
         if t0 <= t <= t1:
             for a in (ax, axS):
                 a.axvline(P.when(t)[0], color=P.MUTED, lw=0.8, ls="--", zorder=1)
@@ -100,7 +100,7 @@ def main():
         axS.fill_between(P.when(st[ks]), 0, sS[ks], color=P.SUNC, alpha=0.35, lw=0)
         axS.plot(P.when(st[ks]), sS[ks], color=P.SUNC, lw=1.0)
     axS.set_ylim(0, 800)
-    axS.set_ylabel("sun on a flat\nsurface (W/m2)")
+    axS.set_ylabel("sun on a flat\nsurface (W/m\u00b2)")
     # the legend in the traces' own order, top to bottom (Jason, 2026-12-14): each line's mean over the
     # span every line covers, on one grid (KPOC is hourly and starts earlier, so its own mean would mislead)
     hh, ll = ax.get_legend_handles_labels()
@@ -115,24 +115,31 @@ def main():
     hh, ll = [hh[i] for i in order], [ll[i] for i in order]
     hh.append(Patch(color=P.SHADE)); ll.append("not recorded")
     hh.append(Patch(color=P.VISITC)); ll.append("someone at the board")
-    hh.append(plt.Line2D([], [], color=P.MUTED, lw=0.8, ls="--")); ll.append("a settings change")
+    hh.append(plt.Line2D([], [], color=P.MUTED, lw=0.8, ls="--")); ll.append("a change, numbered below")
     ax.legend(hh, ll, loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=7.5)
     P.time_axis(axS, t0, t1)
     lo, hi = P.when(t0 - 1800)[0], P.when(t1 + 1800)[0]
     axS.set_xlim(lo, hi)
     axS.set_xlabel("PST")
-    # each day's board swing, in the title's second line
+    # each day's range of the board's mean, along the bottom of the panel, under its day
     days = {}
     for t, v in board:
         days.setdefault(P.when(t)[0].date(), []).append(v)
-    sw = ", ".join("%s %.0f-%.0f" % (d.strftime("%b %-d"), min(v), max(v))
-                   for d, v in sorted(days.items()) if len(v) > 20 * 60)
-    ax.set_title("Temperatures on the roof, the whole run: %s\nthe board's mean, day by day (deg C, days "
-                 "with 20 h or more): %s" % (P.span_text(t0, t1), sw), fontsize=10.5, color=P.INK, pad=26)
+    y0, y1 = ax.get_ylim()
+    ax.set_ylim(y0 - 0.09 * (y1 - y0), y1)
+    for d, v in sorted(days.items()):
+        if len(v) > 20 * 60:
+            noon = dt.datetime.combine(d, dt.time(12), P.PST)
+            ax.text(noon, 0.015, "%.0f to %.0f" % (min(v), max(v)), transform=tr, ha="center", va="bottom",
+                    fontsize=7.5, color=P.INK)
+            print("board, %s: %.1f to %.1f C, %.1f K" % (d, min(v), max(v), max(v) - min(v)))
+    ax.set_title("Temperatures on the roof, the whole run: %s.  Along the bottom, the board's lowest and highest each "
+                 "full day (\u00b0C)" % P.span_text(t0, t1), fontsize=10.5, color=P.INK, pad=26)
     if notes:
-        fig.text(0.125, 0.0, "Settings changes (PST, SETTINGS_TESTS.md):  " + ";  ".join(notes), fontsize=7.2,
-                 color=P.MUTED, ha="left", va="top", wrap=True)
-    fig.savefig(os.path.join(HERE, OUT), bbox_inches="tight")
+        fig.text(0.125, 0.035, "\n".join(textwrap.wrap("Changes (PST; SETTINGS_TESTS.md, CAMPAIGN_202612.md):  "
+                                                     + ";  ".join(notes), 190)), fontsize=7.2,
+                 color=P.MUTED, ha="left", va="top")
+    P.save(fig, OUT[:-4], "")
     print("wrote %s from %s" % (OUT, os.environ["ROOF_JSON"]))
 
 

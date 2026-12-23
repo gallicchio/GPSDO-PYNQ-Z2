@@ -76,7 +76,7 @@ FREE = (10, 13)                                     # free-running: the HP and t
 def span_text(t0, t1):
     a, b = when(t0)[0], when(t1)[0]
     if a.date() == b.date():
-        return "%s to %s PST" % (a.strftime("%H:%M"), b.strftime("%H:%M"))
+        return "%s to %s PST" % (a.strftime("%b %-d %H:%M"), b.strftime("%H:%M"))
     return "%s to %s PST" % (a.strftime("%b %-d %H:%M"), b.strftime("%b %-d %H:%M"))
 
 
@@ -100,6 +100,18 @@ def label(u):
     return "%d  %s" % (u, NAMES[u])
 
 
+# the figures the paper will want also go to ../paper_figs/ as PDFs: stretch e's, the longest
+PAPER_FIGS = {"fig1_freq_wander_e", "fig2_adev_all_e", "fig3_tdev_all_e", "fig4_psd_all_e", "fig5_time_error_e",
+              "fig12_hat_adev_e", "fig15_mdev_all_e", "fig17_coherence_e", "fig18_free_vs_locked_e",
+              "fig0_lock_in", "fig_headline_adev", "fig20_temps", "fig21_holdover"}
+
+
+def save(fig, stem, tag=None):
+    """The figure as <stem><tag>.png, and as a PDF for the paper if it is on the list."""
+    name = stem + (TAG if tag is None else tag)
+    devplot.save(fig, os.path.join(HERE, name + ".png"), name if name in PAPER_FIGS else None)
+
+
 def grid(ax):
     ax.grid(True, which="major", color=GRID, lw=0.7)
     ax.set_axisbelow(True)
@@ -114,7 +126,7 @@ BASE = {"mdev": "tdev"}             # a plotted statistic -> the one roof.py sto
 WHAT = {"adev": "Overlapping ADEV", "tdev": "TDEV", "mdev": "Modified ADEV", "hdev": "Overlapping Hadamard deviation"}
 YLAB = {"adev": "overlapping ADEV", "tdev": "TDEV (ps)", "mdev": "modified ADEV (MDEV)",
         "hdev": "overlapping Hadamard deviation (HDEV)"}
-YLIM = {"adev": (1e-14, 1e-7), "tdev": (1e-1, 1e6), "mdev": (1e-15, 1e-7), "hdev": (1e-13, 1e-9)}
+YLIM = {"adev": (1e-14, 1e-7), "tdev": (1e-1, 1e6), "mdev": (1e-15, 1e-7), "hdev": (1e-13, 5e-9)}
 
 
 def kscale(kind, t):
@@ -229,7 +241,7 @@ def fig_wander():
     keep = lambda t: np.array([t0 - 30 >= START and (END is None or t0 + 30 <= END)
                                and not np.any(np.abs(bad - t0) < 30) for t0 in t], dtype=bool)
     fig = plt.figure(figsize=(17, 11.5), dpi=130)
-    gs = fig.add_gridspec(4, 5, height_ratios=[1, 1, 1, 1.05], hspace=0.62, wspace=0.22)
+    gs = fig.add_gridspec(4, 5, height_ratios=[1, 1, 1, 1.05], hspace=0.6, wspace=0.24, top=0.9, bottom=0.075)
     axs = []
     for row, (gname, us) in enumerate(GROUPS):
         for col, u in enumerate(us):
@@ -241,17 +253,14 @@ def fig_wander():
                     t, y = pair_y(r, REF)
                     k = keep(t)
                     ax.plot(when(t[k]), -(y[k] - np.median(y[k])) * 1e9, ".", ms=1.6, color=COLOR[r],
-                            label="TF minus %d" % r)
-                ax.legend(loc="lower left", fontsize=6.5, markerscale=5)
-                ax.set_title("11  %s\nagainst the ZYT-Samsung (12) and the TM-4 (8)" % NAMES[11], fontsize=8)
+                            rasterized=True)
+                ax.set_title("11  %s\nvs the ZYT-Samsung (green), TM-4 (blue)" % NAMES[11], fontsize=8)
             else:
                 t, y = pair_y(u, REF)
                 k = keep(t)
                 t, y = t[k], y[k]
-                m = np.median(y)
-                ax.plot(when(t), (y - m) * 1e9, ".", ms=1.8, color=COLOR[u])
-                ax.set_title("%s%s\nmedian %+.4g ppb vs TF, p-p %.2g ppb"
-                             % (label(u), "  (free-running)" if u in FREE else "", m * 1e9, np.ptp(y) * 1e9),
+                r = devplot.freq_panel(ax, when(t), y * 1e9, COLOR[u])
+                ax.set_title(devplot.freq_title(label(u) + ("  (free-running)" if u in FREE else ""), r),
                              fontsize=8)
             grid(ax)
             ax.tick_params(labelsize=7)
@@ -280,7 +289,7 @@ def fig_wander():
         axS = axT.twinx()
         axS.fill_between(when(st[ks]), 0, sS[ks], color=SUNC, alpha=0.2, lw=0)
         axS.set_ylim(0, 1000)
-        axS.set_ylabel("sun W/m2", fontsize=7, color=MUTED)
+        axS.set_ylabel("sun (W/m\u00b2)", fontsize=7, color=MUTED, labelpad=2)
         axS.spines["right"].set_visible(True)
         axS.tick_params(labelsize=7)
     axT.set_ylabel("deg C")
@@ -289,27 +298,28 @@ def fig_wander():
     k = sorted(range(len(hh)), key=lambda i: -np.nanmean(np.asarray(hh[i].get_ydata(), dtype=float)))
     hh, ll = [hh[i] for i in k], [ll[i] for i in k]
     if ks.any():
-        hh.append(Patch(color=SUNC, alpha=0.2)); ll.append("sun on a flat surface\n(W/m2, right scale)")
+        hh.append(Patch(color=SUNC, alpha=0.2)); ll.append("sun on a flat surface\n(right scale)")
     hh.append(Patch(color=SHADE)); ll.append("not recorded")
     if visits_in(max(MAIN["first"], START), min(MAIN["last"], END or MAIN["last"])):
         hh.append(Patch(color=VISITC)); ll.append("someone at the board")
-    axT.legend(hh, ll, loc="center left", bbox_to_anchor=(1.04, 0.5), fontsize=7)
+    axT.legend(hh, ll, loc="center left", bbox_to_anchor=(1.065, 0.5), fontsize=7)
     axT.set_title("Thermometers")
     time_axis(axT, max(MAIN["first"], START), min(MAIN["last"], END or MAIN["last"]))
     axT.set_xlabel("PST, from %s" % when(max(MAIN["first"], START))[0].strftime("%Y-%m-%d"))
     grid(axT)
     fig.suptitle("Each unit's frequency against the TF-GNSSDO-10 (11), one point a minute, each panel on its "
-                 "own scale, on the roof: %s" % MSPAN, x=0.06, y=0.955, ha="left", fontsize=10.5, color=INK)
+                 "own scale, on the roof: %s" % MSPAN, x=0.125, y=0.965, ha="left", fontsize=11, color=INK)
     # count only the stretch's own: bad_chunk_times() covers the whole run (it said 48 for stretch e, Dec 16)
     nbad = int(sum(1 for t0 in bad if t0 - 30 >= START and (END is None or t0 + 30 <= END)))
-    fig.text(0.06, 0.005, "Left out: %d minutes in which the whole recording jumped.  1 ppb = 1e-9." % nbad,
+    fig.text(0.125, 0.018, "Each panel is about its median; triangles at an edge: minutes off its scale.  Left out: "
+             "%d minutes in which the whole recording jumped.  1 ppb = 1e-9." % nbad,
              fontsize=7.5, color=MUTED, ha="left", va="bottom")
     # every stretch shows its own span only (stretch a's ran on to its JSON's last chunk, Dec 12, under
     # a title that said 15:40 to 22:52 PST, and crowded its tick labels)
     lo, hi = when(START - 600)[0], when((END or MAIN["last"]) + 600)[0]
     for a in fig.axes:
         a.set_xlim(lo, hi)
-    fig.savefig(os.path.join(HERE, "fig1_freq_wander%s.png" % TAG), bbox_inches="tight")
+    save(fig, "fig1_freq_wander")
     plt.close(fig)
 
 
@@ -396,7 +406,7 @@ def draw_gap_marks(ax, u, kind, ms=5.5):
 FAINT_NOTE = {"mdev": "faint: the 10 ms bins carried on;\nMDEV averages white phase noise,\nso the two agree",
               "adev": "faint: the 10 ms bins carried on;\nabove the bold line = white phase noise",
               "tdev": "faint: the 10 ms bins carried on;\nTDEV averages white phase noise,\nso the two agree"}
-HAT2_NOTE = "hat2, where the hat cannot\nseparate the unit: \u25bd upper bound, \u25cb value"
+HAT2_NOTE = "where the hat cannot separate the unit,\nthe second hat's: \u25bd upper bound, \u25cb value"
 
 
 SHORT = {1: "TM4313", 2: "PLL-GPSDO tape", 3: "LBE-1421 drone", 4: "PLL-GPSDO no tape",
@@ -518,7 +528,7 @@ def fig_dev_all(kind, fn, extra=None, title=None):
         extra(ax, kind, curves, texts, colors, ranges, avoid)
     fig.tight_layout()
     labels.place(ax, curves, texts, colors, ranges=ranges, fix=FIX.get((kind, TAG)), avoid=avoid)
-    fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
+    save(fig, fn[:-4], "")
     plt.close(fig)
 
 
@@ -542,25 +552,27 @@ def fig_dev(kind, fn):
             devplot.mark_1s(ax, INK, MUTED, fontsize=7, small=True)
         ax.set_title(gname)
         ax.set_xlabel("tau (s)")
-        lg = ax.legend(loc="center left" if kind == "tdev" else "upper right", fontsize=6.8,
-                       bbox_to_anchor=(0.0, 0.72) if kind == "tdev" else (1.0, 0.86 if kind != "hdev" else 1.0))
+        where = dict(loc="upper right") if kind != "tdev" else \
+            dict(loc="lower right") if col == 2 else dict(loc="center left", bbox_to_anchor=(0.0, 0.74))
+        lg = devplot.ordered_legend(ax, fontsize=6.8, **where)
         ax.add_artist(lg)
         if col == 0 and kind != "hdev":
             devplot.style_key(ax, [], "lower right" if kind == "tdev" else "lower left", INK, fontsize=6.8,
                               extra=[devplot.faint_key(INK), THIN_KEY,
-                                     ("hat2 upper bound", dict(color=INK, ls="none", marker="v", mfc="none", ms=5)),
-                                     ("hat2 value", dict(color=INK, ls="none", marker="o", mfc="none", ms=4.5))])
+                                     ("second hat's upper bound", dict(color=INK, ls="none", marker="v", mfc="none", ms=5)),
+                                     ("second hat's value", dict(color=INK, ls="none", marker="o", mfc="none", ms=4.5))])
         if col == 0 and kind in SLOPES:
             slope_key(ax, kind, small=True)
     tr = axs[1].transAxes
-    axs[1].text(0.98, 0.03 if kind == "adev" else 0.97, "locked units share GPS,\nso at long tau the hat can\n"
-                "underestimate them (fig. 12)", transform=tr, ha="right", va="bottom" if kind == "adev" else "top",
+    right = kind == "tdev"                         # where the panel is empty
+    axs[1].text(0.98 if right else 0.02, 0.03, "locked units share GPS,\nso at long tau the hat can\n"
+                "underestimate them (fig. 12)", transform=tr, ha="right" if right else "left", va="bottom",
                 fontsize=6.8, color=MUTED)
     axs[0].set_ylabel(YLAB[kind])
     fig.suptitle("%s of each unit alone (three-cornered hat), GPS-locked on the roof: %s, %.1f h"
                  % (WHAT[kind], MSPAN, R["long"]["12-11"]["hours"]), x=0.06, y=0.99, ha="left", fontsize=10.5, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
+    save(fig, fn[:-4], "")
     plt.close(fig)
 
 
@@ -650,7 +662,7 @@ def slope_guides(ax):
 
 
 PSD_KEY = [("dotted: the two methods joined", dict(color="#0b0b0b", lw=1.0, ls=(0, (1.2, 1.6)))),
-           ("\u25bd upper bound where the hat cannot separate\nthe unit: its quietest pair with a free-running unit",
+           ("upper bound where the hat cannot separate\nthe unit: its quietest pair with a free-running unit",
             dict(color="#0b0b0b", ls="none", marker="v", mfc="none", ms=5))]
 
 
@@ -660,7 +672,8 @@ def fig_psd():
         ax = axs[col]
         for u in us:
             draw_psd(ax, u, label=label(u) + ("" if long_ok(u) else "  (above 0.1 Hz only)"))
-        slope_guides(ax)
+        if col == 1:                       # once: the legend and the key are there in the others
+            slope_guides(ax)
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlim(3e-5, 60); ax.set_ylim(1e-27, 1e-12)
         devplot.mark_split(ax, PSD_JOIN, "the whole stretch\n(100 ms means)", "10 ms bins,\neach minute",
@@ -668,15 +681,16 @@ def fig_psd():
         grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
         ax.set_title(gname)
         ax.set_xlabel("Fourier frequency f (Hz)")
-        ax.add_artist(ax.legend(loc="upper right", fontsize=7, bbox_to_anchor=(1.0, 0.83)))
+        ax.add_artist(devplot.ordered_legend(ax, 0, fontsize=7, **(
+            dict(loc="lower right") if col == 2 else dict(loc="upper right", bbox_to_anchor=(1.0, 0.83)))))
         if col == 0:
-            devplot.style_key(ax, [], "upper left", INK, fontsize=6.5, extra=PSD_KEY)
+            devplot.style_key(ax, [], "lower right", INK, fontsize=6.5, extra=PSD_KEY)
     axs[0].set_ylabel("S_y(f), fractional frequency PSD (1/Hz)\n"
                       "at 10 MHz, S_phi(f) = (2 pi 10^7)^2 S_y(f) / (2 pi f)^2", fontsize=8.5)
     fig.suptitle("The spectrum of each unit's frequency wander, alone (three-cornered hat), linear drift removed, "
                  "on the roof: %s" % MSPAN, x=0.06, y=0.99, ha="left", fontsize=10.5, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(os.path.join(HERE, "fig4_psd%s.png" % TAG), bbox_inches="tight")
+    save(fig, "fig4_psd")
     plt.close(fig)
 
 
@@ -713,7 +727,7 @@ def fig_psd_all():
                  "on the roof: %s" % MSPAN, loc="left", fontsize=10.5, color=INK)
     fig.tight_layout()
     labels.place(ax, curves, texts, colors, ranges=ranges, avoid=avoid)
-    fig.savefig(os.path.join(HERE, "fig4_psd_all%s.png" % TAG), bbox_inches="tight")
+    save(fig, "fig4_psd_all")
     plt.close(fig)
 
 
@@ -743,81 +757,60 @@ def cut_jumps(t, x, thr=300.0):
 
 
 def fig_time_error():
-    fig, axs = plt.subplots(1, 3, figsize=(15, 5.2), dpi=130)
+    fig, axs = plt.subplots(1, 3, figsize=(15, 6.0), dpi=130)
     for col, (gname, us) in enumerate(GROUPS):
         ax = axs[col]
-        room = False
+        rows = []
         for u in us:
-            if u == REF:
-                k, s, lab = "12-%d" % REF, -1.0, "11 TF minus 12 ZYT-Samsung"
-            else:
-                k, s, lab = "%d-%d" % (u, REF), 1.0, label(u)
-            c = R["long"].get(k)
-            if not c or not long_ok(u):
+            c = R["long"].get("%d-%d" % (u, REF))
+            if u == REF or not c or not long_ok(u):        # the TF itself is the zero line
                 continue
+            lab = label(u)
             if u in FREE:
-                x = s * np.array(c["x10_resid_ps"]) / 1e3
-                lab += ", fit removed"
+                x = np.array(c["x10_resid_ps"]) / 1e3
+                lab += ", mean frequency and drift removed"
             else:
-                x = s * np.array(c["x10_ps"]) / 1e3
-                x = x - x[0]
-                x, jumps = cut_jumps(c["t10"], x)
-                tr = mtransforms.blended_transform_factory(ax.transData, ax.transAxes)
-                # one note, top right and clear of the legend (top left), with a line from it to each
-                # jump's mark below the legend; with three or more jumps, stacked notes ran into the data
+                x = np.array(c["x10_ps"]) / 1e3
+                x, jumps = cut_jumps(c["t10"], x - x[0])
+                for ta, step in jumps:
+                    ax.axvline(when(ta)[0], color=COLOR[u], lw=0.9, ls=(0, (2, 2)), zorder=1)
                 if jumps:
-                    if len(jumps) == 1:
-                        ta, step = jumps[0]
-                        txt = ("%s: %+.0f ns here\n(%.0f cycles lost), cut out;\nthe rest moved back by it"
-                               % (SHORT[u], step, -step / 100))
-                    else:
-                        # narrow, three steps a line: with three jumps one long line ran into the legend
-                        # (stretch e, Dec 17)
-                        st = ["%+.0f" % s_ for _, s_ in jumps]
-                        cy = ["%.0f" % (-s_ / 100) for _, s_ in jumps]
-                        txt = ("%s: %d jumps\ncut out; the rest\nmoved back by each:\n%s ns\n(%s cycles lost)"
-                               % (SHORT[u], len(jumps),
-                                  ",\n".join(", ".join(st[i:i + 3]) for i in range(0, len(st), 3)),
-                                  ", ".join(cy)))
-                    ax.text(0.985, 0.975, txt, transform=ax.transAxes, fontsize=6.5, color=INK, ha="right", va="top")
-                    for ta, step in jumps:
-                        ax.axvline(when(ta)[0], color=COLOR[u], lw=0.8, ls=(0, (2, 2)), zorder=1)
-                        ax.annotate("", xy=(mdates.date2num(when(ta)[0]), 0.66), xycoords=tr, xytext=(0.80, 0.80),
-                                    textcoords="axes fraction",
-                                    arrowprops=dict(arrowstyle="-", color=COLOR[u], lw=0.7, shrinkA=0, shrinkB=0))
-                if jumps:
-                    lab += ", %d jump%s cut out" % (len(jumps), "s" if len(jumps) > 1 else "")
-                    room = True
-            ax.plot(when(c["t10"]), x, color=COLOR[u], lw=1.0,
-                    label="%s  (p-p %.3g ns)" % (lab, np.nanmax(x) - np.nanmin(x)))
+                    lab += ", %s cut out at the dotted line%s\n(%s ns: %s cycles)" % (
+                        "its jump" if len(jumps) == 1 else "its %d jumps" % len(jumps), "s" if len(jumps) > 1 else "",
+                        ", ".join("%+.0f" % s_ for _, s_ in jumps), ", ".join("%+.0f" % (s_ / 100) for _, s_ in jumps))
+            rows.append((u, lab, c["t10"], x))
+        big = max((np.nanmax(np.abs(x)) for *_, x in rows), default=0) > 3000        # this panel in us
+        sc, unit = (1e-3, "\u00b5s") if big else (1.0, "ns")
+        # the legend under the panel, in the traces' order at the right end, clear of the data
+        rows.sort(key=lambda r: -np.nanmean(r[3][-len(r[3]) // 20:]))
+        for u, lab, t, x in rows:
+            pp = sc * (np.nanmax(x) - np.nanmin(x))
+            ax.plot(when(t), sc * x, color=COLOR[u], lw=1.0,
+                    label="%s: %s %s peak to peak" % (lab, "%.0f" % pp if pp >= 100 else "%.3g" % pp, unit))
+        ax.axhline(0, color=MUTED, lw=0.7, zorder=1)
         grid(ax)
         shade_visits(ax)
-        if room:                                     # headroom for the note on the jump
-            lo, hi = ax.get_ylim()
-            ax.set_ylim(lo, hi + 0.3 * (hi - lo))
         ax.set_title(gname)
+        ax.set_ylabel("time error against the TF (%s)%s" % (
+            unit, "\n1 ns is 108 deg at 300 MHz, 540 deg at 1.5 GHz" if col == 0 else ""), fontsize=8.5)
         time_axis(ax, max(MAIN["first"], START), min(MAIN["last"], END or MAIN["last"]))
         ax.set_xlabel("PST")
         hh, ll = ax.get_legend_handles_labels()
         if col == 0 and visits_in(START, END or MAIN["last"]):
             hh.append(Patch(color=VISITC)); ll.append("someone at the board")
-        ax.legend(hh, ll, loc="upper left", fontsize=6.5)
-    axs[0].set_ylabel("time error against the TF (ns)\n1 ns = 108 deg at 300 MHz, 540 deg at 1.5 GHz",
-                      fontsize=8.5)
-    fig.suptitle("Each unit's time error against the TF-GNSSDO-10, 10 s means, from zero at the start, "
-                 "on the roof: %s" % MSPAN, x=0.06, y=0.99, ha="left", fontsize=10.5, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    if TAG:                                         # a later stretch: its own span only
-        lo, hi = when(START - 600)[0], when((END or MAIN["last"]) + 600)[0]
-        for a in fig.axes:
-            a.set_xlim(lo, hi)
-    fig.savefig(os.path.join(HERE, "fig5_time_error%s.png" % TAG), bbox_inches="tight")
+        ax.legend(hh, ll, loc="upper left", fontsize=7.5, bbox_to_anchor=(-0.01, -0.13), borderaxespad=0)
+        lo, hi = when(START - 600)[0], when((END or MAIN["last"]) + 600)[0]      # the stretch's own span only
+        ax.set_xlim(lo, hi)
+    fig.suptitle("Each unit's time error against the TF-GNSSDO-10 (11), 10 s means, from zero at the start, "
+                 "on the roof: %s" % MSPAN, x=0.01, y=0.985, ha="left", fontsize=11, color=INK)
+    fig.subplots_adjust(left=0.05, right=0.99, top=0.89, bottom=0.27, wspace=0.17)
+    save(fig, "fig5_time_error")
     plt.close(fig)
 
 
 # ---------------------------------------------------------------------------
 def fig_lock_in():
-    fig, axs = plt.subplots(1, 3, figsize=(15, 4.8), dpi=130, sharey=True)
+    fig, axs = plt.subplots(1, 3, figsize=(15, 5.4), dpi=130, sharey=True)
     for col, (gname, us) in enumerate(GROUPS):
         ax = axs[col]
         for u in us:
@@ -843,14 +836,14 @@ def fig_lock_in():
         ax.set_ylim(1e-3, 1e4)
         grid(ax)
         ax.set_title(gname)
-        ax.set_xlabel("minutes since power-on (22:35:50Z)")
-        ax.legend(loc="upper right", fontsize=6.5)
+        ax.set_xlabel("minutes since power-on (14:35:50 PST Dec 10)")
+        ax.legend(loc="upper left", fontsize=7.5, bbox_to_anchor=(-0.01, -0.15), borderaxespad=0, ncol=2)
     axs[0].set_ylabel("|frequency offset from the TF| (ppb)")
     fig.suptitle("The lock-in after a cold start (all switched on together): each unit's frequency against "
                  "the TF-GNSSDO-10, one point a minute.  The TF is still settling early on.",
-                 x=0.06, y=0.99, ha="left", fontsize=10.5, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.96))
-    fig.savefig(os.path.join(HERE, "fig0_lock_in%s.png" % TAG), bbox_inches="tight")
+                 x=0.045, y=0.99, ha="left", fontsize=11, color=INK)
+    fig.subplots_adjust(left=0.045, right=0.94, top=0.87, bottom=0.24, wspace=0.05)
+    save(fig, "fig0_lock_in")
     plt.close(fig)
 
 
@@ -878,7 +871,7 @@ def fig_hat_methods(kind, fn):
     for col, (gname, us) in enumerate(GROUPS):
         for row in (0, 1):
             ax = axs[row, col]
-            ax.plot(ft, fd, color=FLOORC, lw=2.2, zorder=1, label="board floor, one channel")
+            ax.plot(ft, fd, color=FLOORC, lw=2.2, zorder=1, label=None if row else "board floor, one channel")
             ax.axvline(1.0, color=MUTED, lw=0.6, ls=":")
         devplot.mark_1s(axs[0, col], INK, MUTED, fontsize=7, small=True)
         ax = axs[0, col]
@@ -886,7 +879,7 @@ def fig_hat_methods(kind, fn):
             t, v = dev_curve(u, kind)
             ax.plot(t, v, color=COLOR[u], lw=1.6, marker="o", ms=2.5, zorder=3, label=label(u))
             devplot.draw_faint(ax, *faint_curve(u, kind), COLOR[u])
-        ax.set_title("Before: %s" % gname)
+        ax.set_title("%s: against the quietest references" % gname)
         ax = axs[1, col]
         if C:
             ce, cl, ch, cu = (arr(C[k]) * sc for k in ("est", "lo", "hi", "ub"))
@@ -902,7 +895,7 @@ def fig_hat_methods(kind, fn):
             ax.plot(np.r_[ts[s], np.nan, tl[l]], np.r_[se[s], np.nan, le[l]], color=COLOR[u], lw=1.0,
                     ls="--", zorder=3)
             if not ok:
-                ax.plot([], [], color=COLOR[u], lw=1.0, ls="--", label=label(u) + "  (to 1 s)")
+                ax.plot(ts[s], se[s], color=COLOR[u], lw=1.0, ls="--", label=label(u) + "  (to 1 s)")
                 continue
             tl2, e, lo, hi, ub = hat2_series(u, kind, "total", "long")
             m = tl2 >= 1.0
@@ -910,7 +903,7 @@ def fig_hat_methods(kind, fn):
                         color=COLOR[u], marker="o", ms=3, lw=1.4, elinewidth=0.8, capsize=1.5, zorder=4,
                         label=label(u))
             ax.plot(tl2[m], ub[m], ls="none", marker="v", ms=4, mfc="none", mec=COLOR[u], mew=0.8, zorder=4)
-        ax.set_title("Now: %s" % gname)
+        ax.set_title("%s: against true time" % gname)
         for row in (0, 1):
             ax = axs[row, col]
             ax.set_xscale("log"); ax.set_yscale("log")
@@ -921,9 +914,9 @@ def fig_hat_methods(kind, fn):
                 ax.set_ylim(1e-1, 1e6)
             grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
             if kind == "tdev":                  # under the 1 s marker
-                ax.legend(loc="upper left", fontsize=6.5, bbox_to_anchor=(0.0, 0.86 if row == 0 else 1.0))
+                devplot.ordered_legend(ax, loc="upper left", fontsize=6.5, bbox_to_anchor=(0.0, 0.86 if row == 0 else 1.0))
             else:
-                ax.legend(loc="upper right", fontsize=6.5)
+                devplot.ordered_legend(ax, loc="upper right", fontsize=6.5)
         axs[1, col].set_xlabel("tau (s)")
     for row in (0, 1):
         axs[row, 0].set_ylabel("overlapping ADEV" if kind == "adev" else "TDEV (ps)")
@@ -932,7 +925,7 @@ def fig_hat_methods(kind, fn):
     # what each row is, in its first panel, where the plot is empty
     corner = dict(x=0.03, y=0.03, ha="left", va="bottom") if kind == "adev" else dict(x=0.97, y=0.03, ha="right",
                                                                                          va="bottom")
-    axs[0, 0].text(s=("Before (as in fig. %s): the quietest pair of references at\neach tau, GPSDOs allowed.  "
+    axs[0, 0].text(s=("Top row, as in fig. %s: the quietest pair of references at\neach tau, GPSDOs allowed.  "
                       "With two GPSDO references\nthe GPS part every GPSDO shares cancels, so a GPSDO\n"
                       "looks quieter than it is against true time." % ("2" if kind == "adev" else "3")),
                    transform=axs[0, 0].transAxes, fontsize=6.8, color=INK, linespacing=1.2,
@@ -944,15 +937,16 @@ def fig_hat_methods(kind, fn):
            dict(color=INK, ls="none", marker="v", mfc="none", ms=4.5)),
           ("dashed: its own part (the quietest references, GPSDOs allowed);\nbelow 1 s only this: "
            "the HP's and the Rb's channels have extra edges there", dict(color=INK, ls="--", lw=1.0)),
-          ("black: the GPS part the GPSDOs share (cov(u-Rb, b-HP)), here\nonly bounded", dict(color=INK, lw=1.4))]
+          ("black: the GPS part the GPSDOs share (cov(u-Rb, b-HP)); a line\nwhere it is resolved, triangles where "
+           "it is only bounded", dict(color=INK, lw=1.4))]
     from matplotlib.lines import Line2D
     fig.legend([Line2D([], [], **kw) for _, kw in ex], [t for t, _ in ex], loc="lower center", ncol=2,
-               fontsize=7.2, title="Now (hat2), bottom row", title_fontsize=7.5, frameon=True, framealpha=0.95,
+               fontsize=7.2, title="Bottom row: against true time (the second hat)", title_fontsize=7.5, frameon=True, framealpha=0.95,
                edgecolor="#d9d9d4", bbox_to_anchor=(0.5, 0.0), handlelength=2.6)
     fig.suptitle("%s of each unit alone, the three-cornered hat two ways, on the roof: %s, %.1f h"
                  % (what, MSPAN, R["long"]["12-11"]["hours"]), x=0.04, y=0.995, ha="left", fontsize=10.5, color=INK)
     fig.tight_layout(rect=(0, 0.075, 1, 0.975))
-    fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
+    save(fig, fn[:-4], "")
     plt.close(fig)
 
 
@@ -1010,18 +1004,18 @@ def fig_coherence(fn):
         ax.text(4500, 0.0115, "1 % lost (99 % coherence)", fontsize=7.5, color=INK, va="bottom", ha="right")
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlim(0.1, 5000)
-        ax.set_ylim(1e-4, 1.2)
+        ax.set_ylim(1e-4, 2.5)
         grid(ax)
         ax.set_xlabel("integration time T (s)")
         ax.set_title(nname, loc="left", fontsize=10, color=INK)
-        fig.tight_layout()
+        fig.subplots_adjust(left=0.045, right=0.995, top=0.86, bottom=0.09, wspace=0.05)   # before the labels are placed
         labels.place(ax, curves, texts, colors, ranges={u: (0.2, 50.0) for u in curves})
     axs[0].set_ylabel("amplitude lost against the ZYT-Samsung, 1 - mean |<exp(i 2 pi nu x)>| over T")
-    fig.suptitle("How long each unit stays coherent with the ZYT-Samsung, and like units with each other (black) (Eq. 4 of "
-                 "Lau et al. 2026: the pair's phase, 100 ms samples, no trend removed), on the roof: %s, %.1f h"
-                 % (MSPAN, R["long"]["12-11"]["hours"]), x=0.01, ha="left", fontsize=10.5, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
-    fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
+    fig.suptitle("How long each unit stays coherent with the ZYT-Samsung, and like units with each other (black), on the "
+                 "roof: %s, %.1f h\n(Eq. 4 of Lau et al. 2026: the pair's phase, 100 ms samples, no trend removed)"
+                 % (MSPAN, R["long"]["12-11"]["hours"]), x=0.045, y=0.985, ha="left", fontsize=11, color=INK)
+    fig.subplots_adjust(left=0.045, right=0.995, top=0.86, bottom=0.09, wspace=0.05)
+    save(fig, fn[:-4], "")
     plt.close(fig)
     out = ["longest integration with >= 99 %% mean coherence against the ZYT-Samsung (s), %s, %.1f h"
            % (MSPAN, R["long"]["12-11"]["hours"]),
@@ -1074,8 +1068,9 @@ def fig_free_vs_locked(fn):
         if u in FREE:
             ax.text(0.97, 0.95, "free-running in both", transform=ax.transAxes, ha="right", va="top",
                     fontsize=7.5, color=MUTED)
-    for ax in axs[-1]:
-        ax.set_xlabel("tau (s)")
+    for i in range(len(order) - 4, len(order)):            # the lowest panel of each column
+        axs.flat[i].tick_params(labelbottom=True)
+        axs.flat[i].set_xlabel("tau (s)")
     for ax in axs[:, 0]:
         ax.set_ylabel("overlapping ADEV")
     key = axs.flat[len(order)]
@@ -1085,37 +1080,41 @@ def fig_free_vs_locked(fn):
                ["GPS-locked on the roof, %s, %.1f h" % (MSPAN, R["long"]["12-11"]["hours"]),
                 "free-running in the basement (no GPS), %.1f h" % hb],
                loc="upper left", fontsize=8.5, frameon=False)
-    key.text(0.0, 0.55, "Where the solid line leaves the dashed one\nis where the receiver's steering takes "
+    key.text(0.03, 0.72, "Where the solid line leaves the dashed one\nis where the receiver's steering takes "
              "over:\nbelow it, GPS helps; above it, the loop\nadds noise the oscillator alone does not have.\n"
              "Both: each unit alone by the three-cornered\nhat; 10 ms bins to 1 s, 100 ms means after.",
              transform=key.transAxes, fontsize=8.5, color=INK, va="top")
     fig.suptitle("Each unit free-running (basement, no GPS) and GPS-locked (roof): overlapping ADEV",
-                 x=0.01, ha="left", fontsize=11, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
+                 x=0.05, y=0.985, ha="left", fontsize=12, color=INK)
+    fig.subplots_adjust(left=0.05, right=0.99, top=0.94, bottom=0.045, hspace=0.2, wspace=0.06)
+    save(fig, fn[:-4], "")
     plt.close(fig)
 
 
-if __name__ == "__main__":
-    if not TAG:
-        fig_lock_in()
-    fig_wander()
-    fig_dev("adev", "fig2_adev%s.png" % TAG)
-    fig_dev("tdev", "fig3_tdev%s.png" % TAG)
-    fig_dev_all("adev", "fig2_adev_all%s.png" % TAG)
-    fig_dev_all("tdev", "fig3_tdev_all%s.png" % TAG)
-    fig_dev_all("mdev", "fig15_mdev_all%s.png" % TAG)
+def figures():
+    """Every figure of the stretch, as (function, its arguments)."""
+    F = [] if TAG else [(fig_lock_in,)]
+    F += [(fig_wander,), (fig_psd,), (fig_psd_all,), (fig_time_error,)]
+    F += [(fig_dev, k, f) for k, f in (("adev", "fig2_adev%s.png"), ("tdev", "fig3_tdev%s.png"),
+                                       ("mdev", "fig15_mdev%s.png"))]
+    F += [(fig_dev_all, k, f) for k, f in (("adev", "fig2_adev_all%s.png"), ("tdev", "fig3_tdev_all%s.png"),
+                                           ("mdev", "fig15_mdev_all%s.png"), ("hdev", "fig16_hdev_all%s.png"))
+          if k != "hdev" or "hdev" in R["hat"]["long"]]
     if any("coh" in v for v in R["long"].values()):
-        fig_coherence("fig17_coherence%s.png" % TAG)
+        F.append((fig_coherence, "fig17_coherence%s.png"))
     if os.path.exists(BASE_JSON):
-        fig_free_vs_locked("fig18_free_vs_locked%s.png" % TAG)
-    fig_dev("mdev", "fig15_mdev%s.png" % TAG)
-    if "hdev" in R["hat"]["long"]:
-        fig_dev_all("hdev", "fig16_hdev_all%s.png" % TAG)
-    fig_psd()
-    fig_psd_all()
-    fig_time_error()
+        F.append((fig_free_vs_locked, "fig18_free_vs_locked%s.png"))
     if "hat2" in R:
-        fig_hat_methods("adev", "fig12_hat_adev%s.png" % TAG)
-        fig_hat_methods("tdev", "fig13_hat_tdev%s.png" % TAG)
-    print("wrote fig0-fig5, fig12, fig13, fig15, fig16")
+        F += [(fig_hat_methods, "adev", "fig12_hat_adev%s.png"), (fig_hat_methods, "tdev", "fig13_hat_tdev%s.png")]
+    return [(f[0],) + tuple(a % TAG if "%s" in a else a for a in f[1:]) for f in F]
+
+
+if __name__ == "__main__":
+    # one forked worker a figure: placing the labels (labels.py) is what takes the time.
+    # python3 plot_roof.py wander time_error: only the figures with these words in their function's name
+    import multiprocessing
+    F = [f for f in figures() if len(sys.argv) < 2 or any(w in f[0].__name__ for w in sys.argv[1:])]
+    with multiprocessing.get_context("fork").Pool(int(os.environ.get("PLOT_WORKERS", 8)), maxtasksperchild=1) as pool:
+        for r in [pool.apply_async(f[0], f[1:]) for f in F]:
+            r.get()
+    print("%s: %d figures" % (JSON, len(F)))

@@ -47,7 +47,7 @@ To watch, follow the log and pick out the lines that matter:
 `roof_freq.py` re-reads every chunk when it starts (about 12 s a chunk). It reports only locks
 and losses newer than 10 minutes before it started, so a restart does not repeat old events.
 
-## The roof run so far (2026-12-10)
+## The roof run's first day (2026-12-10)
 
 - **Power-on and recording:**
   - Everything was switched on together at 22:35:50Z.
@@ -84,16 +84,18 @@ and losses newer than 10 minutes before it started, so a restart does not repeat
     10 MHz ~1.1 s (the channel's squarer oscillates meanwhile: the ~4k extra edges) and, at the
     same moment, its PPS on the separate P9 cable (~5 pulses lost, then ~0.5 s off for a few
     seconds). Afterwards its 10 MHz wanders up to ~1 ppm for 10-30 min with clean edges. 29
-    events by 2026-12-11 23:24Z, all in daylight (2026-12-10 23:16-00:10Z, 2026-12-11
+    events by 2026-12-11 23:24Z (about 300 by the end of the run), all in daylight (2026-12-10 23:16-00:10Z, 2026-12-11
     17:52-23:24Z); none overnight. Heat or sun is the likely cause. Jason leaves it as is: it is
     one channel, and touching it could disturb the others.
 - **PurpleAir:**
   - Bolted to the parapet about 10 m S-SE, QR id `a4:e5:7c:28:d3:9a`.
   - Still to come: its sensor index (from map.purpleair.com, `select=`) and perhaps a read key.
 
-## To do
+## What came of the to-do list
 
-- **Roof plots, once there are enough locked hours:** start with ADEV, TDEV, frequency against the
+The run ended on 2026-12-21 at 07:30Z. The list as written on the first day, with the outcome of each:
+
+- **Roof plots: done**, in `analysis/roof_20261210/`. The plan was to start with ADEV, TDEV, frequency against the
   TF, the time error and temperatures. They are in [`analysis/README.md`](../../../analysis/README.md),
   "On the roof", beside the basement ones; the headline ones in the top-level README.
   - `analysis/baseline_20261210/baseline.py RUN_DIR [MAIN_SESSION]` reads any run, but writes
@@ -102,11 +104,13 @@ and losses newer than 10 minutes before it started, so a restart does not repeat
     the TF or ZYT on the roof).
   - Copy both into `analysis/roof_20261210/` and adapt them there.
 - **Planned tests**, each logged with `gpsdo_note.sh`:
-  - around day 5, antennas off for 10 min, later for 60 min: holdover;
+  - around day 5, antennas off for 10 min, later for 60 min: holdover. **Done once,** at the takedown, for 88 min;
   - at the end, power-cycle groups of 3 or fewer units, with the PYNQ on its own outlet, for
-    lock times to the second;
+    lock times to the second. **Not done;**
   - before that, check the Amazon unit (6): its antenna, antenna box and front knob, and photograph
     its screen. It has been erratic since the 00:00-00:08Z visit (time error −11 µs against the TF
-    by 03:43Z). Jason left it alone: unless that visit disturbed it, it is worthless as a GPSDO;
+    by 03:43Z). Jason left it alone: unless that visit disturbed it, it is worthless as a GPSDO.
+    **Screen photographed** at the takedown (`photos/`); it stayed erratic to the end;
   - before the board comes down: a photo from overhead with a tape measure, a compass bearing,
-    and the antenna-cable lengths, for the antenna-position and PPS-delay plot.
+    and the antenna-cable lengths, for the antenna-position and PPS-delay plot. **The photos are taken,** with metre
+    rules; the bearing and the cable lengths are still to come.

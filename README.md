@@ -80,20 +80,20 @@ The other twelve channels are the same. The shaded boxes are the schematic's own
 
 ## Results
 
-Two runs: ten days on the roof, Dec 10-20, preceded by one night in the basement with no GPS signal. The roof run ended on the evening of Dec 20, when the set-up came down ahead of a wind advisory and a two-day campus power outage. **More figures and tables in [`analysis/README.md`](analysis/README.md)**, with the roof run's last status.
+Two runs: ten days on the roof, Dec 10-20, preceded by one night in the basement with no GPS signal. The roof run ended on the evening of Dec 20, when the set-up came down ahead of a wind advisory and a two-day campus power outage. These are the final plots, from the complete run. **More figures and tables in [`analysis/README.md`](analysis/README.md).**
 
 ### On the roof, GPS-locked
 
 ![Overlapping ADEV of each unit alone (three-cornered hat), GPS-locked on the roof, each in its best setting, every unit labelled](analysis/roof_20261210/fig_headline_adev.png)
 
-Each unit alone, by the three-cornered hat, over 60 h (Dec 11-13) with nothing changed and the TM-4 in Static
+Each unit alone, by the three-cornered hat, over 123 h (Dec 15-20) with nothing changed and the TM-4 in Static
 after its survey. The two LBE-1421s are each from their day in FLL, their better mode: the drone's on Dec 14,
 the cart's on Dec 15.
-- **The ZYT-Samsung and the TF-GNSSDO-10 are the quietest locked units:** 4.9e-12 at 1 s and 3.6-3.7e-12 at
-  10 s. The ZYT-Samsung reaches 6.3e-13 at 3000 s, and the TM-4 in Static matches it from 1000 s.
+- **The ZYT-Samsung and the TF-GNSSDO-10 are the quietest locked units:** 4.9-5.0e-12 at 1 s and 3.2-4.0e-12 at
+  10 s. The ZYT-Samsung reaches 6.1e-13 at 3000 s, and the TM-4 in Static matches it from 1000 s.
 - **The free-running rubidium is the quietest from 10 s to 1000 s.** The HP 10811B drifts beyond that.
-- **The drone candidates** (solid lines) are 2e-11 to 2.1e-10 from 1 to 1000 s.
-  - The PLL-GPSDO boards are 2e-11 at 1 s and 4-10e-11 from 10 to 100 s.
+- **The drone candidates** (solid lines) are 1.5e-11 to 2.1e-10 from 1 to 1000 s.
+  - The PLL-GPSDO boards are 1.6-2.2e-11 at 1 s and 3e-11 to 1.2e-10 from 10 to 100 s.
   - **The LBE-1421s are better in FLL than in PLL, as they came,** each tested for a day in each mode. Below
     25 s FLL wins by up to 3.2 times (the drone, 4e-11 from 1 to 10 s) and 1.7 times (the cart). Beyond, the
     two modes differ by less than the weather changes one unit from day to day.
@@ -101,6 +101,18 @@ the cart's on Dec 15.
 - **Not trustworthy beyond 1 s:** the Amazon unit (its frequency jumps minute to minute) and unit 9 (it resets
   itself in the sun).
 - **The board is not the limit.** Its floor (grey) is far below every unit from 1 s up.
+
+### With the antennas unplugged: holdover
+
+![Each unit's time error after the antennas were unplugged, against the Rb](analysis/roof_20261210/fig21_holdover.png)
+
+At the takedown the antennas were unplugged and the units left running for 88 minutes, timed against the Rb (good
+to 16 ns rms).
+- **The ZYT-Samsung and the TM-4 stay within 50 ns.** The BG7TBL green+silver, the TF-GNSSDO-10 and the Amazon unit
+  stay within 1 µs, the TM4313 within 2 µs.
+- **The drone candidates do not hold.** The LBE-1421s are 2-4 µs out after 5 minutes and 58 and 200 µs out after 88. The
+  taped PLL-GPSDO board holds 1 µs for 10 minutes, then runs off to 1.2 ms.
+- Units 4 and 9 (grey) show no sign that they lost GPS; their antennas may have been missed.
 
 ### In the basement, free-running
 
@@ -115,7 +127,7 @@ the cart's on Dec 15.
 
 ![Temperatures on the roof for the whole run: the board's mean, five probes on the units, the outside air, and the sun on a flat surface below](analysis/roof_20261210/fig20_temps.png)
 
-- **The board swings 16-24 K a day** under its cover, which is in direct sun. It goes from 8-13 °C before dawn to 27-34 °C in the afternoon.
+- **The board swings 16-24 K a day** under its cover, which is in direct sun: from 8-13 °C before dawn to 27-34 °C in the afternoon.
   The outside air at Brackett Field (KPOC) swings 9-19 K (7-26 °C on Dec 18 and 9-25 °C on Dec 19, the warmest days of the run).
 - The probes on the units follow the board: the Vectron cans run 13-17 K above it, the LBE-1421s about 5 K,
   the Rb's case 4 K and the ZYT-Samsung's top 1 K; the table is 2 K below.
@@ -198,7 +210,7 @@ Jason Gallicchio, with Claude (Anthropic's Opus 5, Fable 5.1 and Opus 5.5, in Cl
 | [`gateware/`](gateware/README.md) | the Verilog, the Vivado build, the Python driver, the bench programs |
 | [`PYNQ_SETUP.md`](PYNQ_SETUP.md) | from a blank SD card to a board that records unattended: system, services, network, data |
 | [`analysis/`](analysis/README.md) | the results in detail: rev B's floor; the bench, basement and roof runs |
-| [`CAMPAIGN_202612.md`](CAMPAIGN_202612.md) | the December 2026 campaign: a basement baseline, then a week on a roof |
+| [`CAMPAIGN_202612.md`](CAMPAIGN_202612.md) | the December 2026 campaign: a basement baseline, then ten days on a roof |
 | [`PAPER_PLAN.md`](PAPER_PLAN.md) | the month to the paper: what is in hand, the clean-source floor, the tests still to run |
 | [`GPSDO_UNITS.md`](GPSDO_UNITS.md) | the thirteen oscillators: maker, purchase date and price, specifications, first lock on the roof |
 | [`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md) | every odd behaviour of the units and of the measurement system, with evidence and what the analysis must do about it |

@@ -11,6 +11,10 @@ It builds on two documents:
 
 Where this plan differs from those, this one is newer.
 
+**Status, 2026-12-22.** The roof run is over (Dec 10-20) and its analysis is final: [`analysis/README.md`](analysis/README.md).
+The units are off the roof, so the bench work of section 5 (F0-F6) can start; none of it is recorded yet. Sections 3 to
+7 are as written on 2026-12-11, with later outcomes noted in place.
+
 ## 1. What the paper has to show
 
 **Two results:**
@@ -44,7 +48,7 @@ numbers:
 |---|---|---|
 | Bench floor, Nov 24 - Dec 7: 4 h unbroken plus 76 h of 5-minute points, four channels | `analysis/revb_longrun/` | Its source, the BG7TBL box, carries a 5 MHz component (C3). That inflates three of the four channels' noise per edge (section 3), so the floor is an upper bound. Only 4 of 13 channels were measured, at one slew. |
 | Basement baseline, Dec 10: all 13 free-running, 13.7 h | `analysis/baseline_20261210/` | Nothing: this is the unlocked control. |
-| Roof run, from Dec 10: all 13, each with its own antenna | `analysis/roof_20261210/` (running) | Holdover, cold starts and the lock timeline, all planned for the end of the week. No common-antenna control. |
+| Roof run, from Dec 10: all 13, each with its own antenna | `analysis/roof_20261210/` (done: Dec 10-20, final analysis Dec 22) | One 88-minute antenna-off holdover was measured at the takedown (fig. 21), once, and units 4 and 9 may have kept GPS in it. No repeat cold starts. No common-antenna control. |
 | RFSoC 4x2 sky day, 2026-09-01: two LBE-1421s and the TM-4 | `DroneSDR/GPSDO-comparison` | Not the same units or day as the DDMTD data. |
 | Rev A floor, Oct 2026 | `REVA_RESULTS.md` | Historical only. |
 
@@ -110,7 +114,7 @@ channel and cancels. What matters:
 | **HP 8662A, rear 10 MHz output** | Its internal reference is a 10811A (the manual's parts list). The output is > 0.5 V rms into 50 Ω (65 Ω source), a lab instrument's clean sine. It also tests your eBay 10811B against a known-good 10811A. | A 2-way transformer splitter (~1 Vpp each); for 4 ways, its front RF output set to 10 MHz, up to about +13 dBm, into a 4-way splitter (about +6 dBm, ~1.3 Vpp, each) | Look at it on the scope and the DSA875 first. It weighs 30 kg (its manual). The E4438C also has a rear 10 MHz output (its data sheet). |
 | **HP 5370B, rear FREQ STD OUTPUT** (on Jason's office desk: the GPiBridge fun-numbers counter) | Its standard timebase is a 10811A (parts list: 10811-60111). It is already in the office and on GPIB through a GPiBridge (counted the 3325B to -0.03 ppm, 2026-11-21), so it is the easiest source to use. So it also tests the eBay 10811B against a known-good 10811A, and it is F6's counter anyway. 14.6 kg, half the 8662A. | The manual gives the output as 1 Vpp (spec table) and as 1 V rms (rear panel), both into 50 Ω: measure it. At 1 V rms, a resistive 2-way gives 1.4 Vpp each. | Keep its FREQ STD switch at INT: at EXT the jack buffers the external input, which also accepts 5 MHz. |
 | **A bench function generator's main output** (33220A, 33120A, SDG1032X; the 3325B in the stock room) | Up to 10 Vpp into 50 Ω at 10 MHz, from a 50 Ω source. The 33120A read clean in C3 (41-60 %). The 33220A is a DDS at 50 MSa/s, so 10 MHz is exactly fs/5, with no subharmonic. Only these reach the level for many ways without an amplifier. | Resistive splitters: a 4-way at 10 Vpp gives 2.5 Vpp each. Two resistive 4-ways in a row give about 0.6 Vpp each, the board's minimum. For 13 channels use transformer splitters, or the BG7TBL box if F2 passes. | Above 3.3 Vpp at a channel, turn the generator down (the board's ceiling is 4.1 Vpp). The amplitude also sets the slew, so the same source serves F4. |
-| **ZYT-Samsung** | Clean, the quietest at 1 s. **It has three outputs from one oscillator**: one sine (SMA) and two LVTTL/CMOS (`GPSDO_UNITS.md`). | Its two CMOS outputs into two channels need **no splitter at all**. Its sine output on a third channel gives the slew comparison (L6) in the same run. | It is on the roof until the run ends. |
+| **ZYT-Samsung** | Clean, the quietest at 1 s. **It has three outputs from one oscillator**: one sine (SMA) and two LVTTL/CMOS (`GPSDO_UNITS.md`). | Its two CMOS outputs into two channels need **no splitter at all**. Its sine output on a third channel gives the slew comparison (L6) in the same run. | Off the roof since Dec 20. |
 | **TF-GNSSDO-10** | Clean, the lowest at 10 ms (0.8x the present floor). Sine, 2.2 Vpp into 50 Ω. | A 2-way splitter or a tee: two channels at about 1.1-1.5 Vpp | The same; two channels only. |
 | Any other clean unit (TM4313, LBEs, TM-4, BG7TBL green+silver) | Clean by section 3 | — | Lower level, or square edges, which test a different slew |
 | **Not:** the BG7TBL box, the green PLL boards, the HP 10811B, the FE-5680A | 5 MHz component, double edges, or extra edges | — | — |
@@ -127,9 +131,9 @@ channel and cancels. What matters:
 **Is there a source for a day of floor data now?** Yes, with two options:
 - **An instrument:** the 8662A's rear 10 MHz into two channels on one helper buffer and two
   across (U3004 feeds 1-8, U3005 9-13).
-- **A GPSDO:** the ZYT-Samsung's two CMOS outputs, once the roof run ends.
+- **A GPSDO:** the ZYT-Samsung's two CMOS outputs, now that the roof run is over.
 
-All 13 channels are busy on the roof until then. Board #2 on a second PYNQ-Z2, if both are
+(Written while all 13 channels were busy on the roof.) Board #2 on a second PYNQ-Z2, if both are
 free, could run the 8662A test now without touching the roof. It would also give the paper a
 board-to-board comparison.
 
@@ -155,8 +159,10 @@ board-to-board comparison.
 - From Dec 14: LBE drone in FLL for 24 h, then the cart for 24 h; the ZYT-Samsung in holdover for 12 h;
   the TM-4 went to Static (by Auto Survey) on Dec 11. One at a time (`analysis/roof_20261210/SETTINGS_TESTS.md`).
 - About day 5: antenna-off holdover, 10 min then 60 min, two units at a time (phase 4). Hands,
-  about 30 min.
-- The last day, in order:
+  about 30 min. (Done instead at the takedown, Dec 20: all units at once, 88 min.)
+- The last day, in order. (The run ended early, on the evening of Dec 20. Of these: the Amazon unit's screen and the
+  overhead photo with metre rules were done, and the TM-4 came back Static, so it was sent `#07,0`. No cold starts were
+  timed. The bearing and the cable lengths are still to come.)
   - the Amazon unit's antenna, box, knob and screen, before any power cycling;
   - cold starts in groups of three or fewer, with lock times to seconds (phase 2; L10). The
     TM-4's, with nothing sent first: if `#57` comes back 3, it re-surveys at every power-up and is
@@ -281,7 +287,11 @@ hat2, `hat2.py`; old against new in `analysis/roof_20261210/fig12_hat_adev*.png`
     on a handful of samples (edf 2-5).
 - **Gain for the paper:** removes the hat's main objection for GPSDOs (an assumption that is
   false for them), and every long-tau number now carries a bar or is stated as a bound.
-- **Still to do** (7.2, item 1): the same on the 60 h untouched stretch.
+- **Done since** (final analysis, 2026-12-22): the same on the 60 h (b) and 123 h (e) stretches. The numbers above are
+  the first day's; the final ones are in [`analysis/README.md`](analysis/README.md), "The three-cornered hat, redone".
+  - **A caveat for the paper:** beyond about 1000 s the HP and the Rb are not independent, since both follow the day's
+    temperature. Where the estimate is above the unit's plain pair with the Rb, that pair is now given as the bound. The
+    shared GPS part is below 7.7e-13 at 10 s, 1.7e-12 at 100 s, 2.0e-12 at 1000 s and 3.3e-12 at 3000 s in stretch e.
 
 **2. Does the board's noise depend on the phase offset between two inputs?** (`offset_sweep.py`,
 `fig14_offset_sweep.png`)
@@ -342,11 +352,11 @@ hat2, `hat2.py`; old against new in `analysis/roof_20261210/fig12_hat_adev*.png`
 
 | # | what | why (survey keys) | expected gain | hands | Claude | when |
 |---|---|---|---|---|---|---|
-| 1 | **hat2 on the 60 h untouched stretch** (Dec 11 11:40Z to Dec 14 00:00Z), and on each settings segment after | `ekstrom2001three`, `greenhall2003uncertainty` | A pair's ADEV at 3000 s goes from about ±34 % (3.5 h) to about ±6 % (72 h). Many of the quiet units' triangles should become dots, and the shared GPS part may resolve. | 0 | 2 h | Dec 14 |
-| 2 | **State the bandwidth and estimator with every ADEV** (10 ms bins below 1 s, 100 ms means above; overlapping ADEV; TDEV), and show bars | `rubiola2005measurement`, `dawkins2007considerations`, `riley2008handbook` | Nothing new to measure. A white-PM ADEV scales as the square root of the bandwidth, so a floor without one cannot be compared, and referees ask. | 0 | 1 h | at writing |
+| 1 | **hat2 on the 60 h untouched stretch** (Dec 11 11:40Z to Dec 14 00:00Z), and on each settings segment after | `ekstrom2001three`, `greenhall2003uncertainty` | A pair's ADEV at 3000 s goes from about ±34 % (3.5 h) to about ±6 % (72 h). Many of the quiet units' triangles should become dots, and the shared GPS part may resolve. | 0 | 2 h | **Done** (7.1, item 1): the quiet units stay bounds at 1000 s, and so does the shared GPS part |
+| 2 | **State the bandwidth and estimator with every ADEV** (10 ms bins below 1 s, 100 ms means above; overlapping ADEV; TDEV), and show bars | `rubiola2005measurement`, `dawkins2007considerations`, `riley2008handbook` | Nothing new to measure. A white-PM ADEV scales as the square root of the bandwidth, so a floor without one cannot be compared, and referees ask. | 0 | 1 h | bars and bounds are on the figures; the rest at writing |
 | 3 | **F6 with the 5370B in time-interval mode** (start on one signal, stop on the other), not frequency mode | `rubiola2005measurement`, `dawkins2007considerations`, `johansson2005new` | A counter's frequency mode averages inside each gate (a Pi or Lambda estimator). A Lambda counter's variance of white PM falls as tau^-3, like MDEV, not tau^-2, so its "ADEV" is a different statistic from ours. Time intervals are phase, which our tools take as they are. | 0 extra | 1 h | week 5 |
 | 4 | **F6: put the RFSoC's floor pair on one ADC tile** (ADC_D with ADC_C, or ADC_B with ADC_A), and also across tiles | `sherman2016oscillator`, `pomponio2024direct` | Shows how much of the RFSoC's floor is the tile-to-tile clock. Costs only the choice of cable. | 0 extra | 0 | week 5 |
-| 5 | **TM4313: its jumpers to the MCU UART on the last roof day,** logging its loop at 115200 baud (Ph, D, AF, LOS) | `shapirus2024tm4313`, `verbeure2023tm4313` | Its four jumps (01:00-03:03 PST Dec 11) would come with its own loop's numbers. It answers the TM4313's line in community question 1. One EEVblog user tied lock-ups to the MCU position, so watch for that too. It means opening the case, so it is a new data segment. | 15-20 min | 1 h (logger) | last roof day |
+| 5 | **TM4313: its jumpers to the MCU UART on the last roof day,** logging its loop at 115200 baud (Ph, D, AF, LOS) | `shapirus2024tm4313`, `verbeure2023tm4313` | Its four jumps (01:00-03:03 PST Dec 11) would come with its own loop's numbers. It answers the TM4313's line in community question 1. One EEVblog user tied lock-ups to the MCU position, so watch for that too. It means opening the case, so it is a new data segment. | 15-20 min | 1 h (logger) | not done on the roof; on the bench, with an antenna |
 | 6 | **F1 at two offsets:** half the run co-phased (equal cables), half with 1-2 m more in one leg (an offset above 5 ns) | `greenhall2000common`, `greenhall2007frequency` | A co-phased F1 alone would understate, by up to about 20 % at 10 ms, the floor that applies to independent oscillators (7.1, item 2). Two offsets give both numbers. | 10 min | 1 h | week 2, with F1 |
 | 7 | **Common-antenna run on the 4-way splitter** (week 3's option: the two LBE-1421s, the TM-4, the ZYT-Samsung) | `lombardi2005characterizing`, `dorsic2024lowcost`, `clark2006lowcost` | On one antenna the antenna and sky become shared too, so the pairs show receiver and loop alone. Against week 1 that splits each unit's noise into antenna and sky against receiver and loop. It is the standard zero-baseline test. | 1 h on the roof | 2 h | week 3 |
 | 8 | External helper (R3004 in, R3005 out) at 10.0012344 MHz from the 8662A | `greenhall2000common` | The offset-dependent part looks like the helper's fast PLL noise, which a quieter helper would remove: at most about 20 % off the floor below 1 s, nothing in the 1 min-1 h band. Probably skip. | 1 h soldering, a day's run | 1 h | only if the paper wants the lowest 10 ms floor |

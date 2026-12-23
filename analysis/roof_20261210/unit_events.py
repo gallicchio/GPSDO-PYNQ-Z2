@@ -4,6 +4,8 @@ chatters, and where a unit's frequency steps.  The evidence behind GPSDO_QUIRKS.
 
     python3 unit_events.py [RUN_DIR [OUT_PREFIX]]        # default: the roof run, unit_events
     REUSE=1 python3 unit_events.py ...                      # the episode list again, from OUT_PREFIX.json
+    ADD=1 python3 unit_events.py ...                        # keep OUT_PREFIX.json's chunks, scan only new ones
+The roof run is taken to roof.RUN_END: the takedown after it is no event of the units'.
 
 RUN_DIR is a run (all its cont_* directories) or one cont_* directory.  The unit names are the
 roof's cabling (2026-12-10 00:30Z on).  A unit's PPS is checked only if most of its chunks are on
@@ -32,6 +34,7 @@ overflow), listed once and not charged to the units.
 Writes OUT_PREFIX.json (per chunk) and OUT_PREFIX.txt (the episodes).  ~3 min for 2500 chunks
 on 12 workers.
 """
+import calendar
 import glob
 import json
 import multiprocessing as mp
@@ -46,6 +49,7 @@ sys.path.insert(0, REPO + "/gateware/board")
 import chunkio  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 RUN = sys.argv[1] if len(sys.argv) > 1 else REPO + "/gateware/board/gpsdo_units_20261209/roof_20261210"
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "unit_events")
 NAMES = {1: "TM4313", 2: "PLL-GPSDO tape", 3: "LBE-1421 drone", 4: "PLL-GPSDO no tape",
@@ -163,18 +167,32 @@ def episodes(R):
     return "\n".join(out) + "\n"
 
 
+def in_run(r):
+    import roof
+    end = calendar.timegm(time.strptime(roof.RUN_END, "%Y-%m-%dT%H:%MZ"))
+    return os.path.realpath(RUN) != os.path.realpath(roof.RUN) or r.get("t", 0) <= end
+
+
+def intkeys(R):
+    for r in R:
+        for k in ("pps", "beat"):
+            if k in r:
+                r[k] = {int(u): v for u, v in r[k].items()}
+    return R
+
+
 if __name__ == "__main__":
     if os.environ.get("REUSE") and os.path.exists(OUT + ".json"):      # episodes only, from the last scan
-        R = json.load(open(OUT + ".json"))
-        for r in R:
-            for k in ("pps", "beat"):
-                if k in r:
-                    r[k] = {int(u): v for u, v in r[k].items()}
+        R = intkeys(json.load(open(OUT + ".json")))
     else:
         fns = sorted(glob.glob(os.path.join(RUN, "chunk_*.npz.bz2")) or
                      glob.glob(os.path.join(RUN, "cont_*", "chunk_*.npz.bz2")))
+        old = intkeys(json.load(open(OUT + ".json"))) if os.environ.get("ADD") and os.path.exists(OUT + ".json") else []
+        have = {r["file"] for r in old if "err" not in r}
+        fns = [f for f in fns if os.path.relpath(f, os.path.dirname(os.path.dirname(f))) not in have]
         with mp.Pool(12) as p:
-            R = p.map(one, fns, chunksize=4)
+            R = [r for r in old if r["file"] in have] + p.map(one, fns, chunksize=4)
+        R = [r for r in R if in_run(r)]
         R.sort(key=lambda r: (r.get("t", 0), r["n"]))
         json.dump(R, open(OUT + ".json", "w"))
     txt = "unit_events.py: %d chunks of %s, %s to %s PST\n\n" % (

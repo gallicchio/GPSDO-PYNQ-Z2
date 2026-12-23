@@ -1,4 +1,4 @@
-unit_events.py: 14553 chunks of gateware/board/gpsdo_units_20261209/roof_20261210, 12-10 14:41 to 12-20 19:28 PST
+unit_events.py: 14584 chunks of gateware/board/gpsdo_units_20261209/roof_20261210, 12-10 14:41 to 12-20 19:59 PST
 
 Recorder glitches (an interval over 10 ms on 10 or more channels at once): cont_20261210T224001Z/chunk_01019 (12-11 07:49 PST), cont_20261210T224001Z/chunk_01029 (12-11 07:59 PST), cont_20261210T224001Z/chunk_02160 (12-12 03:00 PST), cont_20261210T224001Z/chunk_05281 (12-14 07:30 PST), cont_20261210T224001Z/chunk_06672 (12-15 06:54 PST), cont_20261210T224001Z/chunk_07018 (12-15 12:43 PST), cont_20261210T224001Z/chunk_07563 (12-15 21:53 PST), cont_20261210T224001Z/chunk_08016 (12-16 05:31 PST), cont_20261210T224001Z/chunk_08028 (12-16 05:43 PST), cont_20261210T224001Z/chunk_08073 (12-16 06:28 PST), cont_20261210T224001Z/chunk_08373 (12-16 11:31 PST), cont_20261210T224001Z/chunk_09300 (12-17 03:07 PST), cont_20261210T224001Z/chunk_10049 (12-17 15:43 PST), cont_20261210T224001Z/chunk_10820 (12-18 04:41 PST), cont_20261210T224001Z/chunk_11132 (12-18 09:56 PST), cont_20261210T224001Z/chunk_11207 (12-18 11:11 PST), cont_20261210T224001Z/chunk_11540 (12-18 16:47 PST), cont_20261210T224001Z/chunk_11603 (12-18 17:51 PST), cont_20261210T224001Z/chunk_11727 (12-18 19:56 PST), cont_20261210T224001Z/chunk_11800 (12-18 21:10 PST), cont_20261210T224001Z/chunk_12090 (12-19 02:03 PST), cont_20261210T224001Z/chunk_12617 (12-19 10:55 PST), cont_20261210T224001Z/chunk_12815 (12-19 14:15 PST), cont_20261210T224001Z/chunk_12996 (12-19 17:17 PST), cont_20261210T224001Z/chunk_13381 (12-19 23:46 PST)
 
@@ -37,7 +37,7 @@ Recorder glitches (an interval over 10 ms on 10 or more channels at once): cont_
   12-14 17:00 PST to 17:01  chunks cont_20261210T224001Z/05846-05846  freq  | freq +59 ppb
   12-15 17:00 PST to 17:01  chunks cont_20261210T224001Z/07273-07273  freq  | freq +69 ppb
 
-== unit 6 Amazon knob screen: 642 episodes, 1713 chunks flagged (chatter limit 100 short intervals a chunk)
+== unit 6 Amazon knob screen: 643 episodes, 1716 chunks flagged (chatter limit 100 short intervals a chunk)
   12-10 14:46 PST to 14:48  chunks cont_20261210T224001Z/00005-00006  freq  | freq -14 ppb; freq -10 ppb
   12-10 14:58 PST to 14:59  chunks cont_20261210T224001Z/00017-00017  PPS -5, PPS off  | PPS -5; PPS off 2e+05 us
   12-10 15:50 PST to 15:52  chunks cont_20261210T224001Z/00069-00070  PPS off  | PPS off 1.3 us; PPS off 1.5 us
@@ -680,6 +680,7 @@ Recorder glitches (an interval over 10 ms on 10 or more channels at once): cont_
   12-20 19:14 PST to 19:16  chunks cont_20261210T224001Z/14538-14539  PPS -2, PPS -7, PPS off  | PPS -2; PPS off 1e+05 us; PPS -7; PPS off 1e+05 us
   12-20 19:18 PST to 19:19  chunks cont_20261210T224001Z/14542-14542  PPS -3, PPS off  | PPS -3; PPS off 1e+05 us
   12-20 19:24 PST to 19:27  chunks cont_20261210T224001Z/14548-14550  PPS -3, PPS -4, PPS off  | PPS -3; PPS off 2e+05 us; PPS -4; PPS off 1e+05 us
+  12-20 19:34 PST to 19:37  chunks cont_20261210T224001Z/14558-14560  PPS -4, PPS off  | PPS -4; PPS off 1e+05 us; PPS off 2e+05 us; PPS off 1.3 us
 
 == unit 7 BG7TBL green+silver: 0 episodes, 0 chunks flagged (chatter limit 100 short intervals a chunk)
 
@@ -733,7 +734,7 @@ Recorder glitches (an interval over 10 ms on 10 or more channels at once): cont_
   12-20 13:30 PST to 13:58  chunks cont_20261210T224001Z/14198-14224  10 MHz, PPS -4, PPS -5, PPS off, chatter, freq  | PPS -5; PPS off 2.67e+05 us; 10 MHz gap 1.11 s; chatter 5251 ...
   12-20 14:34 PST to 15:55  chunks cont_20261210T224001Z/14261-14340  10 MHz, PPS -3, PPS -5, PPS -6, PPS off, chatter, freq  | PPS -3; PPS off 9.97e+04 us; 10 MHz gap 1.08 s; chatter 5219 ...
 
-== unit 10 HP 10811B: 0 episodes, 0 chunks flagged (chatter limit 113066 short intervals a chunk)
+== unit 10 HP 10811B: 0 episodes, 0 chunks flagged (chatter limit 113049 short intervals a chunk)
 
 == unit 11 TF-GNSSDO-10: 0 episodes, 0 chunks flagged (chatter limit 100 short intervals a chunk)
 

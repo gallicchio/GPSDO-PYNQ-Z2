@@ -53,7 +53,9 @@ import os
 import sys
 import time
 
-import numpy as np
+os.environ.setdefault("OMP_NUM_THREADS", "1")       # the pools below do the parallel work
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+import numpy as np                                      # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NIGHTDIR = os.path.join(HERE, "..", "gpsdo_units_20261209")
@@ -71,7 +73,11 @@ GPSDO_REFS = (8, 11, 12)
 LIKE = ((3, 5), (2, 4))             # like units, compared directly (res["like"]): SimpleClock's B - C          # the GPSDOs whose pairs give the shared GPS part (hat2)
 START = "2026-12-10T23:40Z"
 END = "2026-12-11T06:52Z"           # the TM-4 to Auto Survey at 06:52:57Z (SETTINGS_TESTS.md)
+RUN_END = "2026-12-21T04:00Z"       # the undisturbed run ends: 20:00 PST Dec 20, as the takedown began.  The units
+                                    # recorded on to 07:30Z; the cover came off from about 04:45Z, and the
+                                    # antennas at 05:57-05:59Z (holdover.py)
 CYCLE = N.CYCLE
+WORKERS = int(os.environ.get("ROOF_WORKERS", 28))       # update_roof.py runs the stretches side by side
 SHORT_TAUS = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0)
 NFFT = 4096
 
@@ -167,6 +173,37 @@ def _chunk(fn):
     return out
 
 
+WINDOW = None                  # (session, t_start, t_end): the chunks main() needs whole
+
+
+def in_window(x):
+    """Is the whole chunk x (chunk()'s result) between START and END?"""
+    _, a, b = WINDOW
+    t = [p["t_mid"] for p in x["pairs"].values()]
+    return bool(t) and min(t) - 30 >= a and (b is None or max(t) + 30 <= b)
+
+
+def chunk_for_main(fn):
+    """chunk(fn), whole for the stretch being analysed; of any other chunk only each pair's time and
+    frequency (the y record covers the run), so that 18 GB of cache is not sent to the parent."""
+    x = chunk(fn)
+    if "error" in x or (x["session"] == WINDOW[0] and in_window(x)):
+        return x
+    return dict(x, pairs={k: dict(t_mid=p["t_mid"], y=p["y"]) for k, p in x["pairs"].items()})
+
+
+PAIRWORK = {}                  # what the pair workers read, inherited by fork: nothing is copied to them
+
+
+def pmap(f, items, workers=min(16, WORKERS)):
+    """[f(i) for i in items], in forked workers (they see PAIRWORK as it is now)."""
+    items = list(items)
+    if len(items) < 2:
+        return [f(i) for i in items]
+    with multiprocessing.get_context("fork").Pool(min(workers, len(items), os.cpu_count() or 4)) as pool:
+        return pool.map(f, items, chunksize=1)
+
+
 def join(segs):
     """[(t, x)] of consecutive chunks (helper seconds, ps) into one series; each chunk's
     whole-cycle offset continues the previous chunk's last 10 s line."""
@@ -253,6 +290,41 @@ def hat_best(curves, getter):
     return out, used
 
 
+def _long_pair(k):
+    """One pair's joined record (PAIRWORK["built"][k]) as res["long"][k]."""
+    b = PAIRWORK["built"][k]
+    t, x, mis = b["t"], b["x"], b["mis"]
+    span = t[-1] - t[0]
+    # onto a uniform 100 ms grid (the boundary gaps, ~0.5 s, interpolated)
+    g = np.arange(t[0], t[-1], 0.1)
+    xg = np.interp(g, t, x)
+    gaps = np.diff(t)
+    taus = sorted({round(float(v), 1) for v in N.FC.taus_log(1.0, span / 3)})
+    dv = N.devs(xg, 10.0, taus)
+    dv["hdev"] = hdev(xg, 10.0, taus)
+    coh = coherence(xg, 10.0)
+    fq, pq = N.ypsd(xg, 10.0)
+    fo, po, no = N.logbin(fq, pq)
+    # 10 s means of the phase, and with mean frequency + linear drift removed
+    m = len(xg) // 100 * 100
+    x10 = xg[:m].reshape(-1, 100).mean(axis=1)
+    g10 = g[:m].reshape(-1, 100).mean(axis=1)
+    tt = g10 - g10.mean()
+    q = np.polyfit(tt, x10, 2)
+    return dict(
+        taus=taus, dev=dv, psd=[fo, po], coh=dict(T=list(COH_T), C=coh), join_misfit_ps=[float(v) for v in mis],
+        worst_join_ps=float(np.max(np.abs(b["misw"]))) if b["misw"] else 0.0,
+        closure=bool(b.get("closure")),
+        max_gap_s=float(gaps.max()), hours=span / 3600,
+        t10=(g10 + PAIRWORK["off"]).tolist(), x10_ps=(x10 - x10[0]).tolist(),
+        x10_resid_ps=(x10 - np.polyval(q, tt)).tolist(),
+        y_mean=float(q[1]) * 1e-12, drift_per_day=float(2 * q[0]) * 1e-12 * 86400)
+
+
+def _devs_of(k):
+    return N.devs(PAIRWORK["X"][k], 10.0, PAIRWORK["taus"])
+
+
 def main():
     arg = lambda i: sys.argv[i] if len(sys.argv) > i and sys.argv[i] != "-" else None
     run = arg(1) or RUN
@@ -263,9 +335,14 @@ def main():
     main_s = arg(2) or max(
         sessions, key=lambda d: len(glob.glob(os.path.join(d, "chunk_*.npz.bz2"))))
     main_s = os.path.basename(main_s)
+    start, end = arg(3) or START, arg(4) or END
+    t_start = calendar.timegm(time.strptime(start, "%Y-%m-%dT%H:%MZ"))
+    t_end = None if end == "none" else calendar.timegm(time.strptime(end, "%Y-%m-%dT%H:%MZ"))
+    global WINDOW
+    WINDOW = (main_s, t_start, t_end)
     t0 = time.time()
-    with multiprocessing.get_context("fork").Pool(min(28, os.cpu_count() or 4)) as pool:
-        got = pool.map(chunk, files, chunksize=2)
+    with multiprocessing.get_context("fork").Pool(min(WORKERS, os.cpu_count() or 4)) as pool:
+        got = pool.map(chunk_for_main, files, chunksize=8)
     bad = [g["fn"] for g in got if "error" in g]
     got = [g for g in got if "error" not in g]
     print("%d chunks in %.0f s; unreadable: %s" % (len(got), time.time() - t0, bad or "none"))
@@ -300,12 +377,7 @@ def main():
         res["y"][k] = dict(t=[p[0] for p in pts], y=[p[1] for p in pts], s=[p[2] for p in pts])
     # short taus: the main session's chunks averaged (variances), PSD averaged
     M = sorted((x for x in got if x["session"] == main_s), key=lambda x: x["n"])
-    start = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != "-" else START
-    end = sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] != "-" else END
-    t_start = calendar.timegm(time.strptime(start, "%Y-%m-%dT%H:%MZ"))
-    t_end = None if end == "none" else calendar.timegm(time.strptime(end, "%Y-%m-%dT%H:%MZ"))
-    M1 = [x for x in M[1:] if x["pairs"] and min(p["t_mid"] for p in x["pairs"].values()) - 30 >= t_start
-          and (t_end is None or max(p["t_mid"] for p in x["pairs"].values()) + 30 <= t_end)]
+    M1 = [x for x in M[1:] if in_window(x)]
     # A chunk in which the recorder lost events (a FIFO overflow: a stall of 1.8-17 s at its start,
     # GPSDO_QUIRKS.md) is wrong in two ways.  Its own short-tau statistics include the stall; and its
     # time axis is off, by about 13 s at the stalls of Dec 19 (chunks 11727, 12090: probably a lost
@@ -375,38 +447,10 @@ def main():
         m = (tb >= ta[0]) & (tb <= ta[-1])
         d.update(t=tb[m], x=np.interp(tb[m], ta, xa) - xb[m], mis=A["mis"] + B["mis"], misw=A["misw"] + B["misw"],
                  closure=True)
-    series = {}
-    for k in keys:
-        if k not in built:
-            continue
-        t, x, mis = built[k]["t"], built[k]["x"], built[k]["mis"]
-        series[k] = (t, x)
-        span = t[-1] - t[0]
-        # onto a uniform 100 ms grid (the boundary gaps, ~0.5 s, interpolated)
-        g = np.arange(t[0], t[-1], 0.1)
-        xg = np.interp(g, t, x)
-        gaps = np.diff(t)
-        taus = sorted({round(float(v), 1) for v in N.FC.taus_log(1.0, span / 3)})
-        dv = N.devs(xg, 10.0, taus)
-        dv["hdev"] = hdev(xg, 10.0, taus)
-        coh = coherence(xg, 10.0)
-        fq, pq = N.ypsd(xg, 10.0)
-        fo, po, no = N.logbin(fq, pq)
-        # 10 s means of the phase, and with mean frequency + linear drift removed
-        m = len(xg) // 100 * 100
-        x10 = xg[:m].reshape(-1, 100).mean(axis=1)
-        g10 = g[:m].reshape(-1, 100).mean(axis=1)
-        tt = g10 - g10.mean()
-        q = np.polyfit(tt, x10, 2)
-        res["long"][k] = dict(
-            taus=taus, dev=dv, psd=[fo, po], coh=dict(T=list(COH_T), C=coh), join_misfit_ps=[float(v) for v in mis],
-            worst_join_ps=float(np.max(np.abs(built[k]["misw"]))) if built[k]["misw"] else 0.0,
-            closure=bool(built[k].get("closure")),
-            max_gap_s=float(gaps.max()), hours=span / 3600,
-            t10=(g10 + M1[0]["off"]).tolist(), x10_ps=(x10 - x10[0]).tolist(),
-            x10_resid_ps=(x10 - np.polyval(q, tt)).tolist(),
-            y_mean=float(q[1]) * 1e-12, drift_per_day=float(2 * q[0]) * 1e-12 * 86400)
-        T_main = span
+    series = {k: (built[k]["t"], built[k]["x"]) for k in keys if k in built}
+    PAIRWORK.update(built=built, off=M1[0]["off"])
+    for k, d in zip(series, pmap(_long_pair, series)):
+        res["long"][k] = d
     # like units against each other (SimpleClock's B - C): the difference of their pairs against the
     # ZYT-Samsung on one 100 ms grid; kept apart in res["like"] so that nothing built on REFS sees them
     res["like"] = {}
@@ -447,8 +491,34 @@ def main():
     tf = os.path.join(run, "temps.txt")
     if os.path.exists(tf):
         res["temps"] = N.temps(tf)
-    json.dump(trim(res), open(os.path.join(HERE, arg(5) or "roof.json"), "w"))
+    json.dump(trim(cut(res)), open(os.path.join(HERE, arg(5) or "roof.json"), "w"))
     summary(res)
+
+
+def cut(res):
+    """Leave out what lies outside the stretch (its final version, 2026-12-22): each chunk's frequency (y)
+    and the temperatures covered the whole ten days in all five stretches' JSONs, 12-16 MB each.  Kept:
+    START - 10 min to END + 10 min, and the lock-in before a stretch that starts within 2 h of the
+    recording (stretch a, for fig0).  The whole run's temperatures: whole_temps()."""
+    first = min(s["first"] for s in res["sessions"])
+    lo = res["start"] - 600 if res["start"] - first > 7200 else -np.inf
+    hi = np.inf if res["end"] is None else res["end"] + 600
+    for d in res["y"].values():
+        k = [i for i, t in enumerate(d["t"]) if lo <= t <= hi]
+        for c in [c for c in ("t", "y", "s") if c in d]:
+            d[c] = [d[c][i] for i in k]
+    if res.get("temps"):
+        T = res["temps"]
+        T["board"] = [r for r in T["board"] if lo <= r[0] <= hi]
+        T["probes"] = {p: [r for r in v if lo <= r[0] <= hi] for p, v in T["probes"].items()}
+    for s in res["sessions"]:
+        s.pop("drops", None)               # nothing reads it; res["lost_chunks"] has the losses
+    return res
+
+
+def whole_temps(run=RUN):
+    """The run's thermometers from its first line to its last, the takedown included."""
+    return N.temps(os.path.join(run, "temps.txt"))
 
 
 def trim(res):
@@ -573,7 +643,8 @@ def hat_two(res, series, off):
         a, b = (int(v) for v in k.split("-"))
         X[k] = X[k] + (q.get(a, 0.0) - q.get(b, 0.0)) * tt ** 2
     taus = sorted({round(float(v), 1) for v in N.FC.taus_log(1.0, (t1 - t0) / 3)})
-    C = {k: dict(dev=N.devs(X[k], 10.0, taus)) for k in X}
+    PAIRWORK.update(X=X, taus=taus)
+    C = {k: dict(dev=d) for k, d in zip(X, pmap(_devs_of, X))}
     out = dict(long=dict(taus=taus, npts=len(G), t0=t0 + off, t1=t1 + off, pairs=sorted(X),
                          drift_per_day={str(r): -2 * q[r] * 1e-12 * 86400 for r in H2.FREE}),
                short=dict(taus=list(SHORT_TAUS)))
@@ -588,7 +659,7 @@ def hat_two(res, series, off):
             out["short"]["%s_%s" % (rule, kind)] = H2.hat_ci(
                 S, lambda c, kind=kind: c["dev"][kind], SHORT_TAUS, 100.0, npts, nrec, kind, REFS, rule)
     out["long"]["common"] = H2.gps_common({k: v * 1e-12 for k, v in X.items()}, 10.0, taus,
-                                          GPSDO_REFS, len(G))
+                                          GPSDO_REFS, len(G), pmap=pmap)
     res["hat2"] = out
 
 

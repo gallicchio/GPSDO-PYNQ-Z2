@@ -136,7 +136,7 @@ def rfsoc_floor(kind):
 
 
 # ---- the units -----------------------------------------------------------------------------------
-JOIN_OK = 10e3
+JOIN_OK = 10e3 if REF == 13 else 20e3      # ps, as plot_baseline.py (against the Rb) and plot_roof.py
 
 
 def long_ok(u):
@@ -197,10 +197,10 @@ def figure(kind):
             ok = np.isfinite(v)
             if not ok.any():
                 continue
-            hu += ax.plot(t[ok], v[ok], color=COLOR[u], lw=1.6, marker="o", ms=2.5, zorder=3,
+            hu += ax.plot(t, v, color=COLOR[u], lw=1.6, marker="o", ms=2.5, zorder=3,
                           label="%d  %s" % (u, NAMES[u]) + ("" if long_ok(u) else "  (to 1 s)"))
-            f = at(tb, db, t[ok])
-            bx.plot(t[ok], v[ok] / f, color=COLOR[u], lw=1.4, marker="o", ms=2.2, zorder=3)
+            f = at(tb, db, t[ok])        # a gap where the hat cannot separate the unit stays a gap
+            bx.plot(t, v / at(tb, db, t), color=COLOR[u], lw=1.4, marker="o", ms=2.2, zorder=3)
             rows.append((u, t[ok], v[ok], v[ok] / f))
         for a in (ax, bx):
             a.set_xscale("log"); a.set_yscale("log")
@@ -218,6 +218,8 @@ def figure(kind):
         bx.text(1.0e5, 0.62, "shaded: within 3x of the floor, board-limited", fontsize=7, color=MUTED,
                 ha="right", va="center")
         bx.set_xlabel("averaging time tau (s)")
+        # top to bottom as the traces: by each curve's mean log height
+        hu = sorted(hu, key=lambda h: -np.nanmean(np.log(np.asarray(h.get_ydata(), float))))
         ax.legend(handles=hu, loc="lower left" if kind == "adev" else "upper left",
                   bbox_to_anchor=(0.0, 0.04) if kind == "adev" else None, fontsize=7)
         if col == 0:

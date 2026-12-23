@@ -4,7 +4,8 @@ on the roof, each in its best setting (fig_headline_adev.png).
 
     python3 headline.py
 
-Stretch b (Dec 11-13, 60 h) is the base: the TM-4 in Static after its survey, nothing touched.  The
+Stretch e (Dec 15-20, 123 h) is the base: the longest in which nothing was changed, every unit as it
+came but the TM-4 in Static after its survey.  (Until the run was over it was stretch b, 60 h.)  The
 two LBE-1421s each come from the stretch with their better mode (SETTINGS_TESTS.md): FLL for both,
 the drone (3) from stretch c (Dec 14 in FLL) and the cart (5) from stretch d (Dec 15 in FLL).  Each
 spent one of those two days, equally warm, in FLL and the other in PLL as the control.  Against its
@@ -23,7 +24,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-os.environ["ROOF_JSON"] = "roof_b.json"                 # plot_roof's own R (and its "_b" settings)
+os.environ["ROOF_JSON"] = "roof_e.json"                 # plot_roof's own R (and its "_e" settings)
 import plot_roof as P                                    # noqa: E402
 import roof                                              # noqa: E402
 
@@ -33,8 +34,7 @@ BEST = {3: ("roof_c.json", "FLL", "c"),
 OUT = "fig_headline_adev.png"
 
 RB = P.R
-RS = {fn: roof.load(os.path.join(HERE, fn)) for fn, _, _ in BEST.values() if fn != "roof_b.json"}
-RS["roof_b.json"] = RB
+RS = {fn: roof.load(os.path.join(HERE, fn)) for fn, _, _ in BEST.values()}
 
 
 def r_of(u):
@@ -83,18 +83,16 @@ def hours(R):
 
 def relabel(ax, kind, curves, texts, colors, ranges, avoid):
     for u, (fn, mode, tag) in BEST.items():
-        R = RS[fn]
-        texts[u] = "%d  %s, %s (stretch %s, %.0f h)" % (u, P.SHORT[u], mode, tag, hours(R))
+        texts[u] = "%d  %s, %s (%.0f h)" % (u, P.SHORT[u], mode, hours(RS[fn]))
 
 
 def main():
     def span(r):
-        return P.span_text(max(r["start"], next(s for s in r["sessions"] if s["name"] == r["main_session"])["first"]),
-                           r.get("end") or r["sessions"][-1]["last"])
+        a, b = (P.when(r[k])[0] for k in ("start", "end"))
+        return "%s-%s" % (a.strftime("%b %-d"), b.strftime("%-d"))
     rc, rd = RS["roof_c.json"], RS["roof_d.json"]
     title = ("Overlapping ADEV of each unit alone (three-cornered hat), GPS-locked on the roof, each in its best "
-             "setting\nstretch b: %s, %.0f h, the TM-4 in Static\nthe LBE-1421s in FLL: the drone (3) "
-             "from stretch c, %s, and the cart (5) from stretch d, %s"
+             "setting\n%s, %.0f h; the LBE-1421s from their day in FLL: the drone (3) %s, the cart (5) %s"
              % (P.MSPAN, hours(RB), span(rc), span(rd)))
     P.fig_dev_all("adev", OUT, extra=relabel, title=title)
     print("wrote", OUT)

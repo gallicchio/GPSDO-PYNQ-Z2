@@ -118,7 +118,7 @@ def main():
         ax.set_title(("%d  %s" % (u, roof_name(u))) + ("  (changed)" if u in TEST else "  (control)"), fontsize=8.5)
         sky.grid(ax)
     axs[-1].xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=sky.PST))
-    axs[-1].set_xlabel("PST, 2026-12-10/11.  Dashed and shaded: the changes (units 1 and 7, 07:15-07:34Z).  One point per 60 s chunk.")
+    axs[-1].set_xlabel("PST, Dec 10 to 11.  Dashed and shaded: the changes (units 1 and 7, 23:15-23:34 PST).  One point a minute.")
     fig.tight_layout()
     fig.savefig(os.path.join(HERE, "fig10_nmea_check.png"), dpi=130, bbox_inches="tight")
 
@@ -133,7 +133,7 @@ def roof_name(u):
         spec = importlib.util.spec_from_file_location("cab", cf)
         cab = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cab)
-        _names.update({i: cab.BEAT_NAMES[i - 1] for i in range(1, 14)})
+        _names.update({i: roof.display_name(cab.BEAT_NAMES[i - 1]) for i in range(1, 14)})
     return _names[u]
 
 

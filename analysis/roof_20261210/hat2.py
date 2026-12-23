@@ -18,6 +18,15 @@ from unit to unit (which is what ranks them), without the part they share.
 The shared part itself is cov(u - 13, b - 10) for two GPSDOs u and b (each against a
 different free-running reference): every term but var(c) is independent.
 
+The two free-running references are not independent at long tau: both the HP and the Rb follow
+the day's temperature on the roof (Dec 15-20: r = -0.90 and -0.71 between their frequency steps
+and the board's temperature steps over 5 h).  Then cov(u - b, u - c') also holds cov(b, c'),
+which can be of either sign, and "total" and "shared" come out too high or negative.  The test
+is the pair itself: var(u - b) = var(u) + var(b) >= var(u) whatever the other reference does.  So
+where an estimate is above the unit's pair with the quieter reference, that pair is given as an
+upper bound instead (2026-12-22; before, the curves of Dec 15-20 rose to 2.4e-11 at 5 h, against
+6.9e-12 for the ZYT-Samsung's pair with the Rb).
+
 Error bars.  The hat's estimate is a sample covariance of X = u - b and Y = u - c'.  For
 Gaussian noise var(XY) = var(X) var(Y) + cov(X, Y)^2, so with edf equivalent degrees of
 freedom (Greenhall's algorithm, for the noise type at that tau)
@@ -32,6 +41,7 @@ import numpy as np
 import allantools as AT
 
 FREE = (10, 13)                                   # free-running: the HP 10811B and the Rb
+PAIR_TOL = 1.1          # an estimate this far above the pair's variance is not sampling scatter
 
 
 def edf(alpha, m, n, modified):
@@ -123,12 +133,15 @@ def hat_ci(curves, getter, taus, rate, npts, nrec, kind, refs, rule):
             e = nrec * edf(al, round(taus[j] * rate), npts, kind == "tdev")
             sd = np.sqrt((ab[j] * ac[j] + max(v, 0.0) ** 2) / e)
             who.append("%d,%d" % (b, c))
-            if v > 2 * sd:
+            pair = min(ab[j], ac[j])                        # var_u + the quieter reference's
+            covary = v > PAIR_TOL * pair                    # the references move together
+            v = min(v, pair)
+            if v > 2 * sd and not covary:
                 est.append(float(np.sqrt(v))); lo.append(float(np.sqrt(max(v - sd, 0.0))))
                 hi.append(float(np.sqrt(v + sd))); ub.append(None)
             else:
                 est.append(None); lo.append(None); hi.append(None)
-                ub.append(float(np.sqrt(min(max(v, 0.0) + 2 * sd, ab[j], ac[j]))))
+                ub.append(float(np.sqrt(pair if covary else min(max(v, 0.0) + 2 * sd, pair))))
         out[str(u)] = dict(est=est, lo=lo, hi=hi, ub=ub, refs=who)
     return out
 
@@ -157,7 +170,15 @@ def acov(xa, xb, rate, taus):
     return av, tv
 
 
-def gps_common(X, rate, taus, gpsdos, npts):
+COVWORK = {}                   # gps_common's series, for its workers (inherited by fork)
+
+
+def _acov_of(ij):
+    S, rate, taus = COVWORK["S"], COVWORK["rate"], COVWORK["taus"]
+    return acov(S[ij[0]], S[ij[1]], rate, taus)
+
+
+def gps_common(X, rate, taus, gpsdos, npts, pmap=None):
     """The part every GPSDO shares, from cov(u - 13, b - 10) over ordered pairs of GPSDOs u, b
     (X: pair key -> phase in s on one grid, with the free references' drift removed).  Returns
     per kind the mean covariance as a deviation (None where not positive), its 1-sigma band
@@ -167,16 +188,21 @@ def gps_common(X, rate, taus, gpsdos, npts):
         return X[k] if k in X else (-X["%d-%d" % (b, a)] if "%d-%d" % (b, a) in X else None)
     est = {"adev": [], "tdev": []}
     sds = {"adev": [], "tdev": []}
+    # every covariance needed, each once: a series is (unit, free reference)
+    S = {(u, r): ser(u, r) for u in gpsdos for r in (13, 10)}
+    S = {k: v for k, v in S.items() if v is not None}
+    jobs = [(k, k) for k in S] + [((u, 13), (b, 10)) for u in gpsdos for b in gpsdos
+                                  if u != b and (u, 13) in S and (b, 10) in S]
+    COVWORK.update(S=S, rate=rate, taus=taus)
+    A = dict(zip(jobs, (pmap or (lambda f, v: [f(i) for i in v]))(_acov_of, jobs)))
     for u in gpsdos:
         for b in gpsdos:
             if u == b:
                 continue
-            xu, xb = ser(u, 13), ser(b, 10)
-            if xu is None or xb is None:
+            ku, kb = (u, 13), (b, 10)
+            if (ku, kb) not in A:
                 continue
-            c_av, c_tv = acov(xu, xb, rate, taus)
-            u_av, u_tv = acov(xu, xu, rate, taus)
-            b_av, b_tv = acov(xb, xb, rate, taus)
+            (c_av, c_tv), (u_av, u_tv), (b_av, b_tv) = A[ku, kb], A[ku, ku], A[kb, kb]
             for kind, c, vu, vb in (("adev", c_av, u_av, b_av), ("tdev", c_tv, u_tv, b_tv)):
                 al = alpha_of(taus, np.sqrt(np.sqrt(np.array([np.nan if p is None or q is None else p * q
                                                               for p, q in zip(vu, vb)]))), kind)
@@ -191,10 +217,16 @@ def gps_common(X, rate, taus, gpsdos, npts):
         v = np.nanmean(np.array(est[kind]), axis=0)
         sd = np.nanmean(np.array(sds[kind]), axis=0)        # the estimates share both references
         sc = 1.0
-        res = v > 2 * sd
+        # c is in every GPSDO's pair with a free reference, so the quietest such pair bounds it
+        i = 0 if kind == "adev" else 1
+        own = np.array([[np.nan if q is None else q for q in A[k, k][i]] for k in S], float)
+        pair = np.nanmin(own, axis=0)
+        res = (v > 2 * sd) & (v <= PAIR_TOL * pair)
+        top = np.where(v > PAIR_TOL * pair, pair, np.minimum(np.maximum(v, 0) + 2 * sd, pair))
+        v = np.minimum(v, pair)
         out[kind] = dict(
             est=[float(np.sqrt(q)) * sc if r else None for q, r in zip(v, res)],
             lo=[float(np.sqrt(max(q - s, 0))) * sc if r else None for q, s, r in zip(v, sd, res)],
             hi=[float(np.sqrt(q + s)) * sc if r else None for q, s, r in zip(v, sd, res)],
-            ub=[None if r else float(np.sqrt(max(q, 0) + 2 * s)) * sc for q, s, r in zip(v, sd, res)])
+            ub=[None if r else float(np.sqrt(q)) * sc for q, r in zip(top, res)])
     return out

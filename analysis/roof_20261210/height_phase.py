@@ -219,15 +219,15 @@ def fig(out, name, s0, s1):
         a.plot(hr, h * C_NS_PER_M, color=H_COL, lw=0.9, label="height / c")
         a.axhline(0, color=GRID, lw=0.6, zorder=0)
         a.set_ylabel("ns", color=MUTED)
-        a.text(0.005, 0.97, "%s    r = %.2f at zero lag (largest |r| %.2f at %+d min); within an hour r = %.2f, "
+        a.text(0.0, 1.03, "%s    r = %.2f at zero lag (largest |r| %.2f at %+d min); within an hour r = %.2f, "
                "%+.1f ns/m" % (lab, r, br, bl, rh, sh),
-               transform=a.transAxes, va="top", fontsize=8, color=INK)
+               transform=a.transAxes, va="bottom", fontsize=8, color=INK)
         a.set_xlim(0, (utc(s1) - t0) / 3600)
         b.scatter(h, p, s=3, color=INK, alpha=0.35, lw=0)
         hh = np.linspace(h.min(), h.max(), 2)
         b.plot(hh, np.polyval(np.polyfit(h, p, 1), hh), color=PH_COL, lw=1)
         b.plot(hh, -C_NS_PER_M * (hh - h.mean()) + p.mean(), color=MUTED, lw=0.9, ls="--")
-        b.text(0.03, 0.97, "%+.1f ns/m" % slope, transform=b.transAxes, va="top", fontsize=8, color=INK)
+        b.text(0.0, 1.03, "slope %+.1f ns/m" % slope, transform=b.transAxes, va="bottom", fontsize=8, color=INK)
         b.set_ylabel("phase, ns", color=MUTED)
         for ax in (a, b):
             ax.grid(True, color=GRID, lw=0.5)
@@ -237,16 +237,16 @@ def fig(out, name, s0, s1):
     axs[-1][0].set_xlabel("hours from %s (UTC)" % s0.replace("T", " "), color=MUTED)
     axs[-1][1].set_xlabel("height, m", color=MUTED)
     f.suptitle("Phase against reported height, minute means, linear trends removed (stretch %s)" % name,
-               x=0.01, ha="left", fontsize=10, color=INK)
+               x=0.01, y=0.992, ha="left", fontsize=10, color=INK)
     a0 = axs[0][0]
     f.legend(handles=[plt.Line2D([], [], color=PH_COL, lw=1.2), plt.Line2D([], [], color=H_COL, lw=1.2),
                       plt.Line2D([], [], color=MUTED, lw=1, ls="--")],
              labels=["10 MHz phase against the ZYT-Samsung", "height / c", "-1/c (right)"],
-             loc="upper right", ncol=3, fontsize=8, frameon=False)
+             loc="upper right", bbox_to_anchor=(1.0, 0.978), ncol=3, fontsize=8, frameon=False)
     import textwrap
     f.text(0.01, 0.005, textwrap.fill(NOTE.get(name, "").replace("\n", " "), 200), fontsize=7.5, color=INK,
            va="bottom")
-    f.tight_layout(rect=(0, 0.035, 1, 0.97))
+    f.tight_layout(rect=(0, 0.035, 1, 0.965))
     f.savefig(os.path.join(HERE, "fig19_height_phase%s.png" % ("" if name == "a" else "_b")), dpi=130)
     plt.close(f)
 

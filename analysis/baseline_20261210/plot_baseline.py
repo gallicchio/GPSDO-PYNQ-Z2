@@ -69,6 +69,15 @@ SPAN = span_text(R["sessions"][0]["first"], R["sessions"][-1]["last"])
 MSPAN = span_text(MAIN["first"], MAIN["last"])
 
 
+PAPER_FIGS = {"fig1_freq_wander", "fig2_adev_all", "fig3_tdev_all", "fig5_time_error"}
+
+
+def save(fig, fn):
+    """The PNG, and as basement_*.pdf in ../paper_figs/ the ones the paper will want."""
+    stem = fn[:-4]
+    devplot.save(fig, os.path.join(HERE, fn), "basement_" + stem if stem in PAPER_FIGS else None)
+
+
 def label(u):
     return "%d  %s" % (u, NAMES[u])
 
@@ -128,7 +137,7 @@ def fig_wander():
     bad = bad_chunk_times()
     keep = lambda t: np.array([not np.any(np.abs(bad - v) < 30) for v in t], dtype=bool)
     fig = plt.figure(figsize=(17, 11.5), dpi=130)
-    gs = fig.add_gridspec(4, 5, height_ratios=[1, 1, 1, 1.05], hspace=0.62, wspace=0.22)
+    gs = fig.add_gridspec(4, 5, height_ratios=[1, 1, 1, 1.05], hspace=0.6, wspace=0.24, top=0.9, bottom=0.075)
     axs = []
     for row, (gname, us) in enumerate(GROUPS):
         for col, u in enumerate(us):
@@ -140,17 +149,14 @@ def fig_wander():
                     t, y = pair_y(r, 13)
                     k = keep(t)
                     ax.plot(when(t[k]), -(y[k] - np.median(y[k])) * 1e9, ".", ms=1.6, color=COLOR[r],
-                            label="Rb minus %d" % r)
-                ax.legend(loc="lower left", fontsize=6.5, markerscale=5)
-                ax.set_title("13  %s\nagainst the TM-4 (8) and the TF (11)" % NAMES[13], fontsize=8)
+                            rasterized=True)
+                ax.set_title("13  %s\nagainst the TM-4 (blue), the TF (orange)" % NAMES[13], fontsize=8)
             else:
                 t, y = pair_y(u, 13)
                 k = keep(t)
                 t, y = t[k], y[k]
-                m = np.median(y)
-                ax.plot(when(t), (y - m) * 1e9, ".", ms=1.8, color=COLOR[u])
-                ax.set_title("%s\nmedian %+.4g ppb vs Rb, p-p %.2g ppb" % (label(u), m * 1e9, np.ptp(y) * 1e9),
-                             fontsize=8)
+                r = devplot.freq_panel(ax, when(t), y * 1e9, COLOR[u])
+                ax.set_title(devplot.freq_title(label(u), r), fontsize=8)
                 if u == 9:
                     ax.text(0.03, 0.04, "swings not yet understood;\nits channel also chatters",
                             transform=ax.transAxes, fontsize=6.5, color=INK, ha="left", va="bottom",
@@ -160,7 +166,7 @@ def fig_wander():
             if col == 0:
                 ax.set_ylabel("%s\ny - median (ppb)" % gname, fontsize=7.5)
             ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=PST))
-            ax.xaxis.set_major_locator(mdates.HourLocator(byhour=range(0, 24, 2), tz=PST))
+            ax.xaxis.set_major_locator(mdates.HourLocator(byhour=range(0, 24, 4), tz=PST))
     axT = fig.add_subplot(gs[3, :4], sharex=axs[0])
     shade_gaps(axT)
     T = R.get("temps", {})
@@ -185,15 +191,15 @@ def fig_wander():
         axT.text(when(v12)[0], 1.01, " gateware 1.2 from here", transform=mtransforms.blended_transform_factory(
             axT.transData, axT.transAxes), fontsize=7, color=MUTED, ha="left", va="bottom")
     axT.set_title("Thermometers")
-    axT.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=PST))
-    axT.set_xlabel("2026-12-09/10, PST")
+    axT.set_xlabel("PST, Dec 9 to 10")
     grid(axT)
     fig.suptitle("Each unit's frequency against the FE-5680A Rb, one point a minute, each panel on its own scale, "
-                 "undisciplined in the basement (no GPS): %s" % SPAN, x=0.06, y=0.955, ha="left", fontsize=10.5,
+                 "undisciplined in the basement (no GPS): %s" % SPAN, x=0.125, y=0.965, ha="left", fontsize=11,
                  color=INK)
-    fig.text(0.06, 0.005, "Left out: %d minutes in which the whole recording jumped.  1 ppb = 1e-9." % len(bad),
+    fig.text(0.125, 0.018, "Each panel is about its median; triangles at an edge: minutes off its scale.  Left out: "
+             "%d minutes in which the whole recording jumped.  1 ppb = 1e-9." % len(bad),
              fontsize=7.5, color=MUTED, ha="left", va="bottom")
-    fig.savefig(os.path.join(HERE, "fig1_freq_wander.png"), bbox_inches="tight")
+    save(fig, "fig1_freq_wander.png")
     plt.close(fig)
 
 
@@ -263,8 +269,9 @@ def fig_dev(kind, fn):
         devplot.mark_1s(ax, INK, MUTED, fontsize=7, small=True)
         ax.set_title(gname)
         ax.set_xlabel("tau (s)")
-        lg = ax.legend(loc="center left" if kind == "tdev" else "upper right", fontsize=6.8,
-                       bbox_to_anchor=(0.0, 0.72) if kind == "tdev" else (1.0, 0.86))
+        where = dict(loc="center left", bbox_to_anchor=(0.0, 0.72)) if kind == "tdev" else \
+            dict(loc="lower right") if col == 0 else dict(loc="upper right", bbox_to_anchor=(1.0, 0.86))
+        lg = devplot.ordered_legend(ax, fontsize=6.8, **where)
         ax.add_artist(lg)
         if col == 0:
             devplot.style_key(ax, [], "lower left" if kind == "adev" else "lower right", INK, fontsize=6.8,
@@ -274,7 +281,7 @@ def fig_dev(kind, fn):
     fig.suptitle("%s of each unit alone (three-cornered hat), undisciplined in the basement: %s, %.1f h"
                  % (what, MSPAN, R["long"]["8-13"]["hours"]), x=0.06, y=0.99, ha="left", fontsize=10.5, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
+    save(fig, fn)
     plt.close(fig)
 
 
@@ -330,7 +337,7 @@ def fig_dev_all(kind, fn):
                  % (what, MSPAN, R["long"]["8-13"]["hours"]), loc="left", fontsize=10.5, color=INK)
     fig.tight_layout()
     labels.place(ax, curves, texts, colors, ranges=ranges, avoid=avoid)
-    fig.savefig(os.path.join(HERE, fn), bbox_inches="tight")
+    save(fig, fn)
     plt.close(fig)
 
 
@@ -364,59 +371,57 @@ def fig_psd():
         grid(ax); ax.grid(True, which="minor", color=GRID, lw=0.3)
         ax.set_title(gname)
         ax.set_xlabel("Fourier frequency f (Hz)")
-        ax.legend(loc="upper right", fontsize=7, bbox_to_anchor=(1.0, 0.83))
+        devplot.ordered_legend(ax, 0, loc="upper right", fontsize=7, bbox_to_anchor=(1.0, 0.83))
     axs[0].set_ylabel("S_y(f), fractional frequency PSD (1/Hz)\n"
                       "at 10 MHz, S_phi(f) = (2 pi 10^7)^2 S_y(f) / (2 pi f)^2", fontsize=8.5)
     fig.suptitle("The spectrum of each unit's frequency wander, alone (three-cornered hat), linear drift removed, "
                  "undisciplined in the basement: %s" % MSPAN, x=0.06, y=0.99, ha="left", fontsize=10.5, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(os.path.join(HERE, "fig4_psd.png"), bbox_inches="tight")
+    save(fig, "fig4_psd.png")
     plt.close(fig)
 
 
 # ---------------------------------------------------------------------------
 def fig_time_error():
-    fig, axs = plt.subplots(1, 3, figsize=(15, 5.2), dpi=130)
+    fig, axs = plt.subplots(1, 3, figsize=(15, 6.0), dpi=130)
     for col, (gname, us) in enumerate(GROUPS):
         ax = axs[col]
+        rows = []
         for u in us:
-            if u == 13:
-                k, s = "8-13", -1.0
-                lab = "13 Rb minus 8 TM-4"
-            else:
-                k, s, lab = "%d-13" % u, 1.0, label(u)
-            c = R["long"].get(k)
-            if not c or not long_ok(u):
-                continue
-            ax.plot(when(c["t10"]), s * np.array(c["x10_resid_ps"]) / 1e3, color=COLOR[u], lw=1.0,
-                    label="%s  (rms %.2g ns)" % (lab, np.std(c["x10_resid_ps"]) / 1e3))
+            c = R["long"].get("%d-13" % u)
+            if u != 13 and c and long_ok(u):             # the Rb itself is the zero line
+                rows.append((u, np.array(c["x10_resid_ps"]) / 1e3, c["t10"]))
+        big = max((np.abs(x).max() for _, x, _ in rows), default=0) > 3000        # this panel in us
+        sc, unit = (1e-3, "\u00b5s") if big else (1.0, "ns")
+        rows.sort(key=lambda q: -q[1][-len(q[1]) // 20:].mean())   # the traces' order at the right end
+        for u, x, t in rows:
+            ax.plot(when(t), sc * x, color=COLOR[u], lw=1.0, label="%s: rms %s %s" % (label(u), devplot.num(sc * np.std(x)), unit))
+        ax.axhline(0, color=MUTED, lw=0.7, zorder=1)
         grid(ax)
         shade_visits(ax)
         ax.set_title(gname)
+        ax.set_ylabel("time error against the Rb (%s)%s" % (
+            unit, "\n1 ns is 108 deg at 300 MHz, 540 deg at 1.5 GHz" if col == 0 else ""), fontsize=8.5)
+        ax.xaxis.set_major_locator(mdates.HourLocator(byhour=range(0, 24, 2), tz=PST))
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=PST))
         ax.set_xlabel("PST")
         hh, ll = ax.get_legend_handles_labels()
         if col == 0:
-            hh.append(Patch(color=VISITC)); ll.append("someone at the bench")
-            ax.text(0.03, 0.03, "the drone candidates follow\nthe room's warming", transform=ax.transAxes,
-                    fontsize=6.8, color=INK, ha="left", va="bottom",
-                    bbox=dict(boxstyle="round,pad=0.3", fc="#fcfcfb", ec="#d9d9d4", lw=0.7))
-        ax.legend(hh, ll, loc="upper left", fontsize=6.5)
-    axs[0].set_ylabel("time error against the Rb, offset + drift removed (ns)\n"
-                      "1 ns = 108 deg at 300 MHz, 540 deg at 1.5 GHz", fontsize=8.5)
+            hh.append(Patch(color=VISITC)); ll.append("someone at the bench: the room warmed, and these followed it")
+        ax.legend(hh, ll, loc="upper left", fontsize=7.5, bbox_to_anchor=(-0.01, -0.13), borderaxespad=0)
     fig.suptitle("Each unit's time error against the Rb, mean frequency and linear drift fitted out, 10 s means, "
-                 "undisciplined in the basement: %s" % MSPAN, x=0.06, y=0.99, ha="left", fontsize=10.5, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(os.path.join(HERE, "fig5_time_error.png"), bbox_inches="tight")
+                 "undisciplined in the basement: %s" % MSPAN, x=0.01, y=0.985, ha="left", fontsize=11, color=INK)
+    fig.subplots_adjust(left=0.05, right=0.99, top=0.89, bottom=0.27, wspace=0.17)
+    save(fig, "fig5_time_error.png")
     plt.close(fig)
 
 
 if __name__ == "__main__":
-    fig_wander()
-    fig_dev("adev", "fig2_adev.png")
-    fig_dev("tdev", "fig3_tdev.png")
-    fig_dev_all("adev", "fig2_adev_all.png")
-    fig_dev_all("tdev", "fig3_tdev_all.png")
-    fig_psd()
-    fig_time_error()
+    import multiprocessing
+    with multiprocessing.get_context("fork").Pool(7) as pool:        # one worker a figure
+        for r in [pool.apply_async(f, a) for f, a in (
+                (fig_wander, ()), (fig_dev, ("adev", "fig2_adev.png")), (fig_dev, ("tdev", "fig3_tdev.png")),
+                (fig_dev_all, ("adev", "fig2_adev_all.png")), (fig_dev_all, ("tdev", "fig3_tdev_all.png")),
+                (fig_psd, ()), (fig_time_error, ()))]:
+            r.get()
     print("wrote fig1-fig5")

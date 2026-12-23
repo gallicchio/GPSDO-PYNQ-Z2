@@ -34,28 +34,28 @@ network. Add new quirks the day they are found, and correct an entry when it tur
 - *Chatter* is extra edges: a slow or noisy input crosses the squarer's threshold more than
   once per beat.
 
-Status: the roof run up to 2026-12-14 13:58Z (05:58 PST Dec 14), 5191 chunks, and the basement
-baseline (2026-12-10, 816 chunks).
+Status: the complete roof run, 2026-12-10 22:36Z to 2026-12-21 07:30Z (14,793 chunks), and the basement
+baseline (2026-12-10, 816 chunks). Counts inside an entry are as of the date it gives.
 
 ## Summary
 
 | Unit | Quirk | Confidence | For the analysis |
 |---|---|---|---|
-| 1 TM4313 | turns its PPS off for 1.5-2 min at each loop jump of 20-50 ppb, with its GPS fix kept; twelve jumps by Dec 20 06:00 PST, in clusters (three within 63 min, three within 12 h, two within 52 min), the eighth and the eleventh in daylight; after each its 10 MHz came back 9-12 cycles (0.9-1.2 µs) late, about 13.4 µs in all, while its PPS did not move (after the eighth and ninth it wandered ±0.3 µs for 10-15 min) | measured | mark each ~5 min window; its 10 MHz time error has steps |
-| 2, 4 PLL-GPSDO boards | a 5 MHz component in every chunk; -25 and -52 ppb/°C free-running | measured | none (it shows at short tau only) |
-| 3, 5 LBE-1421 | GGA stamped at x.90 s; +20-24 ppb/°C; the cart unit is 10x noisier minute to minute at 30 °C than at 17 °C, the drone unit not; the drone unit drops two PPS pulses now and then, once with a 27 ns step of its 10 MHz phase a minute before | measured | none: a 27 ns step is not a cycle slip (the join check allows 20 ns) |
-| 6 Amazon | PPS pulses missing (1 %) or 100-300 ms off; frequency jumps of ±5-20 ppb a minute; never pulls its time error back | measured | not trustworthy beyond a few minutes; no PPS-based time error |
-| 7 BG7TBL green+silver | -7e-11 offset (the known pre-2020 bug); walks off ~250 ns/h, never pulled back; u-blox 7 sawtooth and hanging bridges | measured | report as found; the bridges do not reach its 10 MHz |
-| 8 TM-4 | at power-on its PPS is 284 ms off the second for ~5 min; Dynamic mode (as it came) is 5-8x noisier than Static; 3.1 ps extra jitter per transition on its channel; in Static, 2-8x noisier at 20 s by day (09:00-18:00 PST) than at night | measured | segment at its 06:52Z Dec 11 change to Auto Survey; storage rule |
-| 9 PLL-GPSDO black box | resets itself in daylight on the roof (29 times Dec 10-11, ~10 more on Dec 12, 9 on Dec 13, then every day in episodes from about 09:15 to 16:40 PST; never at night); with no GPS, its frequency sweeps 1.6 ppm with a 27 min period | measured | drop each reset and the 30 min after; drop its basement data |
-| 10 HP 10811B | ~2.4-2.8 edges per beat on its channel; still settling after power-on | measured | needs its own deglitch; remove its drift |
+| 1 TM4313 | turns its PPS off for 1.5-2 min at each loop jump of 20-50 ppb, with its GPS fix kept; twelve jumps in the ten days, in clusters (three within 63 min, three within 12 h, two within 52 min), the eighth and the eleventh in daylight; after each its 10 MHz came back 9-12 cycles (0.9-1.2 µs) late, about 13.4 µs in all, while its PPS did not move (after the eighth and ninth it wandered ±0.3 µs for 10-15 min) | measured | mark each ~5 min window; its 10 MHz time error has steps |
+| 2, 4 PLL-GPSDO boards | a 5 MHz component in every chunk; -25 and -52 ppb/°C free-running; without GPS unit 2 runs off by hundreds of ppb after ~10 min | measured | none (it shows at short tau only) |
+| 3, 5 LBE-1421 | GGA stamped at x.90 s; +20-24 ppb/°C; the cart unit is 10x noisier minute to minute at 30 °C than at 17 °C, the drone unit not; the drone unit drops two PPS pulses now and then, twice with a step of its 10 MHz phase (-27 and +40 ns); without GPS both are 2-4 µs out after 5 min | measured | none: a 27 ns step is not a cycle slip (the join check allows 20 ns) |
+| 6 Amazon | PPS pulses missing (0.4 %) or 100-300 ms off; frequency jumps of ±5-20 ppb a minute; never pulls its time error back; a hundred times steadier with its antenna unplugged | measured | not trustworthy beyond a few minutes; no PPS-based time error |
+| 7 BG7TBL green+silver | -7e-11 to -9e-11 offset (the known pre-2020 bug); walks off 250-330 ns/h, never pulled back; u-blox 7 sawtooth and hanging bridges | measured | report as found; the bridges do not reach its 10 MHz |
+| 8 TM-4 | at power-on its PPS is 284 ms off the second for ~5 min; Dynamic mode (as it came) is 2-9x noisier than Static from 1 s up; 3.1 ps extra jitter per transition on its channel; in Static, 2-8x noisier at 20 s by day (09:00-18:00 PST) than at night | measured | segment at its 06:52Z Dec 11 change to Auto Survey; storage rule |
+| 9 PLL-GPSDO black box | resets itself in daylight on the roof (about 300 times in the run, every day, all between 09:13 and 16:20 PST; never at night); with no GPS, its frequency sweeps 1.6 ppm with a 27 min period | measured | drop each reset and the 30 min after; drop its basement data |
+| 10 HP 10811B | ~2.4-2.8 edges per beat on its channel; settling for its first three days on the roof (+3 ppb/day at first), then following the day's temperature | measured | needs its own deglitch; remove its drift |
 | 11 TF-GNSSDO-10 | none in the scan; its receiver navigates, and its 10 MHz follows its reported height at about -1/c | measured | the time-error reference; see "Height into time" |
 | 12 ZYT-Samsung | 2.6 ps extra jitter per transition on its channel (fig. 14), gone by 1 s; two garbled serial answers (` O` and `NON` for `NONE`, 07:23Z Dec 18 and 05:09Z Dec 19), false hardware alarms | measured | the frequency reference |
 | 13 FE-5680A Rb | 5-10 % extra edges, more when cold | measured | its own deglitch |
 | 1, 3, 11 (and 5, 7) | height into time: units whose receivers navigate (position not held) move their 10 MHz by about -1/c (-3.3 ns/m) with their reported height, within an hour; the LBE cart's position is filtered 4x harder than the drone's | measured | the hat's GPS-correlated part includes this; hold position where the unit allows |
 | LB Mini (no channel) | standard u-blox M8, no timing mode, 97.6 kHz timepulse; its USB read hung once | measured | |
-| Recorder | FIFO overflows in 26 roof chunks to 23:45 PST Dec 19 (362, 1019, 1029, 2160, 5281, 6672, 7018, 7563, 8016, 8028, 8073, 8373, 9300, 10049, 10820, 11132, 11207, 11540, 11603, 11727, 11800, 12090, 12617, 12815, 12996, 13381), seven of them in 24 h; every one a stall of 1.8-17 s at a chunk boundary; the SD card's write stalls: caught at the boundary of 11800, 12090, 12617, 12815, 12996 and 13381 (TRIM last run Dec 14), in the recorder's own end-of-chunk work, which takes 0.53-0.61 s of the FIFO's 1.7 s at every boundary; not swap, not bell's sync, not the roofwatch poll | measured | drop those chunks; a fix in the recorder waits for Jason |
-| Temperatures | the I2C controller hangs; a watchdog now restarts the loop within ~2 min, 14 times in 4.5 days | measured | gaps of 2-15 min in temps.txt |
+| Recorder | FIFO overflows in 26 of the 14,793 roof chunks, the last at 23:45 PST Dec 19 (362, 1019, 1029, 2160, 5281, 6672, 7018, 7563, 8016, 8028, 8073, 8373, 9300, 10049, 10820, 11132, 11207, 11540, 11603, 11727, 11800, 12090, 12617, 12815, 12996, 13381), seven of them in 24 h; every one a stall of 1.8-17 s at a chunk boundary; the SD card's write stalls: caught at the boundary of 11800, 12090, 12617, 12815, 12996 and 13381 in the recorder's own end-of-chunk work, which takes 0.53-0.61 s of the FIFO's 1.7 s at every boundary; not swap, not bell's sync, not the roofwatch poll | measured | drop those chunks; a fix in the recorder waits for Jason |
+| Temperatures | the I2C controller hangs; a watchdog restarts the loop within ~2 min, 25 times from Dec 12 to Dec 20 | measured | gaps of 2-15 min in temps.txt |
 | Network | the roof WiFi drops every ~8 h 5 min for ~6 min | measured | none: recording is local |
 | PYNQ clock | ran an hour slow at boot until NTP stepped it | measured | serial lines before 22:37:06Z Dec 10 are ~1 h late |
 | Squarer | with no input it oscillates briefly (~150 kHz) | measured | an absent input adds edges as well as removing them |
@@ -65,8 +65,8 @@ baseline (2026-12-10, 816 chunks).
 ### 1 TM4313
 
 **PPS off at each loop jump.**
-- **What:** at each of its large frequency jumps the TM4313 switches its PPS off for about
-  1.5-2 min. Its receiver keeps its fix the whole time: NMEA quality 1, 14-16 satellites,
+- **What:** at each of its large frequency jumps (twelve in the ten days on the roof) the TM4313 switches its
+  PPS off for about 1.5-2 min. Its receiver keeps its fix the whole time: NMEA quality 1, 14-16 satellites,
   position steady, sentences on time.
   - Its 10 MHz keeps running. It moves 20-50 ppb, about 3 µs of phase out and back, and settles
     within ±0.1 ppb in ~5 min.
@@ -111,9 +111,11 @@ baseline (2026-12-10, 816 chunks).
     and 37 pulses; roofwatch: +12.2 ppb against the TF by the 00:02Z chunk. Its 10 MHz slewed at about
     65 ppb to -3.4 µs behind where it was by 00:01:24Z, came back, and settled by ~00:20Z: -1.20 µs,
     12 cycles, against both the ZYT-Samsung and the TF (10 s means: -2160 ns at 23:58-00:00:14Z; -3362
-    ns at 00:20-00:40Z). Cut out of fig. 5 for stretch e. The NMEA around it is not yet checked.
+    ns at 00:20-00:40Z). Cut out of fig. 5 for stretch e. Before it, three NMEA
+    stalls of 2.1-3.6 s at 23:59:20-23:59:28Z and one of 1.5 s at 00:00:11Z; fix kept (quality 1, 13-15 satellites).
   - Dec 19: about 14:15Z (06:15 PST), 62 h after the eleventh, before sunrise. Chunks 12340-12342 lost
-    3, 60 and 54 pulses between them; roofwatch: its fix kept. -1.20 µs, 12 cycles, against the TF and
+    3, 60 and 54 pulses between them, after two NMEA stalls of 2.0-2.1 s at 14:15:26 and 14:15:33Z; fix kept
+    (quality 1, 13-16 satellites). -1.20 µs, 12 cycles, against the TF and
     -1.21 µs against the ZYT-Samsung (4-min means of the 1 s phase: +38 ns at 14:12Z; -1160 to -1174 ns
     at 14:30-15:15Z), while the ZYT-Samsung held within 10 ns of the TF. Its slew was still under way at
     the starts of chunks 12341 and 12342, so the join into 12341 misses the line by 33 ns (100 ms means;
@@ -147,7 +149,8 @@ baseline (2026-12-10, 816 chunks).
   its count is uncertain by one cycle), steady to 12:20Z. Its PPS stayed at -0.1 µs from the
   ZYT-Samsung's in every chunk (`unit_events.json`). With Dec 12's, its 10 MHz has slipped about 4.3 µs
   against its own PPS in four jumps, about 7.9 µs in the seven to Dec 14 13:50Z (the last three
-  from chunk means, about 1.1-1.2 µs each), about 8.9 µs with Dec 15's, and about 11.0 µs in the ten to Dec 16 09:29Z.
+  from chunk means, about 1.1-1.2 µs each), about 8.9 µs with Dec 15's, about 11.0 µs in the ten to Dec 16 09:29Z, and
+  about 13.4 µs in all twelve.
 - **At power-on:** no PPS for the first ~2 min (chunks 0-1), until its first fix.
 - **Evidence:** `unit_events.txt`; `roof_b.json` (`long["1-11"]`, 10 s phase) and
   `fig5_time_error_b.png`; for Dec 15, chunks 6826-6869 (1 s means joined as in `tm4313_cycles.py`)
@@ -159,8 +162,8 @@ baseline (2026-12-10, 816 chunks).
 - **For the analysis:**
   - Mark ~5 min around each jump. They are the unit's real behaviour, so keep them in the
     as-a-user-sees-it statistics, and also give the statistics without them.
-  - [`PAPER_PLAN.md`](PAPER_PLAN.md) 7.2 item 5 is to log its loop through the MCU jumpers on
-    the last day.
+  - [`PAPER_PLAN.md`](PAPER_PLAN.md) 7.2 item 5, logging its loop through the MCU jumpers on the last day, was
+    not done: the run ended early. It can be done on the bench.
 
 ### 2 and 4 PLL-GPSDO boards (BG7TBL, tape and no tape)
 
@@ -192,6 +195,16 @@ baseline (2026-12-10, 816 chunks).
 - **Evidence:** README, roof section.
 - **Confidence:** measured.
 
+**Without GPS, unit 2 lets go of its frequency; unit 4 did not notice (the takedown, Dec 20).**
+- **What:** with the antennas unplugged at 21:57 PST Dec 20 (05:57Z Dec 21), unit 2 held to 1 µs for
+  10 minutes, was 37 µs behind after 25, then ran 210-410 ppb fast to +1.25 ms after 88. In the basement, free-running, it
+  was +737 ppb. Unit 4, the same model, kept the same minute-to-minute scatter (0.16 ppb, 0.18 before) and
+  stayed within 0.24 µs, as if it still had GPS.
+- **Evidence:** `analysis/roof_20261210/holdover.txt`, fig. 21.
+- **Confidence:** unit 2 measured. Unit 4: that its antenna was still connected is a guess; the board has no
+  serial log to tell.
+- **For the analysis:** unit 4's row is not a holdover result.
+
 ### 3 and 5 LBE-1421 (drone and cart)
 
 **GGA at x.90 s.**
@@ -208,7 +221,7 @@ baseline (2026-12-10, 816 chunks).
 - **Confidence:** measured.
 
 **The drone unit's PPS hiccups, and a phase step.**
-- **What:** seven times so far its PPS has missed pulses or put one off the second:
+- **What:** seven times in the run its PPS missed pulses or put one off the second:
   - Dec 11 at 11:28Z (03:28 PST, chunk 760): a spurious pulse 0.16 s after a good one, then the
     next two missing.
   - Dec 12 at 09:59:18Z and 09:59:19Z (01:59 PST, chunk 2098): the last two pulses of the chunk
@@ -221,12 +234,14 @@ baseline (2026-12-10, 816 chunks).
     means). That is the size of its usual wander in PLL, if faster, and neither stayed, unlike Dec 12's
     step. Stretch e (all units as they came, the drone in PLL).
   - Dec 20 at about 03:58Z (19:58 PST Dec 19, chunk 13155): two missing and one pulse 0.14 s off; and
-    about 10:12Z (02:12 PST, chunk 13526), one pulse 0.35 s off (`unit_events.txt`). Not yet checked for
-    a phase step.
+    about 10:12Z (02:12 PST, chunk 13526), one pulse 0.35 s off (`unit_events.txt`). The first came with a phase
+    step: +40 ns against both the TF and the ZYT-Samsung in 30 s, at 03:57:30-03:58:00Z, and it stayed (a median of
+    +36 to +40 ns over the next half hour). The second did not: +11 ns, within its usual wander.
 - **The phase step:** a minute before the 09:59Z hiccup, from 09:58:20Z, its 10 MHz phase
   against the TF stepped by about -27 ns in 20-30 s and stayed there (10 s means: 42, 34, 16,
   14 ns). Its PPS, read at 100 ns resolution, shows nothing. Most likely the receiver lost
-  and regained its timing solution and the loop slewed. The other two hiccups show no step.
+  and regained its timing solution and the loop slewed. The other two hiccups up to
+  then show no step; Dec 20's first one does (+40 ns, above).
 - **For the analysis:** the step crosses the join of chunks 2097 and 2098 (misfit 14.6 ns).
   The long-tau check took joins over 10 ns as possible 100 ns cycle slips and cut the unit off
   at 1 s. A 14.6 ns misfit cannot hide a whole cycle, so the check now allows 20 ns
@@ -235,6 +250,12 @@ baseline (2026-12-10, 816 chunks).
   (`long["3-11"]`, 10 s phase).
 - **Confidence:** measured.
 - **The cart unit:** no episodes.
+
+**Without GPS they are µs out within minutes.**
+- **What:** with the antennas unplugged (21:57 PST Dec 20), the drone unit was 2.2 µs behind after 5 minutes and 58 µs
+  ahead after 88, the cart unit 4.1 µs ahead after 5 and 199 µs behind after 88: up to +39 and -74 ppb.
+- **Evidence:** `holdover.txt`, fig. 21. One evening, the board at 12-15 °C.
+- **Confidence:** measured.
 
 **Time walk.**
 - **What:** the cart unit fell to -800 ns at 00:40Z Dec 11 (16:40 PST Dec 10), then climbed back.
@@ -293,38 +314,48 @@ baseline (2026-12-10, 816 chunks).
   - in PLL: the drone 1.2-1.4e-10, the cart 4.5-6.1e-11.
   - So the drone's PLL loop is what makes it the noisier unit at short tau, on the roof and in the
     RFSoC test.
-- **From 100 s up, PLL does better:**
-  - the drone over its whole FLL day, by up to 1.5 times from 130 to 1000 s;
-  - the cart at night: 4.2e-11 to 1.1e-10 at 100 s in FLL, against 1.7-8.0e-11 in PLL.
+- **From 100 s up, the two modes differ by less than the weather does.** The drone's FLL day is up to 1.5 times worse
+  than stretch b's PLL from 130 to 1000 s, but against its own PLL day after, as warm, by at most 1.17 times
+  (`SETTINGS_TESTS.md`). At night the cart is 2.8e-11 to 1.1e-10 at 100 s in FLL, against 1.7-8.0e-11 in PLL.
   - In FLL the drone's phase wandered 432-695 ns in 13 h windows against the ZYT-Samsung, against
     159-366 ns in PLL.
 - **Within a second (PEACC's test, sd of 200 ms means less each second's mean, against the ZYT-Samsung):**
   - the drone 42.7 ps in FLL against 60 ps in PLL;
-  - the cart 43.1 ps in FLL (night only so far) against 82-108 ps in PLL (whole days).
+  - the cart 83 ps over its whole FLL day (43 ps in that night alone) against 72-108 ps in PLL (whole days). By
+    day, when it is warm, most of the gain is lost.
 - **Evidence:** `lbe_fll.txt`; `peacc_test.txt`, `peacc_test_c.txt`, `peacc_test_d.txt`;
   [`SETTINGS_TESTS.md`](analysis/roof_20261210/SETTINGS_TESTS.md) (the rows of 2026-12-14 to 16).
-- **Confidence:** measured. The cart's FLL daytime numbers come with the Dec 16 refresh (stretch d final).
+- **Confidence:** measured.
 
 ### 6 Amazon (knob and screen)
 
 **PPS misses and displaced pulses.**
 - **What:**
-  - 1507 of 152,286 pulses are missing (1.0 %).
-  - In 428 chunks a pulse comes 100 ms off the second, sometimes 200-300 ms: intervals of 0.9
+  - Over the whole run (to 20:00 PST Dec 20), about 3,900 of 883,120 pulses are missing (0.44 %; 1.3 % on the first
+    evening, 0.1-0.7 % a day after).
+  - In 1382 chunks (9 %) a pulse comes 100 ms off the second, sometimes 200-300 ms: intervals of 0.9
     and 1.1 s, or 1.9 s.
-  - In 68 chunks the pulse steps by 1-2 µs.
-- **Pattern:** the misses come in its erratic stretches. The worst hours were 17:00-20:00 PST
-  on both evenings and 00:00-03:00 PST on Dec 12.
+  - In 264 chunks the pulse steps by 1.0-2.6 µs.
+- **Pattern:** the misses come in its erratic stretches. In the first two days the worst hours were 17:00-20:00 PST
+  on both evenings and 00:00-03:00 PST on Dec 12. Dec 13 was its best day (0.08 % missing).
 - **Guess:** the 100 ms steps suggest its microcontroller makes the PPS on a 100 ms grid, not
   passing the receiver's pulse straight through.
 
 **Frequency jumps.**
 - **What:** it jumps ±5-20 ppb from minute to minute. It was locked within ±0.5 ppb 23:07-00:00Z
-  Dec 10, then was erratic from about the time of the 00:00-00:08Z visit to unit 9.
+  Dec 10, then was erratic from about the time of the 00:00-00:08Z visit to unit 9 to the end of the run: the sd of its
+  one-minute frequency was 1.0-3.1 ppb every day.
 - **Time error:** against the TF it reached -11 µs at 03:43Z Dec 11 and was never pulled back.
 
+**Steadier without GPS.**
+- **What:** with its antenna unplugged (21:57 PST Dec 20) its frequency scattered 0.004 ppb from minute to
+  minute, against 0.39 ppb in the hour before, and its time ran off by only 0.84 µs in 88 minutes. So its jumps come
+  from how it steers to GPS, not from its oscillator.
+- **Evidence:** `holdover.txt`, fig. 21. One evening.
+- **Confidence:** measured; the cause inferred.
+
 **Evidence:**
-- `unit_events.txt` (163 episodes);
+- `unit_events.txt` (643 episodes);
 - the notes for 04:00:03Z, 05:38:27Z and 05:44:25Z Dec 11;
 - README: a 1.4 µs phase step at 05:52 PST Dec 11.
 
@@ -343,10 +374,11 @@ baseline (2026-12-10, 816 chunks).
 
 **Frequency offset and phase walk.**
 - **What:**
-  - It sits -7e-11 off frequency against the TF (-0.075 ppb). This is the documented
+  - It sits -7e-11 off frequency against the TF on the first night, and -8.4e-11 to -9.4e-11 in the later
+    stretches. This is the documented
     pre-2020 frequency-lock bug (`ackermann2022bg7tbl`, `miles2015gpscomp`).
-  - Its loop holds frequency, not phase: it walks off steadily, -1.9 µs in 7 h, about 250 ns
-    an hour, and is never pulled back.
+  - Its loop holds frequency, not phase: it walks off steadily, about 250 ns an hour on the first night and
+    330 ns an hour over Dec 15-20 (40.7 µs in 123 h), and is never pulled back.
 - **Evidence:** README, roof; [`PAPER_PLAN.md`](PAPER_PLAN.md) 7.3.
 - **Confidence:** measured.
 
@@ -355,20 +387,20 @@ baseline (2026-12-10, 816 chunks).
   - It is a u-blox 7. It gives no pulse without a fix.
   - Its pulse has the u-blox sawtooth: qErr spans 20.88 ns, one 48 MHz tick.
   - The receiver's crystal runs +1.9 ppm.
-  - The sawtooth period is median 6 s. It hangs ("hanging bridges") for up to 4167 s, at 08:07Z
-    Dec 11, and is over 60 s in 16 of 342 minutes.
+  - The sawtooth period is 4 s at the median. It hangs ("hanging bridges") for up to 20,833 s (5.8 h), at 17:25Z
+    Dec 13, and is over 60 s in 497 of 14,186 minutes.
 - **The 10 MHz:** the bridges do not show in it. Its phase residual is 6.4 ns rms, against the
   qErr minute means' 0.7 ns, with correlation -0.01.
-- **Two UBX frames failed their checksum, the first since Dec 11, both in the PYNQ's SD card stalls:**
+- **Five UBX frames failed their checksum in the whole run. The first two were in the PYNQ's SD card stalls:**
   one in the hour from 06:00Z Dec 19 and one from 12:00Z. The logged frames stop for 10.95 s after
   06:16:38.2Z and for 11.3 s after 12:21:06.2Z, the card's two worst stalls (writes done at 06:16:50.8Z
   after 1,797 s of waiting in all, and at 12:21:19.0Z after 1,469 s; `~/sdlat.log`). The serial logger
   was held up writing to the card, and bytes it did not read in time were lost. Not the receiver
   (Recorder, "the SD card").
   Two more by 06:00 PST Dec 20 (four in all): one in the hour from 04:00Z Dec 20 (20:00 PST Dec 19) and
-  one from 07:00Z, the hour of overflow 26's card stall (07:45:21Z). The first is not yet matched to a stall.
-  One more by the end of the run (five in all): in the hour from 15:00Z Dec 20 (07:00 PST), not yet
-  matched to a stall.
+  one from 07:00Z, the hour of overflow 26's card stall (07:45:21Z). The first was not matched to a stall.
+  The fifth and last was in the hour from 15:00Z Dec 20 (07:00 PST), not matched to a stall either. (The log of stalls,
+  `sdlat.log`, is on the PYNQ's card.)
 - **Evidence:** [`analysis/roof_20261210/bg7_ubx.txt`](analysis/roof_20261210/bg7_ubx.txt).
 - **Confidence:** measured.
 
@@ -388,7 +420,8 @@ baseline (2026-12-10, 816 chunks).
 
 **Dynamic against Static.**
 - **What:** as it came, it was in Dynamic mode (`#57,0`), fixing its position every second, and
-  was 5-8 times noisier at every tau than in Static (2.0e-10 at 1 s, against 4.3e-11).
+  was 2-7 times noisier from 1 s up than in Static in stretch b, and 4-9 times noisier than over Dec 15-20 (at 1 s:
+  2.0e-10, against 7.2e-11 and 4.7e-11). At 10 ms the two modes are alike.
 - **The change:** Auto Survey was started with `#07,3` at 06:52:57Z Dec 11. It went to Static
   (`#57,1`) by itself at 09:39Z.
 - **Evidence:** README, roof sections; the notes for 06:53:35Z and 09:39:39Z.
@@ -431,7 +464,10 @@ baseline (2026-12-10, 816 chunks).
     the squarer (see the system section);
   - at the same moment its PPS, on a separate cable, loses ~5 pulses and comes back off time;
   - its 10 MHz then wanders up to ~1 ppm for 10-30 min while it re-locks.
-- **How many:** 29 resets, from 23:15Z Dec 10 (15:15 PST) to 23:23Z Dec 11 (15:23 PST).
+- **How many:** 298 in the run, by the rule below (a 10 MHz absent for more than 0.5 s, gaps within 3 min taken as
+  one reset, the recorder's own stalls left out): 4, 21, 12, 10, 39, 41, 41, 27, 49, 40 and 14 on Dec 10 to 20 (PST days).
+  All between 09:13 and 16:20 PST. **None at night, in ten nights.** The first days in detail, as counted then:
+  29 resets by eye from 23:15Z Dec 10 (15:15 PST) to 23:23Z Dec 11 (15:23 PST).
   - The episodes run Dec 10 15:15-16:30 PST and Dec 11 09:51-15:53 PST: all in daylight.
   - **Dec 12: about 10 more,** 09:40-14:59 PST (17:40-22:59Z), in three episodes: 09:40-10:38,
     12:08-12:33 and 13:47-15:22 PST. Counted as chunks whose 10 MHz is absent for more than
@@ -440,8 +476,7 @@ baseline (2026-12-10, 816 chunks).
   - **Dec 13: 9 more** by the same rule, 10:14-15:05 PST (18:14-23:05Z), in three episodes:
     10:14-10:57, 12:32-12:58 and 14:31-15:35 PST. None at night: in stretch c (16:02-05:58 PST)
     it is 5.5e-12 at 1 s and 9.0e-12 at 10 s, among the quietest.
-  - **Dec 14-20, every day, in three to six episodes a day** (`unit_events.txt`, not counted reset by
-    reset): Dec 14 09:13-16:39 PST, Dec 15 09:47-16:27 PST, Dec 16 09:27-16:28 PST, Dec 17 10:51-16:32
+  - **Dec 14-20, every day, in three to six episodes a day** (`unit_events.txt`): Dec 14 09:13-16:39 PST, Dec 15 09:47-16:27 PST, Dec 16 09:27-16:28 PST, Dec 17 10:51-16:32
     PST (three episodes, the longest 10:51-14:20), Dec 18 09:28-16:49 PST (six, the longest 10:47-15:33),
     Dec 19 09:21-16:48 PST (three, the longest 10:20-15:53), Dec 20 09:55-16:17 PST (three, the longest
     10:59-14:22, by roofwatch), the last day of the run.
@@ -456,7 +491,7 @@ baseline (2026-12-10, 816 chunks).
   00:07Z Dec 11 did not stop it.
 - **Evidence:** `unit_events.txt`; the 2026-12-12T00:30:00Z note;
   `gateware/board/roofwatch/README.md`.
-- **Confidence:** measured. The daylight link rests on two days.
+- **Confidence:** measured. The daylight link rests on all eleven days of the run.
 
 **At power-on.**
 - **What:** chatter of 1900 falling to 0 short intervals a chunk over its first 7 min, while its
@@ -474,6 +509,14 @@ baseline (2026-12-10, 816 chunks).
 - **Evidence:** [`analysis/baseline_20261210/unit_events.txt`](analysis/baseline_20261210/unit_events.txt)
   and its json (`beat.9.y_ppb`).
 - **Confidence:** measured.
+
+**No sign of losing GPS at the takedown.**
+- **What:** after the antennas were unplugged (21:57 PST Dec 20) it stayed within about 50 ns for 88 minutes, and did
+  not start the sweep it shows with no GPS. Its minute-to-minute scatter was 0.047 ppb, against 0.012 in the hour before.
+- **Guess:** its antenna was missed in the dark and stayed connected.
+- **Evidence:** `holdover.txt`, fig. 21.
+- **Confidence:** measured; the reason is a guess.
+- **For the analysis:** its row is not a holdover result.
 
 **For the analysis:**
 - Drop each reset chunk and the 30 min after it, or use only its night-time data.
@@ -494,29 +537,36 @@ baseline (2026-12-10, 816 chunks).
   `unit_events.py` is meaningless.
 
 **Settling.**
-- **What:** it is still settling after being powered on for the roof: 3.5 ppb/day in the
-  basement, faster in roof stretch a.
+- **What:** it settled for its first three days after being powered on for the roof: +3.0 ppb/day over the first night
+  (stretch a), +0.49 ppb/day over Dec 11-13 (b), then within ±0.1 ppb/day (c, d and e). (3.5 ppb/day in the
+  basement.) After that its frequency follows the day's temperature: over 5 h, its frequency steps correlate with the
+  board's temperature steps at -0.90.
 - **Evidence:** README.
 - **Confidence:** measured.
-- **For the analysis:** `hat2.py` removes its drift when it serves as a reference.
+- **For the analysis:** `hat2.py` removes its drift when it serves as a reference. Beyond about 1000 s it and the Rb, which
+  also follows the temperature, are not independent (`hat2.py`, `analysis/README.md`).
 
 **No PPS.**
 
 ### 11 TF-GNSSDO-10
 
-Nothing found in the scan. It is the time-error reference. (Roofwatch's false "TF lost lock" at
+Nothing found in the scan of the whole run. It is the time-error reference. Without GPS (the takedown) it was +0.69 µs off after
+88 minutes. (Roofwatch's false "TF lost lock" at
 16:00Z Dec 11 was roofwatch's fault: see the system section.)
 
 ### 12 ZYT-Samsung GPSDO 2019 (UCCM-LPK)
 
-- **Nothing found in the scan.** It is the scan's frequency and PPS reference.
+- **Nothing found in the scan of the whole run.** It is the scan's frequency and PPS reference.
+- **The best without GPS:** +18 ns after 88 minutes with its antenna unplugged, within the Rb's own error as the clock
+  (`holdover.txt`).
 - **Extra jitter per transition:** in the offset sweep (fig. 14) its pair with unit 7 reads
   2.6 ps more per transition than the clean pairs (in quadrature), at every offset. It averages
   down to 0.7-0.9 ps per 10 ms bin and does not show from 1 s up. It drives the board from its
   LVTTL output (1.5 V p-p into 50 ohm). Cause unknown, like the TM-4's.
 - **Position:** it holds its own surveyed position (`MODE fixed`).
-- **From the literature:** its hidden commands can wedge it (`PAPER_PLAN.md` 7.3). Only the
-  approved holdover test is sent to it (Dec 16 02:00-14:00Z).
+- **It refuses its own holdover command.** From the literature, its hidden commands can wedge it (`PAPER_PLAN.md` 7.3), so
+  only the approved holdover test was sent (Dec 16 02:00Z). Both forms came back `"Undefined Header"`, though its
+  `HELP` lists the command (`SETTINGS_TESTS.md`). It stayed locked.
 - **Two garbled answers, false alarms (07:23:44Z Dec 18, 23:23 PST Dec 17; 05:09:36Z Dec 19, 21:09 PST Dec 18):** the logger's
   `ALAR:HARD?` came back as ` O` instead of `NONE`, and the line after it was the unit's status dump
   with a `+1.450E-9` that belongs to another query: characters lost or crossed on the serial line.
@@ -555,8 +605,10 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
 - **What:** Jason moved the fan that cooled its case. The case probe rose from 20.7 °C at 05:16Z to
   35 °C by 05:35Z and levelled off. During the rise its channel crossed the chattering line (83,900
   edges in the minute to 05:22Z, 12 %); warm, it fell to about 77,550 (4 %).
-- **For the analysis:** after 05:15Z Dec 21 the Rb is not a steady reference: use the HP for the
-  takedown hour, or segment there.
+  The fan was back by 06:03Z, and the case at 21-22 °C from 06:10Z.
+- **For the analysis:** from 05:15Z to 06:10Z Dec 21 the Rb is not a steady reference. The holdover (05:57-07:26Z) is timed
+  against it all the same, with its rate from before the fan was moved. The HP as the clock instead agrees
+  within about two sigma of its own, 20 times larger, error (`holdover.txt`).
 - **Evidence:** the 05:15Z note; roofwatch's alerts at 05:18:47Z and 05:22:51Z; `temps.txt`.
 
 ### LB Mini (Leo Bodnar, not on a channel since Dec 10)
@@ -617,7 +669,8 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
 ## The measurement system
 
 **Recorder FIFO overflows.**
-- **What:** twenty-six roof chunks lost events by 23:45 PST Dec 19. The poll loop stopped draining for 1.8-9.0 s,
+- **What:** twenty-six of the 14,793 roof chunks lost events (844,567 in all, by the core's own drop counter, read in
+  every chunk), the last at 23:45 PST Dec 19. The poll loop stopped draining for 1.8-16.8 s,
   while the hardware FIFO holds about 1.7 s of events.
   - Each such chunk runs ~1.2 s long: 589 heartbeats, against 577.
 
@@ -686,7 +739,7 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
     `fifo_loop`, after "the chunk's end"). **Every boundary stalls:** 0.53-0.61 s, in every chunk
     sampled from chunk 5 (Dec 10) to 10035 (Dec 17), no drift; mid-chunk there are no stalls of 100 ms
     or more. That is a third of the FIFO's ~1.7 s at about 19,000 events a second. The overflows are the
-    boundaries that took 3-30 times as long (1.8-16.8 s): 26 of about 13,380 (0.19 %). Seven came on Dec 18 PST
+    boundaries that took 3-30 times as long (1.8-16.8 s): 26 of about 14,790 (0.18 %). Seven came on Dec 18 PST
     alone, while the ordinary boundary stayed at 0.53-0.60 s all day: the tail, not the body, grew or bunched. Which step grows
     is not measured. The recorder never waited for its four writers (no "writers busy" in `log.txt`),
     and the chunk written across each stall took a normal time (median 14 s) in 15 of the 19, so the
@@ -788,11 +841,10 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
     before the supervisor's 300 s staleness restart.
 - **The fix:** since 01:59Z Dec 12, the loop soft-resets the controller before every read. A
   watchdog exits after 10 s in one transfer or 45 s in one read, and the supervisor restarts
-  it. It fired at 06:49Z, 07:30Z and 13:54Z Dec 12, each a ~2 min gap, and 14 times in all to
-  05:49Z Dec 16, about 3 a day (2-5 a PST day), at any hour: each a 124-257 s gap in `temps.txt`, one
-  log line in `temps_loop.out`. 19 gaps over 90 s in all since Dec 10, with the four hangs before the
-  fix and its install. One of the 19 (05:48Z Dec 16) is within 5 min of a recorder FIFO overflow
-  (chunk 7563): no link.
+  it. It fired 25 times from Dec 12 to Dec 20, about 3 a day (none on Dec 17, up to 5), at any
+  hour: each a gap of at most 257 s in `temps.txt`, one log line in `temps_loop.out`. 30 gaps over 90 s in the whole
+  run, with the four hangs before the fix and its install. Up to Dec 16, one of them (05:48Z Dec 16) was within
+  5 min of a recorder FIFO overflow (chunk 7563): no link.
 - **Cause:** guess: the low-level driver misses a short NACKed transfer when the process is
   preempted (commit 9d3a706).
 - **Evidence:** the `temps_loop.out` and `events.txt` lines on the PYNQ; the notes for 20:32:26Z
@@ -814,7 +866,8 @@ Nothing found in the scan. It is the time-error reference. (Roofwatch's false "T
   - Dec 13: 07:12:18Z, with the tunnel back at 07:13:35Z; 15:17:06Z, tunnel back at 15:18:21Z; 23:22:14Z, tunnel
     back at 23:23:17Z;
   - Dec 14: 07:26:30Z, tunnel back at 07:27:40Z;
-  - 8 h 04 min 16 s to 8 h 05 min 47 s apart; the next is due ~15:31Z Dec 14.
+  - 8 h 04 min 16 s to 8 h 05 min 47 s apart. It went on to the end of the run: the last were at about 14:43Z and 22:48Z
+    Dec 20 (06:43 and 14:48 PST), and 06:54Z Dec 21 (22:54 PST Dec 20), during the holdover.
 - **What each looks like:** the gateway stops answering ARP (`172.28.64.1 INCOMPLETE`) while the
   PYNQ stays associated (Claremont-ETC, -67 dBm). The recorder carries on: chunks 3359-3361 around
   the Dec 13 drop have 0 drops and 0 sequence gaps.

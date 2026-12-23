@@ -80,7 +80,7 @@ test that day.
 | LBE drone (3) in FLL | 2026-12-14 00:00 | 2026-12-15 00:00 | 24 h | the cart (5) stays in PLL as the control |
 | LBE cart (5) in FLL | 2026-12-15 01:00 | 2026-12-16 01:00 | 24 h | the drone (3) back in PLL; the 1 h gap keeps the two transients apart |
 | ZYT-Samsung (12) in holdover | 2026-12-16 02:00 | 2026-12-16 14:00 | 12 h | the night's cooling (18:00-06:00 local); then the recovery. **Not done:** both forms of the command got `"Undefined Header"` (Log, 2026-12-16 02:00Z); the unit stayed locked |
-| TM-4 (8) to Static for the roof week | 2026-12-11 06:53 | end of the week: stored in Auto Survey only if it re-surveys at every power-up, else Dynamic | | Auto Survey (~2.8 h), then Static by itself. The TM-4's record splits here: Dynamic before, Static from 2 h after the switch. It leaves the hat's references until then. A 24 h Dynamic test may come later. |
+| TM-4 (8) to Static for the roof week | 2026-12-11 06:53 | 2026-12-21 07:27: Dynamic, since it does not re-survey at power-up (it came back Static) | | Auto Survey (~2.8 h), then Static by itself. The TM-4's record splits here: Dynamic before, Static from 2 h after the switch. It leaves the hat's references until then. A 24 h Dynamic test may come later. |
 
 24 h windows let each LBE see a whole day's temperature cycle. Windows of the same length, at the
 same time of day, keep the two LBEs comparable.

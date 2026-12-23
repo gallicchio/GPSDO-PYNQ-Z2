@@ -24,7 +24,7 @@ Frequencies are against the FE-5680A Rb, whose own absolute offset is unknown.
 | 5 LBE-1421 cart | 3.8e-11 | 8.5e-11 | 5.6e-10 | 0.47 ns | 31 ns | 1.0 us | |
 
 Unit 9 is left out: its chunk joins are ambiguous, and its frequency swings 1.6 ppm
-periodically (not understood). The ZYT-Samsung's hat has no estimate at 100 s; its pairs there are
+periodically: that is what it does without GPS ([`GPSDO_QUIRKS.md`](../../GPSDO_QUIRKS.md), unit 9). The ZYT-Samsung's hat has no estimate at 100 s; its pairs there are
 quieter than the hat can separate.
 
 ## Conclusions
@@ -33,7 +33,7 @@ quieter than the hat can separate.
    beyond a few seconds.**
    - Their TDEV is ~0.5 ns at 10 s and ~30-60 ns at 100 s. At 1.5 GHz, 1 ns is 540° of phase.
    - Free-running, none of them holds phase for more than a few seconds. On the drone they
-     are only as good as their GPS discipline, which the roof run measures.
+     are only as good as their GPS discipline, which the roof run measured ([`analysis/README.md`](../README.md)).
    - They sit 0.26-0.74 ppm off frequency, so in holdover they are not good oscillators
      either.
 2. **The drone candidates follow temperature at tens of ppb per °C.**
@@ -50,8 +50,8 @@ quieter than the hat can separate.
      - The cans stayed about 1 °C warmer after the visit, and units 2 and 4 stayed 30-60 ppb
        low until the run ended two hours later (figure 1).
    - A drone's temperature changes far more than that in flight. The discipline loop has to
-     absorb it, and its time constant decides how much phase the drone loses. Measure that on
-     the roof, and in a temperature chamber.
+     absorb it, and its time constant decides how much phase the drone loses. The roof run shows it
+     GPS-locked ([`analysis/README.md`](../README.md)); a temperature chamber is still to do.
 3. **The best free-running references here are the TM-4 and the ZYT-Samsung for 1-30 s, and the Rb from
    30 s to about 300 s.**
    - TM-4 and ZYT-Samsung: ADEV 6-9e-13 at 10 s, TDEV ~3-4 ps.
@@ -61,14 +61,16 @@ quieter than the hat can separate.
      - The HP is 3.5 ppb/day, still retracing after its oven was off.
      - Unit 7 is 7.2 ppb/day.
    - (The overlapping ADEV here removes no drift. A Hadamard deviation would show the noise
-     under the drift at 1000 s and beyond: a next step.)
+     under the drift at 1000 s and beyond. The roof analysis computes it; this one does not.)
 4. **Holdover sets how long a GPS outage a unit can ride through.**
    - Over 13.7 h, with the offset and a linear drift removed, even the best lab units' time error
      wanders by ±130 ns (ZYT-Samsung, rms 48 ns) to ±600 ns (TF, rms 220 ns) (figure 5). Most of it is the
      curve of their settling (figure 1), which a quadratic would take out; in holdover it is
      real error all the same.
    - The drone candidates wander by ±50-250 µs (rms 19-81 µs).
-   - Holdover on the roof, with the antennas pulled, will give the real numbers.
+   - Holdover on the roof, with the antennas pulled for 88 minutes, gave real numbers: +18 ns for the ZYT-Samsung, +49 ns for
+     the TM-4, +0.69 µs for the TF, and tens of µs to 1 ms for both LBE-1421s and the taped PLL-GPSDO board
+     ([`analysis/README.md`](../README.md)).
 5. **Below about 1 s the board limits the lab units. From 1 s up the units limit themselves.**
    - Their 10 ms ADEV (2.5-4.5e-10) sits on the board's one-channel floor (~3e-10, grey).
    - The drone candidates rise above the floor from ~50 ms.
@@ -90,4 +92,4 @@ quieter than the hat can separate.
 - **Thermal correlations come from a 1-2 °C range** and ignore thermal lag. The coefficients are
   indicative.
 - **The basement is a gentle environment:** ±0.5 °C overnight, apart from the visit. The roof
-  will not be.
+  was not: the board's own mean ran from 8 to 34 °C.

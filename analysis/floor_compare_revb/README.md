@@ -7,7 +7,7 @@ each averaging time, whether a curve is the board or the oscillator.
 
 ```
 python3 floor_revb.py                                   # basement: floor_revb_adev.png, _tdev.png, tables
-python3 floor_revb.py ../roof_20261210/roof.json        # the roof, GPS-locked: ..._roof.png
+python3 floor_revb.py ../roof_20261210/roof_e.json      # the roof, GPS-locked, Dec 15-20: ..._roof.png
 ```
 
 ![ADEV: each unit alone over rev B's floor, in three groups, with the ratio to the floor below](floor_revb_adev.png)
@@ -110,10 +110,26 @@ Read off the lower panels and the tables below:
   - Rev B and its cables move about 1.4 to 2.6 ps per kelvin per pair (`../revb_longrun/`,
     "What sets the TDEV curve's time scales").
   - On the roof, with swings of 10 K and more, that adds some tens of ps over hours.
-  - That is still well under every unit measured in the basement at those times. The roof
-    version of the figure will show it for locked units.
+  - That is still well under every unit measured in the basement at those times, and under every
+    locked unit on the roof (next section).
 - **The ratio at long tau** uses free-running oscillators. Locked on the roof, the GPSDOs
-  will be far lower at hours: the roof figure answers that.
+  are far lower at hours: next section.
+
+## On the roof, GPS-locked
+
+The same figures over the roof run's longest stretch, 123 h (Dec 15 17:02 to Dec 20 20:00 PST). The floor is the
+bench's; it was not measured again on the roof.
+
+![ADEV: each unit alone on the roof over rev B's floor, in three groups](floor_revb_adev_roof.png)
+
+![TDEV: the same](floor_revb_tdev_roof.png)
+
+- **Up to 0.1 s the board again limits most units:** 0.8 to 2.2 times the floor for ten of the thirteen. The exceptions are
+  the same three: the HP 10811B (12-13x), the Rb (4x) and the black-box PLL-GPSDO (19-211x: its daytime resets).
+- **At 1 s the ZYT-Samsung and the TF are at 2.1-2.2x the floor,** the BG7TBL green+silver at 4.5x, every other unit at 6x or more.
+- **From 10 s every unit is at least 16x the floor** (the Rb; the ZYT-Samsung 31x), **from 100 s at least 600x** (the HP and
+  the ZYT-Samsung). At 1000 s the closest are 1000x (the ZYT-Samsung and the Rb). So the wander from 1 min to 1 h is the
+  units', locked or not.
 
 ## The numbers
 

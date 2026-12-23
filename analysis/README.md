@@ -6,14 +6,16 @@ time, and all the tables.
 
 - [Rev B's floor: what the board can measure](#rev-bs-floor-what-the-board-can-measure)
 - [In the basement, with no GPS signal (2026-12-10)](#in-the-basement-with-no-gps-signal-2026-12-10)
-- [On the roof, GPS-locked (2026-12-10 to 12-20)](#on-the-roof-gps-locked-2026-12-10-to-12-20): the last status, how to read
-  the plots, then each stretch, the three-cornered hat redone, the offset sweep, the literature's methods, the
-  antennas and the sky, and the receivers' messages
+- [On the roof, GPS-locked (2026-12-10 to 12-20)](#on-the-roof-gps-locked-2026-12-10-to-12-20): how the run ended, how to
+  read the plots, each stretch, [the antennas unplugged](#the-antennas-unplugged-88-minutes-of-holdover-2157-pst-dec-20)
+  (holdover), the three-cornered hat redone, the offset sweep, the literature's methods, the antennas and the
+  sky, and the receivers' messages
+- Vector (PDF) copies of the main figures, for the paper: [`paper_figs/`](paper_figs/)
 
 The units are numbered by their input, 1 to 13. Their makers, prices and specifications are in
 [`GPSDO_UNITS.md`](../GPSDO_UNITS.md); their quirks, with the evidence, in [`GPSDO_QUIRKS.md`](../GPSDO_QUIRKS.md);
 the plan in [`CAMPAIGN_202612.md`](../CAMPAIGN_202612.md). The set-up, in photos: the
-[top-level README](../README.md#on-the-roof-thirteen-gpsdos-at-once) and [`photos/`](../photos/README.md).
+[top-level README](../README.md#thirteen-gpsdos-at-once) and [`photos/`](../photos/README.md).
 
 ## Rev B's floor: what the board can measure
 
@@ -76,34 +78,28 @@ Each unit's frequency against the FE-5680A Rb over the night, one point a minute
 
 Recorded from 22:36Z Dec 10 to the evening of Dec 20 on the roof of Parsons, every unit locked within an hour. The run is cut into
 stretches at every settings change, and no plot crosses one ([`SETTINGS_TESTS.md`](roof_20261210/SETTINGS_TESTS.md)). Data and
-method: [`roof_20261210/`](roof_20261210/) (`roof.py`, `plot_roof.py`,
-`sky.py`; summary in `roof_summary.txt`).
+method: [`roof_20261210/`](roof_20261210/) (`roof.py`, `plot_roof.py`, `sky.py`, `holdover.py`; `update_roof.py` runs them
+all; each stretch's numbers are in `roof_summary*.txt`).
 
-**The run ended on the night of Dec 20.** Jason took the set-up down between 20:00 and 23:00 PST Dec 20,
-ahead of a wind advisory (gusts of 35-45 mph from 16:00 PST Dec 21), rain, and a two-day campus power outage
-that also shuts down the computer that copied and analysed the data. This section and the roof plots are
-from the last analysis, started at 19:06 PST Dec 20 on the chunks copied by then; it ends at 18:58 PST
-(02:58Z Dec 21, chunk 14524), with every unit still recording. The last hour or so before the takedown is on the PYNQ's SD card
-and will be added later.
-- **Dec 20 was a little cooler:** the board's mean went from 12 °C before dawn to 33 °C; the air at Brackett
-  Field 8-22 °C. Unit 9 reset itself from 09:55 to 16:17 PST in three episodes (the longest 10:59-14:22), as
-  on every sunny day. The TM4313 did not jump again, and the recorder lost no events after 23:45 PST Dec 19
-  (twenty-six losses in all, each of the last six during a stall of the PYNQ's SD card;
-  [`GPSDO_QUIRKS.md`](../GPSDO_QUIRKS.md), "Recorder FIFO overflows"). The BG7TBL's serial logger lost
-  one more u-blox frame, between 07:00 and 08:00 PST (five in all).
-- **Fixed in the last analysis: every unit is in stretch e's hat2 "against true time" again** (figs 12 and 13,
-  bottom row). A pair of an LBE-1421 or a PLL-GPSDO with the HP or the Rb is now made through the TF,
-  (unit - TF) - (HP - TF), from records that have no chunk that lost events, so the two minutes of LBE wander
-  that a lost chunk would bridge never enter it: the worst join falls from 28-42 ns to 2-11 ns. And the
-  TM4313's two joins across its twelfth jump's slew (06:15 PST Dec 19) were checked by hand and let through,
-  so it is back past 1 s, in fig. 5 (its four jumps cut out) and in hat2. That morning's analysis had already
-  freed the HP's and the Rb's own curves of the same lost chunks.
-- **Also:** the roof WiFi dropped for a few minutes at about 06:43 and 14:48 PST Dec 20, every 8 h as before,
-  without touching the recording. The 1-Wire probes failed for a few minutes at a time at 08:14, near noon and
-  at 16:29 PST, as on other warm days (the board's own thermometers kept reading). `roof_e.json` ended at 40 MB.
+**This is the final analysis** (2026-12-22), from the complete run: 14,793 one-minute chunks, 22:36Z Dec 10 to
+07:30Z Dec 21 (23:30 PST Dec 20), every one readable. The figures of all five stretches and of the whole run were
+made again with one version of the code.
 
-The roof plots and this section were remade once a day while the run went on, at about 05:20 PST; the
-last time was the evening of Dec 20, above. Every unit's quirks, with evidence: [`GPSDO_QUIRKS.md`](../GPSDO_QUIRKS.md).
+**How the run ended.** Jason took the set-up down on the evening of Dec 20, ahead of a wind advisory, rain and a
+two-day campus power outage.
+- 20:00 PST: the takedown began. The last stretch and every whole-run figure stop here, except the temperatures
+  and the holdover.
+- 20:49 PST: the cover came off. 21:15 PST: the Rb's fan was moved, and its case warmed from 21 to 35 °C.
+- 21:57 PST: the antennas were unplugged, with the units left powered and recording:
+  [88 minutes of holdover](#the-antennas-unplugged-88-minutes-of-holdover-2157-pst-dec-20).
+- 23:30 PST: the recorder was stopped.
+
+Over the ten days the recorder lost events in 26 chunks, each a stall of 2-18 s while the PYNQ's SD card was slow
+([`GPSDO_QUIRKS.md`](../GPSDO_QUIRKS.md), "Recorder FIFO overflows"). They are left out of the statistics.
+
+How to read each unit's frequency (fig. 1):
+- **Every panel's scale is set by the unit's ordinary minutes,** so that a jump does not flatten the rest. A small
+  triangle at a panel's edge marks minutes that are off the scale.
 
 How to read the stability plots (figs 2-3):
 - **One plot per stretch has every unit on it,** each labelled by a box that points at its trace.
@@ -119,9 +115,10 @@ How to read the stability plots (figs 2-3):
     TM-4), the two lie on each other.
   - In TDEV they agree for every unit: it averages white phase noise away.
 - **Notes on the plot point at what they explain:** the change of method at 1 s, the faint
-  lines, hat2's marks and the board's floor. A small key gives the line styles.
+  lines, the second hat's marks and the board's floor. A small key gives the line styles.
 - **Open triangles and circles, on a dotted line:** where the three-cornered hat cannot separate
-  a unit from its references, hat2 (below) gives an upper bound (triangle) or a value (circle).
+  a unit from its references, the second hat ([below](#the-three-cornered-hat-redone-for-units-that-all-follow-gps-2026-12-11),
+  `hat2.py`) gives an upper bound (triangle) or a value (circle).
 - **The spectra (fig. 4)** change method at 0.1 Hz. Below it is the whole stretch as one record
   of 100 ms means; above it are the 10 ms bins, each minute alone. A dotted line joins the two;
   from 0.05 to 0.4 Hz they agree within 10-20 % for all but the TM4313. Where the hat's estimate
@@ -175,13 +172,13 @@ The same night's MDEV, HDEV, coherence, free-against-locked and height-against-p
   although in the basement, free-running, it was among the quietest from 1 to 30 s.
   - In Dynamic mode it fixes its position every second, from 5-9 satellites at HDOP 2-5. Its
     height wandered by 7 m rms, about 25 ns of timing error that its loop has to average out.
-  - Since 06:52Z it is in Static, by Auto Survey; the next plots will show the difference.
+  - At 06:52Z it was set to Auto Survey, then Static. In the next stretch it is 2-7 times quieter from 1 s up.
 - **Time error over the night:**
   - The TM4313, the ZYT-Samsung and the TM-4 stay within about 50 ns of each other.
   - The BG7TBL green+silver walks off steadily, -1.9 us in 7 h, and is never pulled back: its
     loop holds frequency, not phase, here (-0.075 ppb against the TF).
   - The taped PLL-GPSDO board walks +540 ns.
-  - The LBE-1421 cart fell to -800 ns at 16:40 PST and has been climbing back since.
+  - The LBE-1421 cart fell to -800 ns at 16:40 PST and then climbed back.
 - **The drone candidates:**
   - The LBE-1421s are about 5e-11 at 1 s and 1e-10 from 10 to 100 s.
   - The PLL-GPSDO boards are about 2e-11 at 1 s.
@@ -189,7 +186,7 @@ The same night's MDEV, HDEV, coherence, free-against-locked and height-against-p
   - The Amazon unit's frequency jumps by up to ±20 ppb from minute to minute.
   - Unit 9 (the black-box PLL-GPSDO) resets itself in daylight: its 10 MHz drops for ~1.1 s and its PPS
     for ~5 s together, and its 10 MHz then wanders up to ~1 ppm for 10-30 min. 29 resets on the roof by
-    2026-12-11 15:30 PST, all in daylight. (This was first taken for a loose cable.)
+    2026-12-11 15:30 PST, all in daylight (about 300 in the whole run). (This was first taken for a loose cable.)
 
 ![Rev B's floor under each unit on the roof, ADEV](floor_compare_revb/floor_revb_adev_roof.png)
 
@@ -438,15 +435,30 @@ settled by 17:00:50, and the stretch ends at 17:00. Made by `roof.py` with OUT `
 
 ![Each unit free-running in the basement against GPS-locked on the roof, the cart LBE-1421 in FLL](roof_20261210/fig18_free_vs_locked_d.png)
 
-### Every unit as it came, after the tests: Dec 15 17:02 PST to Dec 20 18:58 PST (01:02Z Dec 16 to 02:58Z Dec 21), 121.9 h, the last
+### Every unit as it came, after the tests: Dec 15 17:02 PST to Dec 20 20:00 PST (01:02Z Dec 16 to 04:00Z Dec 21), 123.0 h
 
-From 17:00 PST Dec 15 both LBE-1421s are back in PLL and every unit is as it came, the TM-4 in Static: stretch
-b's settings. The ZYT-Samsung's holdover (the third test, planned for 18:00 PST) did not happen: the unit refused
-both forms of the command ("Undefined Header"), though its HELP lists it
-([`SETTINGS_TESTS.md`](roof_20261210/SETTINGS_TESTS.md)). The stretch ran until the set-up was taken down on the
-evening of Dec 20; this analysis ends at 18:58 PST (02:58Z Dec 21), 121.9 h: five nights and Dec 16-20, the
-warmest days of the run. The last hour or so before the takedown is still to be added. Made by `roof.py` with OUT `roof_e.json` and
+The longest stretch, and the base of the top README's headline plot. From 17:00 PST Dec 15 both LBE-1421s are back
+in PLL and every unit is as it came, but the TM-4 in Static: stretch b's settings. The ZYT-Samsung's holdover (the
+third test, planned for 18:00 PST) did not happen: the unit refused both forms of the command ("Undefined Header"),
+though its HELP lists it ([`SETTINGS_TESTS.md`](roof_20261210/SETTINGS_TESTS.md)). The stretch ends as the takedown
+began: five nights and Dec 16-20, the warmest days of the run. Made by `roof.py` with OUT `roof_e.json` and
 `ROOF_JSON=roof_e.json plot_roof.py` (figures `*_e.png`).
+
+ADEV of each unit alone (the hat), at 1 s (10 ms bins) / 10 s / 100 s / 1000 s / 3000 s:
+
+| Unit | 1 s | 10 s | 100 s | 1000 s | 3000 s |
+|---|---|---|---|---|---|
+| 12 ZYT-Samsung | 5.0e-12 | 3.2e-12 | 6.9e-12 | 1.5e-12 | 6.1e-13 |
+| 8 TM-4 (Static) | 4.7e-11 | 2.0e-11 | 8.2e-12 | 1.8e-12 | 6.7e-13 |
+| 11 TF-GNSSDO-10 | 4.9e-12 | 4.0e-12 | 1.1e-11 | 9.7e-12 | 3.7e-12 |
+| 13 FE-5680A Rb (free) | 1.3e-11 | 1.6e-12 | <1.1e-12 | 1.3e-12 | 3.2e-12 |
+| 10 HP 10811B (free) | 4.0e-11 | 3.7e-12 | 6.6e-12 | 1.9e-11 | 3.9e-11 |
+| 7 BG7TBL green+silver | 8.0e-12 | 8.0e-12 | 2.0e-11 | 2.9e-11 | 2.1e-11 |
+| 2 PLL-GPSDO tape | 1.6e-11 | 4.9e-11 | 3.3e-11 | 1.5e-11 | 9.8e-12 |
+| 4 PLL-GPSDO no tape | 2.2e-11 | 1.1e-10 | 4.6e-11 | 1.6e-11 | 8.1e-12 |
+| 3 LBE-1421 drone (PLL) | 5.4e-11 | 1.3e-10 | 1.3e-10 | 5.3e-11 | 2.0e-11 |
+| 5 LBE-1421 cart (PLL) | 5.0e-11 | 7.5e-11 | 1.6e-10 | 7.4e-11 | 3.3e-11 |
+| 1 TM4313 | 2.0e-10 | 7.0e-10 | 9.6e-10 | 1.4e-10 | 6.0e-11 |
 
 - **Unit 9, the black-box PLL-GPSDO, is among the best at night and useless by day.** On the first night alone
   (to 05:28 PST Dec 16) it was 5.8e-12 at 1 s, 8.1e-12 at 10 s and 1.5e-11 at 100 s, and 8.6 ps in PEACC's
@@ -456,18 +468,21 @@ warmest days of the run. The last hour or so before the takedown is still to be 
   1 s only.
 - **The quietest:** the ZYT-Samsung, 5.0e-12 at 1 s, 3.2e-12 at 10 s, 1.5e-12 at 1000 s and 6.1e-13 at 3000 s;
   the TF, 4.9e-12 and 4.0e-12. The TM-4 matches the ZYT-Samsung from 1000 s (1.8e-12 and 6.7e-13). Against true
-  time (hat2's "total", the HP and the Rb as references) the ZYT-Samsung is 2.5e-12 at 1000 s and 5.6e-12 at
-  3000 s, the TF 1.0e-11 and 8.5e-12, the TM-4 2.7e-12 and 5.9e-12: the GPS part every GPSDO shares. At 300 MHz
-  the TF stays coherent with the ZYT-Samsung for 10.7 s and the TM-4 for 7.4 s (10.4 s on the first night alone:
+  time (the second hat's "total", the HP and the Rb as references) the ZYT-Samsung is below 2.0e-12 at 1000 s and
+  3.3e-12 at 3000 s, the TM-4 below 2.3e-12 and 3.3e-12, the TF below 9.8e-12 and 4.9e-12: bounds set by the
+  Rb. At 300 MHz the TF stays coherent with the ZYT-Samsung for 10.7 s and the TM-4 for 7.4 s (10.4 s on the first night alone:
   the TM-4's daytime noise) (`coherence_e.txt`).
 - **The free-running references:** the Rb 1.3e-11 at 1 s, 1.6e-12 at 10 s and 1.3e-12 at 1000 s, drifting
-  -8.8e-13 a day; the HP 4.0e-11, 3.7e-12 and 1.9e-11, drifting +9.7e-11 a day (a straight line through five
+  -8.2e-13 a day; the HP 4.0e-11, 3.7e-12 and 1.9e-11, drifting +9.9e-11 a day (a straight line through five
   days of the HP's daily swing: +6.7e-11 over the first four).
 - **The LBE-1421s, in PLL, day and night:** the cart 5.0e-11 at 1 s, 7.5e-11 at 10 s and 1.6e-10 at 100 s
   (4.9e-11, 8.6e-11 and 2.6e-10 over stretch b), the drone 5.4e-11, 1.3e-10 and 1.3e-10
   (5.1e-11, 1.2e-10 and 8.8e-11). Against true time they are the same to two digits at 10-1000 s: their own
   wander is far above the GPS part. In PEACC's test against the ZYT-Samsung: the cart 72 ps, the drone 73 ps,
   the TF 7.0 ps, the TM-4 18 ps (`peacc_test_e.txt`).
+- **Time error against the TF, peak to peak** (fig. 5): the TM-4 124 ns, the ZYT-Samsung 134 ns, the TM4313 174 ns
+  (its four jumps, of 0.9-1.2 µs each, cut out), the drone LBE-1421 373 ns, the PLL-GPSDO boards 726 ns (no tape)
+  and 864 ns (tape), the cart LBE-1421 1.15 µs. The BG7TBL green+silver walked 40.7 µs.
 - **Glitches:** the TM4313 jumped a ninth, tenth and eleventh time (00:37, 01:29 and 16:00 PST Dec 16; 9, 12
   and 12 cycles) and a twelfth (06:15 PST Dec 19, 12 cycles), all four cut out of fig. 5. The twelfth's slew
   crossed two chunk boundaries, joins up to 33 ns off their line, past `roof.py`'s 20 ns limit; they were
@@ -483,14 +498,68 @@ warmest days of the run. The last hour or so before the takedown is still to be 
 
 ![Allan deviation of each unit alone, every unit as it came, every unit on one plot](roof_20261210/fig2_adev_all_e.png)
 
-The rest of its figures, as for the other stretches: [three groups](roof_20261210/fig2_adev_e.png),
-[TDEV](roof_20261210/fig3_tdev_all_e.png) (and [in three groups](roof_20261210/fig3_tdev_e.png)),
-[spectra](roof_20261210/fig4_psd_all_e.png) (and [in three groups](roof_20261210/fig4_psd_e.png)),
-[time error](roof_20261210/fig5_time_error_e.png), [frequency against the TF](roof_20261210/fig1_freq_wander_e.png),
+![Time deviation of each unit alone, every unit as it came, every unit on one plot](roof_20261210/fig3_tdev_all_e.png)
+
+![The frequency noise spectrum of each unit alone, every unit as it came, every unit on one plot](roof_20261210/fig4_psd_all_e.png)
+
+![Each unit's time error against the TF-GNSSDO-10, every unit as it came](roof_20261210/fig5_time_error_e.png)
+
+![Each unit's frequency against the TF-GNSSDO-10, every unit as it came, with the thermometers](roof_20261210/fig1_freq_wander_e.png)
+
+The rest of its figures, as for the other stretches: [ADEV in three groups](roof_20261210/fig2_adev_e.png),
+[TDEV in three groups](roof_20261210/fig3_tdev_e.png), [spectra in three groups](roof_20261210/fig4_psd_e.png),
 [MDEV](roof_20261210/fig15_mdev_all_e.png) (and [in three groups](roof_20261210/fig15_mdev_e.png)),
-[HDEV](roof_20261210/fig16_hdev_all_e.png), [coherence](roof_20261210/fig17_coherence_e.png),
-[free against locked](roof_20261210/fig18_free_vs_locked_e.png), [the hat two ways, ADEV](roof_20261210/fig12_hat_adev_e.png)
-and [TDEV](roof_20261210/fig13_hat_tdev_e.png).
+[HDEV](roof_20261210/fig16_hdev_all_e.png), [coherence](roof_20261210/fig17_coherence_e.png) and
+[free against locked](roof_20261210/fig18_free_vs_locked_e.png).
+
+### The antennas unplugged: 88 minutes of holdover, 21:57 PST Dec 20
+
+At the takedown the antennas were unplugged and the units were left powered and recording. The first receiver lost
+its fix at 21:57:20 PST (05:57:20Z Dec 21), and the window ends at 23:26:20 PST, when the TM-4 was power-cycled. In
+holdover a GPSDO runs on its own oscillator, from the last frequency its loop had learned (`holdover.py`,
+`holdover.txt`).
+
+![Each unit's time error after the antennas were unplugged, against the Rb, on a log scale and in time](roof_20261210/fig21_holdover.png)
+
+- **The clock is the free-running Rb,** its frequency taken from the last 74 minutes before the takedown touched it
+  (20:00-21:14 PST). The same prediction tried on 90 night windows of the run misses by 16 ns rms after 88 minutes, so
+  a time error below about 30 ns is not resolved. The HP is 20 times worse (316 ns rms).
+
+Time error against the Rb after 10 / 30 / 60 / 88 minutes, and the mean frequency error over the 88:
+
+| Unit | 10 min | 30 min | 60 min | 88 min | mean |
+|---|---|---|---|---|---|
+| 12 ZYT-Samsung | +5 ns | +24 ns | +23 ns | +18 ns | +0.003 ppb |
+| 8 TM-4 | +11 ns | +31 ns | +39 ns | +49 ns | +0.009 ppb |
+| 7 BG7TBL green+silver | +25 ns | -2 ns | -0.19 µs | -0.33 µs | -0.06 ppb |
+| 11 TF-GNSSDO-10 | -13 ns | +0.13 µs | +0.41 µs | +0.69 µs | +0.13 ppb |
+| 6 Amazon | -62 ns | -0.31 µs | -0.66 µs | -0.84 µs | -0.16 ppb |
+| 1 TM4313 | +59 ns | +0.43 µs | +1.2 µs | +1.9 µs | +0.35 ppb |
+| 3 LBE-1421 drone | -3.3 µs | +22 µs | +53 µs | +58 µs | +11 ppb |
+| 5 LBE-1421 cart | +2.4 µs | -61 µs | -145 µs | -199 µs | -38 ppb |
+| 2 PLL-GPSDO tape | -0.7 µs | -0.1 µs (crossing zero) | +0.59 ms | +1.25 ms | +236 ppb |
+| 9 PLL-GPSDO black box (still on GPS?) | +32 ns | +24 ns | +18 ns | +51 ns | +0.01 ppb |
+| 4 PLL-GPSDO no tape (still on GPS?) | +0.12 µs | +0.24 µs | +0.18 µs | +0.22 µs | +0.04 ppb |
+| the Rb as the clock, rms | 3 ns | 6 ns | 11 ns | 16 ns | |
+
+- **The ZYT-Samsung and the TM-4 hold time to 50 ns for 88 minutes.** For the ZYT-Samsung that is within the Rb's own
+  error. Both reported by themselves that they had lost GPS.
+- **The cheap OCXO units come next:** the BG7TBL green+silver, the TF-GNSSDO-10 and the Amazon unit stay within 1 µs,
+  the TM4313 within 2 µs.
+- **The LBE-1421s are 2-4 µs out after 5 minutes** and 58 and 200 µs out after 88: up to +39 and -74 ppb. Their
+  oscillators move 20-24 ppb/°C, so a few degrees would do it, though these two went opposite ways. **For a drone
+  that loses GPS, an LBE-1421 is good to 1 µs for about 2 minutes.**
+- **The taped PLL-GPSDO board lets go altogether.** It held to 1 µs for 10 minutes, was 37 µs behind after 25, then
+  ran 210-410 ppb fast, to 1.25 ms. (Its chunk joins reach 44 ns here, so whole 100 ns cycles could be miscounted: µs
+  at most.)
+- **Units 4 and 9 show no sign that they lost GPS.** Neither drifts. Unit 4 keeps the minute-to-minute scatter it had
+  before, and unit 9 does not start the 1.6 ppm sweep it had in the basement (its scatter rose from 0.012 to 0.047 ppb).
+  Neither reports its state. Their antennas may have been missed in the dark; it is not known. Do not read their
+  rows as holdover.
+- **The Amazon unit is steadier without GPS:** its frequency scatters 0.004 ppb from minute to minute, against
+  0.39 ppb in the hour before. What it does to its oscillator while it has GPS is what makes it noisy.
+- **One evening, one try each,** with the cover off and the board at 12-15 °C. A repeat, with every antenna's loss
+  confirmed, would show how much of this is luck.
 
 ### The three-cornered hat, redone for units that all follow GPS (2026-12-11)
 
@@ -506,16 +575,20 @@ So a GPSDO is measured against true time only with *both* references free-runnin
   an upper bound where the hat cannot separate the unit.
 - cov(u - Rb, b - HP) over pairs of GPSDOs measures the shared GPS part directly.
 
-The old curves are unchanged. Top row: the old hat; bottom row: the new one (dots against true
+The first hat's curves are unchanged. Top row: the first hat; bottom row: the second (dots against true
 time, dashed the unit's own part).
 
 ![The three-cornered hat two ways, ADEV, 15:40 to 22:52 PST Dec 10](roof_20261210/fig12_hat_adev.png)
 
 ![The same, Dec 11 03:40 to Dec 13 16:00 PST](roof_20261210/fig12_hat_adev_b.png)
 
+![The same, stretch e, Dec 15 17:02 to Dec 20 20:00 PST](roof_20261210/fig12_hat_adev_e.png)
+
 ![The three-cornered hat two ways, TDEV, 15:40 to 22:52 PST Dec 10](roof_20261210/fig13_hat_tdev.png)
 
 ![The same, TDEV, Dec 11 03:40 to Dec 13 16:00 PST](roof_20261210/fig13_hat_tdev_b.png)
+
+![The same, TDEV, stretch e, Dec 15 17:02 to Dec 20 20:00 PST](roof_20261210/fig13_hat_tdev_e.png)
 
 - **Almost every unit comes out the same both ways, within its bars, up to 1000 s.** That
   covers the drone candidates, the TM4313, the BG7TBLs and the TM-4 in Dynamic. Their own noise
@@ -524,17 +597,26 @@ time, dashed the unit's own part).
   - the ZYT-Samsung is below 1.9e-12 at 1000 s in both stretches, where the old hat said 1.1e-12 (a)
     and 1.7e-12 (b);
   - in stretch b the TM-4 in Static is below 2.2-2.3e-12 at 1000-3000 s. The TF is resolved at
-    9.1e-12 at 1000 s and 7.3e-12 at 3000 s.
+    8.9e-12 at 1000 s and is below 4.4e-12 at 3000 s;
+  - in stretch e the ZYT-Samsung is below 2.0e-12 at 1000 s and 3.3e-12 at 3000 s, the TM-4 below 2.3e-12 and
+    3.3e-12, the TF below 9.8e-12 and 4.9e-12.
   - These are the limits of the two free-running references, not of the units: the Rb is 1.0e-12 at
     1000 s in stretch b and only bounded, below 1.9e-12, in stretch a.
 - **The HP 10811B is still settling after being powered on for the roof.** Its drift was
   +3.0e-9 per day in stretch a and +4.9e-10 in stretch b. Even with a linear drift removed, it
   stays above 1e-11 beyond 1000 s: in stretch a its settling bends the line, and over stretch
   b's day its frequency also follows the temperature (fig. 1, about 1.3 ppb peak to peak).
-- **The shared GPS part is not resolved, so it is bounded:**
-  - stretch b: below 1.3e-12 at 10 s, 2.3e-12 at 100 s, 3.2e-12 at 1000 s and 5.7e-12 at
-    3000 s, where the HP's daily wander sets the limit;
-  - stretch a, where the HP was drifting faster: below 3.7e-12, 7.5e-12 and 8.7e-12.
+- **The shared GPS part is never resolved, so it is bounded:**
+  - stretch e, the longest: below 7.7e-13 at 10 s, 1.7e-12 at 100 s, 2.0e-12 at 1000 s, 3.3e-12 at 3000 s and 6.9e-12 at 5 h;
+  - stretch b: below 1.3e-12 at 10 s, 2.3e-12 at 100 s, 1.9e-12 at 1000 s and 2.1e-12 at 3000 s;
+  - stretch a: below 3.5e-12, 7.3e-12, 1.9e-12 and 1.8e-12.
+- **The two free-running references are not independent beyond about 1000 s** (found in the final analysis). Both
+  follow the day's temperature: over 5 h in stretch e, the HP's frequency steps correlate with the board's
+  temperature steps at -0.90 and the Rb's at -0.71. Then the hat's estimate against true time also holds the HP's and
+  the Rb's common swing, and it came out at 2.3e-11 for the ZYT-Samsung at 5 h, where its plain pair with the Rb is
+  6.9e-12. A unit cannot be noisier than its own pair. So wherever the estimate is above the unit's quieter pair with a
+  free-running reference, `hat2.py` now gives that pair as an upper bound (a triangle). Earlier versions of these
+  figures drew it as a value and called it the GPS part every GPSDO shares; that was wrong.
 - **In stretch a's 7 h, TDEV beyond about 1000 s is bounds for every unit.** Those taus rest on
   a handful of samples (edf 2-10). The old curves' sharp drops at the longest taus were that.
 - **Stretch b's 60.3 h tightened all of it:** a pair's ADEV at 3000 s is known to about ±34 %
@@ -548,13 +630,13 @@ where their beat edges fall close together. Two inputs an offset d apart cross t
 d x 8100 apart in time, up to 0.4 ms. The bench floor used pairs 25-270 ps apart, but every
 roof pair sits at its own offset, up to 50 ns. The BG7TBL green+silver gives a sweep for
 free: it runs 7e-11 low, so its offset to every locked unit passes through 0-100 ns every
-24 minutes (`offset_sweep.py`, 5117 chunks, to 05:20 PST Dec 14).
+24 minutes (`offset_sweep.py`; the whole run, 14,526 chunks, to 20:00 PST Dec 20).
 
 ![Each of unit 7's pairs: noise per transition and per 10 ms bin, against the offset](roof_20261210/fig14_offset_sweep.png)
 
 - **Per 10 ms bin there is a modest real effect.** For every clean partner (the TF, the ZYT-Samsung,
-  the LBE-1421s, the Amazon unit) the pair's noise is 3.5-3.6 ps below about 0.1 ns and 4.0-4.1
-  ps by 2-5 ns, then 3.9-4.0 ps to 50 ns. That is about 1.9 ps added in quadrature once the beat
+  the LBE-1421s, the Amazon unit) the pair's noise is 3.5-3.6 ps below about 0.1 ns and 3.9-4.2
+  ps by 2-5 ns, then 3.8-4.1 ps to 50 ns. That is about 1.9 ps added in quadrature once the beat
   edges are more than ~1 us apart: the helper's fast (PLL-band) noise stops cancelling, while its
   slower noise still cancels out to 0.4 ms.
 - **Why unit 7:** it is the old-firmware BG7TBL, which holds frequency but sits 7e-11 low and
@@ -582,8 +664,8 @@ free: it runs 7e-11 low, so its offset to every locked unit passes through 0-100
 The literature survey (`DroneSDR/GPSDO-comparison/literature/gpsdo_survey.pdf`) turned up five
 more ways to look at the same data. Three come from two collaborators' papers: SimpleClock
 (Lau, Pollarolo & Mena-Parra, arXiv:2611.16023, Toronto) and PEACC (Bhopi et al.,
-arXiv:2604.09859, WVU and Yale). Each is remade at every refresh; stretch b is shown here,
-and stretch a's and c's versions are with their other figures above.
+arXiv:2604.09859, WVU and Yale). Stretch b is shown here; the other stretches' versions are with
+their figures above.
 
 **MDEV: white or flicker phase noise.**
 - **What it is:** the modified Allan deviation, MDEV = sqrt(3) x TDEV / tau. ADEV falls as
@@ -752,18 +834,18 @@ are in [`GPSDO_UNITS.md`](../GPSDO_UNITS.md#gnss-receivers-antennas-and-serial-c
 
 ![Satellites used, HDOP and C/N0 of each receiver over the night](roof_20261210/fig9_gnss_time.png)
 
-- **Positions** (the whole run so far; `sky_summary.txt`). The ellipses are one standard error of
+- **Positions** (the whole run; `sky_summary.txt`). The ellipses are one standard error of
   each mean position. They come from the scatter of the hourly means, because the 1 s fixes' errors
   wander for hours and are far from independent.
   - Every receiver's mean is within 1.2 m of the ZYT-Samsung's surveyed position.
-  - Each mean is known to ±0.02-0.13 m (87 hours; the TM-4 ±0.5 m, from its 11 h in Dynamic).
+  - Each mean is known to ±0.01-0.07 m (245 hours; the TM-4 ±0.5 m, from its 11 h in Dynamic).
     The receivers disagree by 0.3-2 m, far more than that, so the differences are each
     receiver's own bias. The real antennas are only 10-60 cm apart.
-  - The LB Mini and the LBE-1421 cart scatter least: 0.22 and 0.26 m rms in their 1 s fixes,
+  - The LB Mini and the LBE-1421 cart scatter least: 0.20 and 0.19 m rms in their 1 s fixes,
     against 1.0-1.4 m for the others. The Mini is a stationary-model u-blox M8 holding its
     position, not surveying. The drone LBE-1421, on the same kind of receiver as the cart,
     scatters 1.3 m.
-  - Heights agree within 3 m (±0.02-0.35 m each), except the TM-4's: 12 m high (±1.8 m). Its
+  - Heights agree within 2.3 m (±0.01-0.19 m each), except the TM-4's: 12 m high (±1.8 m). Its
     positions stop at 01:39 PST Dec 11, when it went to Static.
 - **The sky:**
   - All six receivers are 5-8 dB weak toward the ESE (azimuth 90-120 deg) below 30 deg
@@ -797,10 +879,10 @@ every second (`bg7_ubx.py`, `bg7_ubx.txt`):
 
 ![The BG7TBL green+silver's u-blox: its PPS error, the sawtooth's period, its crystal, and its jamming indicator and satellites](roof_20261210/fig11_bg7_timtp.png)
 
-- **Over 36 h** (to 11:15 PST Dec 12): qErr spans 20.88 ns, one tick. The sawtooth's period is
-  4 s at the median, and over 60 s in 77 of 2142 minutes. The longest, 4167 s, was at 00:07 PST
-  Dec 11.
-- **The u-blox's crystal moves between +1863 and +2174 ns/s.** It rises sharply at about 08:00 PST
+- **Over the whole run** (851,064 pulses): qErr spans 20.88 ns, one tick. The sawtooth's period is
+  4 s at the median, and over 60 s in 497 of 14,186 minutes. The longest is 20,833 s, 5.8 h, at 09:25 PST
+  Dec 13 (top panel).
+- **The u-blox's crystal moves between +1808 and +2191 ns/s.** It rises sharply at about 08:00 PST
   each morning, so the sawtooth crosses many bridge points a day.
 - **The bridges do not reach its 10 MHz.** Its phase wander (6.4 ns rms) is several times the
   slow part of its PPS error (0.7 ns rms), with no correlation (checked by hand at 13:30Z

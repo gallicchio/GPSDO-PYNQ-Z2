@@ -10,6 +10,7 @@ error no longer averages out within the loop.
 
     python3 bg7_ubx.py        # -> fig11_bg7_timtp.png, bg7_ubx.txt
 """
+import calendar
 import glob
 import os
 import struct
@@ -57,7 +58,8 @@ def load():
                 n = p[4]
                 used = [p[8 + 12 * j + 4] for j in range(n) if p[8 + 12 * j + 2] & 1]
                 sv.append((t, len(used), np.mean(sorted(used)[-4:]) if len(used) >= 4 else np.nan))
-    return [np.array(x, float) for x in (tp, ck, hw, sv)], lost
+    te = calendar.timegm(time.strptime(roof.RUN_END, "%Y-%m-%dT%H:%MZ"))        # the takedown after it is not the run
+    return [np.array([r for r in x if r[0] < te], float) for x in (tp, ck, hw, sv)], lost
 
 
 def main():
@@ -91,12 +93,21 @@ def main():
     keep = old[old.find("\nDid the hanging bridges"):] if "\nDid the hanging bridges" in old else ""
     open(fn, "w").write(txt + "\n" + keep)                     # the by-hand check below is kept
 
-    fig, axs = plt.subplots(4, 1, figsize=(11, 10.5), sharex=True, gridspec_kw=dict(height_ratios=[1.3, 1, 1, 0.8]))
+    fig, axs = plt.subplots(4, 1, figsize=(11, 10.5), gridspec_kw=dict(height_ratios=[1.0, 1, 1, 0.8]))
+    for a in axs[2:]:
+        a.sharex(axs[1])
+    for a in axs[1:3]:
+        a.tick_params(labelbottom=False)
     W = sky.when
     ax = axs[0]
-    ax.plot(W(tp[:, 0]), tp[:, 2], ",", color=sky.SLOT[0], alpha=0.6)
+    # twenty minutes around the longest bridge: over the whole run the sawtooth is a solid band
+    c = um[np.argmax(period)] + 30
+    k = np.abs(tp[:, 0] - c) < 600
+    ax.plot(W(tp[k, 0]), tp[k, 2], ".", ms=3, color=sky.SLOT[0])
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %-d %H:%M", tz=sky.PST))
     ax.set_ylabel("TIM-TP qErr (ns)")
-    ax.set_title("The BG7TBL green+silver's u-blox 7: its 1 PPS error (TIM-TP qErr), a ±%.1f ns sawtooth from its 48 MHz clock, one point a second" % (tick / 2), fontsize=9.5)
+    ax.set_title("The BG7TBL green+silver's u-blox 7: its 1 PPS error (TIM-TP qErr), a ±%.1f ns sawtooth from its 48 MHz clock, "
+                 "a point a second.\nHere 20 minutes around the longest \"hanging bridge\" of the run" % (tick / 2), fontsize=9.5)
     ax = axs[1]
     ax.plot(W(um), period, "-", color=sky.SLOT[0], lw=1)
     ax.set_yscale("log")
@@ -109,13 +120,15 @@ def main():
         if ck[:, 2].min() - 3 < k * tick < ck[:, 2].max() + 3:
             ax.axhline(k * tick, color=sky.MUTED, lw=0.6, ls="--")
             if k % 5 == 0:                                  # every line labelled crowds a long run
-                ax.text(W([ck[0, 0]])[0], k * tick + 0.3, "%d ticks/s" % k, fontsize=7.5, color=sky.MUTED)
+                ax.text(1.005, k * tick, "%d ticks/s" % k, transform=ax.get_yaxis_transform(), fontsize=7.5,
+                        color=sky.MUTED, va="center")
     ax.set_ylabel("clkD (ns/s = ppb)")
-    ax.set_title("NAV-CLOCK: the u-blox's own crystal against GPS (not the OCXO).  Dashed: a whole number of 48 MHz ticks per second, where the PPS error stands still", fontsize=9.5)
+    ax.set_title("NAV-CLOCK: the u-blox's own crystal against GPS (not the OCXO).  Dashed: a whole number of 48 MHz ticks a second, where the PPS error stands still", fontsize=9.5)
     ax = axs[3]
     ax.plot(W(hw[:, 0]), hw[:, 2], ".", ms=2, color=sky.SLOT[2], label="jamming indicator (MON-HW)")
     ax.plot(W(sv[:, 0]), sv[:, 1], ".", ms=2, color=sky.SLOT[3], label="satellites used (NAV-SVINFO)")
-    ax.legend(fontsize=8, loc="upper right", frameon=False)
+    ax.set_ylim(0, 1.3 * hw[:, 2].max())
+    ax.legend(fontsize=8, loc="upper right", frameon=False, ncol=2, markerscale=3)
     ax.set_ylabel("count")
     for a in axs:
         sky.grid(a)

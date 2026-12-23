@@ -6,25 +6,29 @@ pushed: twice a day at first, then (the same evening) once a day, done by about 
 the figures' history in git small.  This script makes the figures and the text
 files; the README's words and numbers are then brought up to date from them by hand.
 
-    python3 update_roof.py            # ~10-15 min with roof.py's cache warm (~1 h cold)
+    python3 update_roof.py [--all] [stretches] [run] [figures]        # default: all three parts, in that order
 
-What it runs:
-- roof.py and plot_roof.py for each stretch below that has begun (at least an hour of data) and
-  is not yet final: roof<tag>.json, roof_summary<tag>.txt, fig1-5<tag>, fig12-13<tag>.  A
-  stretch that has ended is run once more after its end, then left alone.
-- sky.py (fig6-9, sky_summary.txt), bg7_ubx.py (fig11, bg7_ubx.txt), offset_sweep.py
-  (fig14, offset_sweep.json, offset_sweep.txt) and unit_events.py (unit_events.txt, the
-  evidence for GPSDO_QUIRKS.md), all over the whole run.
-- height_phase.py (fig19, height_phase.txt): phase against reported height, over its own fixed
-  windows (stretch a, and the first 12 h of b), so it changes only when its code does.
-- peacc_test.py (peacc_test.txt, peacc_test_c.txt, ...): PEACC's clock test (arXiv:2604.09859) on
-  every pair, stretch b and each later stretch.
+The run ended on Dec 20 2026, and every window is now closed (roof.RUN_END), so this is the final
+version.  The parts run side by side within each step; all of it takes some minutes with roof.py's
+cache warm.
+- stretches: roof.py for each stretch below: roof<tag>.json, roof_summary<tag>.txt.  One made after its
+  stretch ended is left alone, unless --all is given.
+- run: the scripts over the whole run: sky.py (fig6-9, sky_summary.txt), bg7_ubx.py (fig11,
+  bg7_ubx.txt), offset_sweep.py (fig14, offset_sweep.json, offset_sweep.txt), unit_events.py
+  (unit_events.txt, the evidence for GPSDO_QUIRKS.md); height_phase.py (fig19, height_phase.txt) over its
+  own fixed windows; peacc_test.py (peacc_test.txt, peacc_test_c.txt, ...), PEACC's clock test
+  (arXiv:2604.09859), stretch b and each later one; holdover.py (fig21, holdover.txt), the antennas
+  unplugged at the end.
+- figures: plot_roof.py for each stretch (fig1-5<tag>, fig12-13<tag>, fig15-18<tag>), lbe_fll.py
+  (lbe_fll.txt), the top README's headline.py and temps_fig.py, and the board's floor under stretch e
+  (../floor_compare_revb/).
 Not rerun: nmea_check.py (fig10) and fig0 (the lock-in), whose windows are closed.
 
 STRETCHES never cross a settings change (SETTINGS_TESTS.md, "never mix data across a change").
 When the schedule moves, or a new change is made, edit them here.
 """
 import calendar
+import concurrent.futures
 import os
 import subprocess
 import sys
@@ -42,7 +46,8 @@ STRETCHES = [   # tag, start, end (UTC; None: to the last chunk), what holds in 
     ("_d", "2026-12-15T01:02Z", "2026-12-16T01:00Z", "the LBE-1421 cart (5) in FLL"),
     # the cart's restore to PLL (01:00:05Z Dec 16) stepped it +4.24 us, settled by 01:00:50Z.  The ZYT-Samsung's
     # holdover (test 3, 02:00Z) was refused ("Undefined Header"; SETTINGS_TESTS.md), so e is every unit as it came
-    ("_e", "2026-12-16T01:02Z", None, "all units as they came, after test 2: split it at the next change"),
+    # it ends at roof.RUN_END, 20:00 PST Dec 20, as the takedown began
+    ("_e", "2026-12-16T01:02Z", roof.RUN_END, "all units as they came, after test 2, to the takedown"),
 ]
 
 
@@ -71,55 +76,57 @@ def final(tag, end):
     return R.get("end") == ts(end) and made > ts(end) + 600
 
 
+def plots(tag):
+    """The figures of one stretch, from its JSON."""
+    return ["plot_roof.py" + tag] if run(["plot_roof.py"], env=dict(ROOF_JSON="roof%s.json" % tag)) else []
+
+
+def stretch(tag, start, end, force):
+    """roof.py on one stretch, unless its JSON is final already -> the failures."""
+    if final(tag, end) and not force:
+        print("stretch %s: final, left alone" % (tag or "a"))
+        return []
+    js = "roof%s.json" % tag
+    if run(["roof.py", "-", "-", start, end or "none", js], out="roof_summary%s.txt" % tag):
+        return ["roof.py" + tag]
+    # GitHub warns at 50 MB and refuses 100 MB (roof.trim keeps stretch e, 123 h, near 40 MB)
+    mb = os.path.getsize(os.path.join(HERE, js)) / 1e6
+    return ["%s is %.0f MB: split the stretch or trim more (GitHub warns at 50 MB)" % (js, mb)] if mb > 45 else []
+
+
+def together(jobs):
+    """Run the jobs (functions returning lists of failures) side by side."""
+    with concurrent.futures.ThreadPoolExecutor(len(jobs)) as ex:
+        return [f for r in ex.map(lambda j: j(), jobs) for f in r]
+
+
+def script(args, out=os.devnull, env=None, then=None):
+    """A job: one script (it writes its own files unless out is given), then another."""
+    def job():
+        bad = run(args, out=out, env=env) or (then is not None and run(then, out=os.devnull))
+        return [" ".join(args)] if bad else []
+    return job
+
+
 def main():
-    now = time.time()
+    force = "--all" in sys.argv
+    what = {a for a in sys.argv[1:] if a != "--all"} or {"stretches", "run", "figures"}
     fails = []
-    for tag, start, end, what in STRETCHES:
-        if ts(start) > now - 3600:
-            print("stretch %s (%s): not begun, or under an hour" % (tag or "a", what))
-            continue
-        if final(tag, end):
-            print("stretch %s (%s): final, left alone" % (tag or "a", what))
-            continue
-        end_arg = end if end is not None and ts(end) < now else "none"
-        js = "roof%s.json" % tag
-        if run(["roof.py", "-", "-", start, end_arg, js], out="roof_summary%s.txt" % tag):
-            fails.append("roof.py" + tag)
-            continue
-        # committed once a day: GitHub warns at 50 MB and refuses 100 MB (roof.trim keeps stretch b
-        # near 24 MB at 60 h; an open-ended stretch could still get there: stretch e was 42 MB at 84 h on
-        # Dec 19, 30 MB once trim() stored the phase and chunk times as steps, and grows ~6 MB a day)
-        mb = os.path.getsize(os.path.join(HERE, js)) / 1e6
-        if mb > 45:
-            fails.append("%s is %.0f MB: split the stretch or trim more (GitHub warns at 50 MB)" % (js, mb))
-        if run(["plot_roof.py"], env=dict(ROOF_JSON=js)):
-            fails.append("plot_roof.py" + tag)
-    if run(["sky.py"], out="sky_summary.txt"):
-        fails.append("sky.py")
-    if run(["bg7_ubx.py"]):
-        fails.append("bg7_ubx.py")
-    if run(["offset_sweep.py", "2026-12-10T23:40Z"], out="offset_sweep.txt") or run(["offset_sweep.py", "plot"]):
-        fails.append("offset_sweep.py")
-    if run(["unit_events.py"], out=os.devnull):                 # it writes unit_events.txt itself
-        fails.append("unit_events.py")
-    if run(["height_phase.py"], out=os.devnull):                # it writes height_phase.txt itself
-        fails.append("height_phase.py")
-    if run(["peacc_test.py"], out=os.devnull):                  # it writes peacc_test.txt itself
-        fails.append("peacc_test.py")
-    for tag, start, end, what in STRETCHES[2:]:                 # c on: peacc_test_c.txt, ...
-        if ts(start) > now - 3600:
-            continue
-        if run(["peacc_test.py", start, end if end is not None and ts(end) < now else "none", tag],
-               out=os.devnull):
-            fails.append("peacc_test.py" + tag)
-    if run(["lbe_fll.py"], out=os.devnull):                     # it writes lbe_fll.txt itself
-        fails.append("lbe_fll.py")
-    # the top README's two roof figures (2026-12-14): the headline ADEV (each LBE-1421 from the
-    # stretch of its better mode: BEST in headline.py) and the whole run's temperatures and sun
-    if run(["headline.py"]):
-        fails.append("headline.py")
-    if run(["temps_fig.py"]):
-        fails.append("temps_fig.py")
+    # five stretches side by side: 6 workers each on bell's 32 cores
+    os.environ["ROOF_WORKERS"] = "6"
+    if "stretches" in what:
+        fails += together([lambda t=tag, a=start, b=end: stretch(t, a, b, force) for tag, start, end, _ in STRETCHES])
+    if "run" in what:
+        fails += together(
+            [script(["sky.py"], out="sky_summary.txt"), script(["bg7_ubx.py"]),
+             script(["offset_sweep.py", "2026-12-10T23:40Z", roof.RUN_END], out="offset_sweep.txt",
+                    then=["offset_sweep.py", "plot"]),
+             script(["unit_events.py"], env=dict(ADD="1")), script(["height_phase.py"]), script(["holdover.py"])]
+            + [script(["peacc_test.py", start, end, tag]) for tag, start, end, _ in STRETCHES[1:]])
+    if "figures" in what:
+        fails += together([lambda t=tag: plots(t) for tag, _, _, _ in STRETCHES]
+                          + [script(["lbe_fll.py"]), script(["headline.py"]), script(["temps_fig.py"]),
+                             script(["../floor_compare_revb/floor_revb.py", os.path.join(HERE, "roof_e.json")])])
     print("done; failed: %s" % (", ".join(fails) or "none"))
     return 1 if fails else 0
 

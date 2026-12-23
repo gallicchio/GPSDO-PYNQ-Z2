@@ -36,6 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "gpsdo_units_20261209"))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "gateware", "board"))
 import chunkio                                          # noqa: E402
+import devplot                                          # noqa: E402
 import night as N                                       # noqa: E402
 
 RUN = os.path.join(HERE, "..", "..", "gateware", "board", "gpsdo_units_20261209", "roof_20261210")
@@ -134,7 +135,7 @@ def analyse(start, end):
     t1 = calendar.timegm(time.strptime(end, "%Y-%m-%dT%H:%MZ")) if end else 1e12
     files = sorted(glob.glob(os.path.join(main_s, "chunk_*.npz.bz2")))
     tic = time.time()
-    with multiprocessing.get_context("fork").Pool(min(28, os.cpu_count() or 4)) as pool:
+    with multiprocessing.get_context("fork").Pool(min(int(os.environ.get("ROOF_WORKERS", 28)), os.cpu_count() or 4)) as pool:
         got = pool.map(one, files, chunksize=2)
     got = [g for g in got if g.get("wall") and t0 <= g["wall"] <= t1]
     print("%d chunks in %.0f s (%s .. %s)" % (len(got), time.time() - tic, start, end or "last"))
@@ -183,7 +184,11 @@ def plot():
     SLOT = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6b5bd2"]
     names = {11: "TF-GNSSDO-10", 12: "ZYT-Samsung", 8: "TM-4", 3: "LBE-1421 drone", 5: "LBE-1421 cart",
              1: "TM4313", 6: "Amazon"}
-    fig, axs = plt.subplots(1, 2, figsize=(13, 4.8), dpi=130, sharex=True)
+    plt.rcParams.update({"axes.edgecolor": "#c3c2b7", "xtick.color": "#898781", "ytick.color": "#898781",
+                         "axes.spines.right": False, "axes.titlesize": 9.5, "axes.titlelocation": "left",
+                         "axes.labelsize": 9, "xtick.labelsize": 9, "ytick.labelsize": 9,
+                         "figure.facecolor": "#fcfcfb", "axes.facecolor": "#fcfcfb", "savefig.facecolor": "#fcfcfb"})
+    fig, axs = plt.subplots(1, 2, figsize=(13, 5.0), dpi=130, sharex=True)
     for ax, kind, title in ((axs[0], "tr", "per transition (0.1 s windows)"),
                             (axs[1], "bin", "per 10 ms bin mean (1 s windows)")):
         for i, p in enumerate(PARTNERS):
@@ -200,17 +205,17 @@ def plot():
         ax.set_xscale("log")
         ax.set_xlim(0.25, 6e4)
         sec = ax.secondary_xaxis("top", functions=(lambda d: d * 8.1e-3, lambda s: s / 8.1e-3))
-        sec.set_xlabel("time between the two beat edges (us)", fontsize=7.5, color="#898781")
+        sec.set_xlabel("time between the two beat edges (\u00b5s)", fontsize=7.5, color="#898781")
         sec.tick_params(labelsize=7, colors="#898781")
         ax.set_ylabel("rms (ps)")
         ax.set_title(title)
         ax.grid(True, which="both", color="#e1e0d9", lw=0.4)
-    axs[0].legend(fontsize=7, loc="upper left")
+    devplot.ordered_legend(axs[0], 100, fontsize=7, loc="upper left")
     t0 = time.strftime("%b %-d %H:%M", time.gmtime(calendar.timegm(time.strptime(R["start"], "%Y-%m-%dT%H:%MZ"))
                                                      - 8 * 3600))
     fig.suptitle("The board's own noise against the phase offset between its two inputs: does a pair's floor depend "
                  "on how far apart they sit?  (roof, %d minutes from %s PST)" % (R["chunks"], t0),
-                 x=0.06, ha="left", fontsize=10)
+                 x=0.045, y=0.985, ha="left", fontsize=10)
     box = dict(fontsize=7, color="#3d3c38", linespacing=1.2,
                bbox=dict(boxstyle="round,pad=0.35", fc="#fcfcfb", ec="#d9d9d4", lw=0.7))
     axs[0].text(0.98, 0.03, "mostly unit 7's own channel, ~12 ps; toward 50 ns the partner's\nshare falls: each value "
@@ -221,16 +226,16 @@ def plot():
     axs[0].text(0.98, 0.97, "ZYT-Samsung, TM-4: 2.6 and 3.1 ps more,\nthe same at every offset", transform=axs[0].transAxes,
                 ha="right", va="top", **box)
     axs[1].text(0.02, 0.97, "what to take from it: from ~0.1 to ~3 ns apart the noise rises by\nabout 1.9 ps (in "
-                "quadrature): once the two beat edges are over ~1 us\napart, the helper's fast noise stops cancelling. "
+                "quadrature): once the two beat edges are over ~1 \u00b5s\napart, the helper's fast noise stops cancelling. "
                 "So a roof pair's\nfloor at 10 ms is up to ~20 % above the bench's (pairs within\n0.3 ns). Nothing "
                 "changes from 1 min to 1 h.", transform=axs[1].transAxes, ha="left", va="top", **box)
     axs[1].text(0.98, 0.03, "TM-4, TM4313: 1.5-1.9 ps more at every offset, so not\nthe offset; the ZYT-Samsung's extra "
                 "averages away in 10 ms bins", transform=axs[1].transAxes, ha="right", va="bottom", **box)
     for ax in axs:
-        ax.set_xlabel("|phase offset| between the two inputs (ps)\nunit 7 runs 7e-11 low (its pre-2020 firmware), so it "
-                      "passes every locked unit's\nphase at 250 ns/h: each of its pairs sweeps every offset every 24 min",
-                      fontsize=8.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
+        ax.set_xlabel("|phase offset| between the two inputs (ps)")
+    fig.text(0.045, 0.01, "Unit 7 runs 7e-11 low (its pre-2020 firmware), so it passes every locked unit's phase at 250 "
+             "ns/h: each of its pairs sweeps every offset every 24 min.", fontsize=8.5, color="#3d3c38")
+    fig.subplots_adjust(left=0.045, right=0.99, top=0.8, bottom=0.13, wspace=0.1)
     fig.savefig(os.path.join(HERE, "fig14_offset_sweep.png"), bbox_inches="tight")
 
 

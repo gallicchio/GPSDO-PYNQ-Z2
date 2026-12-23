@@ -16,8 +16,8 @@ Prices are in US dollars as paid. "Item" is the listed price. "Paid" adds this i
 discount or shipping where the receipt makes them separable. Order numbers, payment details and
 addresses are left out.
 
-Results from the campaign will be added as columns once the roof run is analysed. They are meant to
-answer two questions, separately:
+The campaign's [results per unit](#results-per-unit-the-december-2026-campaign) are in a table below. They are
+meant to answer two questions, separately:
 1. Which GPSDOs are worth it, and what does extra money get you?
 2. Which are the best for operating on a drone and on a mobile cart?
 
@@ -58,6 +58,36 @@ Notes:
   not connected) as two rows because the RFSoC tests in DroneSDR `GPSDO-comparison` treated the two
   outputs as separate units. Physically they are one unit.
 
+## Results per unit: the December 2026 campaign
+
+GPS-locked on the roof, each unit alone by the three-cornered hat, over the 123 h of Dec 15-20 (stretch e). The two
+LBE-1421s are from their day in FLL (stretches c and d), the mode the headline plot uses. At 1000 s these figures show
+what differs from unit to unit; a part all GPSDOs share through GPS would not show. The last column is how far the time had run off
+after 88 minutes with the antennas unplugged (Dec 20). All of it, with figures: [`analysis/README.md`](analysis/README.md).
+
+| Ch | Unit | Paid | ADEV 1 s | 100 s | 1000 s | TDEV 1000 s | Without GPS, 88 min |
+|---|---|---|---|---|---|---|---|
+| 12 | ZYT-Samsung | $240 | 5.0e-12 | 6.9e-12 | 1.5e-12 | 0.5 ns | +18 ns |
+| 8 | TM-4 (Static) | $1,769 | 4.7e-11 | 8.2e-12 | 1.8e-12 | 0.6 ns | +49 ns |
+| 11 | TF-GNSSDO-10 | $299 | 4.9e-12 | 1.1e-11 | 9.7e-12 | 4.0 ns | +0.69 µs |
+| 7 | BG7TBL green+silver | $126 + shipping | 8.0e-12 | 2.0e-11 | 2.9e-11 | 13 ns | -0.33 µs |
+| 2 | PLL-GPSDO tape | $90-101 | 1.6e-11 | 3.3e-11 | 1.5e-11 | 6.2 ns | +1.25 ms |
+| 4 | PLL-GPSDO no tape | $90-101 | 2.2e-11 | 4.6e-11 | 1.6e-11 | 6.7 ns | not known (may have kept GPS) |
+| 3 | LBE-1421 drone (FLL) | $271 | 3.9e-11 | 8.9e-11 | 5.1e-11 | 19 ns | +58 µs (PLL) |
+| 5 | LBE-1421 cart (FLL) | $271 | 4.0e-11 | 2.0e-10 | 8.9e-11 | 33 ns | -199 µs (PLL) |
+| 1 | TM4313 | $98 | 2.0e-10 | 9.6e-10 | 1.4e-10 | 44 ns | +1.9 µs |
+| 6 | Amazon | $98 | 3.8e-11 | not trusted | not trusted | | -0.84 µs |
+| 9 | PLL-GPSDO black box | $93 | 1.7e-8 (5.8e-12 at night) | not trusted | not trusted | | not known (may have kept GPS) |
+| 13 | FE-5680A Rb (free-running) | $118 | 1.3e-11 | < 1.1e-12 | 1.3e-12 | 0.7 ns | no GPS |
+| 10 | HP 10811B (free-running) | $113 | 4.0e-11 | 6.6e-12 | 1.9e-11 | 10 ns | no GPS |
+
+- The TM4313's numbers are set by its four loop jumps in those days, and unit 9's by its resets in the sun
+  ([`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md)).
+- **Price does not rank them.** The $240 ZYT-Samsung is as good as or better than the $1,769 TM-4 at every averaging
+  time here. The two PLL-GPSDO boards, at about $95, are quieter than the $271 LBE-1421s, in either mode, at 1 s and
+  from 100 s up. Without GPS, both LBE-1421s and the taped PLL-GPSDO board were tens of µs to 1 ms off after 88 minutes.
+- Still to come: the wander over flight-length windows, and the plot of price against it ([`PAPER_PLAN.md`](PAPER_PLAN.md)).
+
 ## Specifications
 
 Maker's claims are as written by the maker or seller, converted to fractional frequency where they
@@ -85,15 +115,15 @@ sheet.
 
 | Ch | Unit | GNSS receiver | How we know | Antenna on the roof | Serial commands that work |
 |---|---|---|---|---|---|
-| 1 | TM4313 | ATGM332D module (CASIC, AT6558 family), firmware URANUS5 V5.3.0.0; GPS + BeiDou | `$PCAS06,1*1A` → `HW=ATGM332D`; `$PCAS06,0*1B` → `SW=URANUS5,V5.3.0.0` | small generic magnetic | `$PCAS06,n` (identity). `$PCAS03` (message rates): give all 18 fields (GGA, GLL, GSA, GSV, RMC, VTG, ZDA, ANT, DHV, LPS, -, -, UTC, GST, -, -, -, TIM), because one with empty fields was ignored. **Since 2026-12-11 07:16Z: GLL and VTG off, GST on** (RAM only) |
+| 1 | TM4313 | ATGM332D module (CASIC, AT6558 family), firmware URANUS5 V5.3.0.0; GPS + BeiDou | `$PCAS06,1*1A` → `HW=ATGM332D`; `$PCAS06,0*1B` → `SW=URANUS5,V5.3.0.0` | small generic magnetic | `$PCAS06,n` (identity). `$PCAS03` (message rates): give all 18 fields (GGA, GLL, GSA, GSV, RMC, VTG, ZDA, ANT, DHV, LPS, -, -, UTC, GST, -, -, -, TIM), because one with empty fields was ignored. GLL and VTG were off and GST on from 2026-12-11 07:16Z to 10:14Z, then put back as it came |
 | 2, 4 | PLL-GPSDO BG7TBL boards | not identified (their serial is not logged) | | small generic magnetic | not tried |
-| 3, 5 | LBE-1421 drone, cart | u-blox, inferred from its sentence formats (5-decimal minutes, `$GN` talker). GPS only (its GSV), with SBAS: GGA fix quality 2. Its GGA comes once a second, stamped at x.90 s | its NMEA | medium-sized u-blox multi-channel puck | HID status report 0x4B, read every 20 s. Nothing else sent |
+| 3, 5 | LBE-1421 drone, cart | u-blox, inferred from its sentence formats (5-decimal minutes, `$GN` talker). GPS only (its GSV), with SBAS: GGA fix quality 2. Its GGA comes once a second, stamped at x.90 s | its NMEA | medium-sized u-blox multi-channel puck | HID status report 0x4B, read every 20 s; PLL/FLL switching for the settings tests (Dec 14-16), each put back to PLL |
 | 6 | Amazon knob screen | u-blox NEO-6M, per the listing title | listing | small generic magnetic | not logged |
-| 7 | BG7TBL GPSDO green+silver 2019 | **u-blox 7**: hardware 00070000, firmware 1.00 (59842), protocol 14.00. Can use GPS, SBAS, GLONASS and QZSS; set to GPS + SBAS + QZSS (GLONASS off), uses SBAS (GGA fix quality 2). Its setup (CFG polls, 2026-12-11): dynamic model portable (not stationary); one fix a second on GPS time; TIMEPULSE 1 Hz, 100 ms, aligned to GPS, **no pulse without a fix**, cable delay 50 ns. Its own crystal runs at +1.9 ppm (NAV-CLOCK), so the PPS carries a ±10 ns sawtooth (TIM-TP qErr), about 10 s per cycle | UBX MON-VER poll (`B5 62 0A 04 00 00 0E 34`) and CFG polls | small generic magnetic | The DB9 reaches the u-blox: `$PUBX,00` (position poll), `$PUBX,40` (message rates), UBX polls. **Since 2026-12-11 07:34Z: GST, and UBX TIM-TP and NAV-CLOCK every second, NAV-SVINFO, MON-HW and MON-TXBUF every 10 s** (RAM only). Decode with `analysis/roof_20261210/ubx_log.py` |
-| 8 | Spectrum Instruments TM-4 | twelve-channel GPS L1 C/A timing receiver (manual); firmware `T28F2A.OBJ`, `NEWEPPSD10A.HEX` (its `#66`) | manual; `#66` | the large white cone antenna bought with it | `#07` (timing mode), acknowledged `#50,1`. **Since 2026-12-11 06:52Z: Auto Survey, then Static** (NVRAM) |
+| 7 | BG7TBL GPSDO green+silver 2019 | **u-blox 7**: hardware 00070000, firmware 1.00 (59842), protocol 14.00. Can use GPS, SBAS, GLONASS and QZSS; set to GPS + SBAS + QZSS (GLONASS off), uses SBAS (GGA fix quality 2). Its setup (CFG polls, 2026-12-11): dynamic model portable (not stationary); one fix a second on GPS time; TIMEPULSE 1 Hz, 100 ms, aligned to GPS, **no pulse without a fix**, cable delay 50 ns. Its own crystal runs at +1.9 ppm (NAV-CLOCK), so the PPS carries a ±10 ns sawtooth (TIM-TP qErr), 4 s per cycle at the median | UBX MON-VER poll (`B5 62 0A 04 00 00 0E 34`) and CFG polls | small generic magnetic | The DB9 reaches the u-blox: `$PUBX,00` (position poll), `$PUBX,40` (message rates), UBX polls. **From 2026-12-11 07:34Z to the takedown: GST, and UBX TIM-TP and NAV-CLOCK every second, NAV-SVINFO, MON-HW and MON-TXBUF every 10 s** (RAM only, so the power-off undid it). Decode with `analysis/roof_20261210/ubx_log.py` |
+| 8 | Spectrum Instruments TM-4 | twelve-channel GPS L1 C/A timing receiver (manual); firmware `T28F2A.OBJ`, `NEWEPPSD10A.HEX` (its `#66`) | manual; `#66` | the large white cone antenna bought with it | `#07` (timing mode), acknowledged `#50,1`. **From 2026-12-11 06:52Z: Auto Survey, then Static** (NVRAM; it survives a power-off). Back to Dynamic, as it came, at the takedown (2026-12-21 07:27Z) |
 | 9 | PLL-GPSDO BG7TBL black box | not identified | | small generic magnetic | not logged |
 | 11 | TF-GNSSDO-10 IRIG-B module | not named by its console; uses GPS + BeiDou | `product` → TF-GNSSDO-10; `fw` → 1.0.4, built Nov 12 2022 | small generic magnetic | queries only: `product`, `fw`, `clock`, `gnss`, `uptime` |
-| 12 | ZYT-Samsung GPSDO 2019 | GPS, inside the Samsung UCCM-LPK (firmware 1.0.0.2-02). It holds its own surveyed position (`MODE fixed`) | `*IDN?` and `SYST:STAT?` in its own 4 s loop | the white UFO-shaped antenna | Nothing sent; its loop prints PRN, elevation, azimuth and C/N0 for each satellite |
+| 12 | ZYT-Samsung GPSDO 2019 | GPS, inside the Samsung UCCM-LPK (firmware 1.0.0.2-02). It holds its own surveyed position (`MODE fixed`) | `*IDN?` and `SYST:STAT?` in its own 4 s loop | the white UFO-shaped antenna | Holdover was sent once in each form (2026-12-16 02:00Z) and refused ("Undefined Header"); then `HELP` and 13 queries. Its loop prints PRN, elevation, azimuth and C/N0 for each satellite |
 | (none) | LB Mini (not on a channel) | **u-blox M8, standard firmware** (ROM CORE 3.01, SPG 3.01, protocol 18), GPS + GLONASS + SBAS + QZSS. No timing mode: CFG-TMODE2 and TMODE3 are NAKed, TIM-SVIN unanswered. Dynamic model 1, which u-blox does not document (we never set it). Its position is held, not surveyed: over 8.5 min, latitude and longitude did not move by 1 cm, the height moved 4 cm, and hAcc/vAcc stayed 14/15 mm. Its TIMEPULSE is a 97.6 kHz square wave, kept with or without a fix: the Si5328's input | MON-VER and CFG polls through the Mini's UBX wrapper (2026-12-11) | the small antenna that came with it (Leo Bodnar logo) | HID feature report 0 read. **Since 2026-12-11 07:37Z its UBX stream is logged** (`lbmini_ubx_log.py`, DroneSDR): NAV-PVT every second, NAV-SAT and NAV-CLOCK every 2 s |
 | 10, 13 | HP 10811B, FE-5680A Rb | none | | none | Rb: `S` (status word) |
 
@@ -106,7 +136,7 @@ its receiver.
 Everything was switched on together at 22:35:50Z, cold, on the roof of Parsons, after a day in
 the basement without GPS. "Locked" means its frequency against the TF-GNSSDO-10 (channel 11) stayed
 within 0.2 ppb for 3 consecutive 60 s chunks. Recording began at 22:40Z, so the first entries are
-upper limits. This is one cold start, not yet the planned power-cycle tests.
+upper limits. This is one cold start; the planned power-cycle tests were not done (the run ended early).
 
 | Ch | Unit | Locked by (UTC) | Minutes from power-on |
 |---|---|---|---|

@@ -1,0 +1,36 @@
+The antennas unplugged: how far each unit's time runs off without GPS (fig21_holdover.png, holdover.txt).
+
+first receiver without a fix 21:57:20 PST Dec 20 (05:57:20Z Dec 21); to 23:26:20 PST, 89.0 min
+time error in ns against the Rb, its rate from 04:00-05:14Z (locked, before the takedown touched it)
+
+unit                                    1 min      5 min     10 min     30 min     60 min     88 min   mean ppb   its own report (UTC)
+12 ZYT-Samsung                         0.2585      2.262      5.158      24.12      23.27      17.54     +0.003   05:57:20 FFOM: PLL unlocked (Holdover)
+ 8 TM-4                                0.4867      5.564      10.76      31.31      38.96      48.55     +0.009   05:57:57 #65 alarm, then #80 9 to 5
+ 9 PLL-GPSDO black box                 -2.432      9.433      32.35      23.64      17.64      51.47     +0.010   no sign of losing GPS (below)
+ 4 PLL-GPSDO no tape                     7.38      103.9      120.9        237      182.6      217.6     +0.041   no sign of losing GPS (below)
+ 7 BG7TBL green+silver                 -1.828      5.812      24.68     -1.646     -191.5     -331.7     -0.063   05:57:45 GGA fix 0
+11 TF-GNSSDO-10                        0.2694      -6.67     -12.57      133.4      408.1      694.8     +0.132   05:59:09 clock state: holdover
+ 6 Amazon                               5.711     -20.15     -62.05     -309.2     -655.8     -844.6     -0.160   no serial output
+ 1 TM4313                               2.229      30.16      59.47      433.3       1181       1863     +0.353   05:57:49 GGA fix 0
+ 3 LBE-1421 drone                      -133.7      -2209      -3256  2.154e+04  5.282e+04  5.769e+04    +10.926   05:57:32 GGA fix 0
+ 5 LBE-1421 cart                        248.9       4132       2370 -6.092e+04 -1.449e+05 -1.987e+05    -37.623   05:57:27 GGA fix 0
+ 2 PLL-GPSDO tape                       2.392      295.1     -657.7     -103.5  5.864e+05  1.246e+06   +236.023   no serial output
+the Rb as the clock, rms (90 night     0.4533       1.41      2.503       5.54      10.56      15.89
+the HP as the clock, rms (90 night      3.876       16.1      31.49      95.34      202.2      315.8
+
+the check with the HP 10811B as the clock instead, ns at 88 min: ZYT-Samsung -605, TM-4 -573, TF-GNSSDO-10 +83.3
+
+minute-to-minute frequency, ppb (rms step / sqrt 2), and mean: 05:05-05:57Z, antennas on | 06:02-07:26Z, off
+12 ZYT-Samsung             0.008    -0.012  |    0.002    +0.003
+ 8 TM-4                    0.012    -0.011  |    0.001    +0.009
+ 9 PLL-GPSDO black box     0.012    -0.005  |    0.047    +0.008
+ 4 PLL-GPSDO no tape       0.182    -0.024  |    0.160    +0.024
+ 7 BG7TBL green+silver     2.063    +0.120  |    0.006    -0.067
+11 TF-GNSSDO-10            0.014    -0.024  |    0.006    +0.140
+ 6 Amazon                  0.385    +0.114  |    0.004    -0.165
+ 1 TM4313                  0.055    -0.014  |    0.008    +0.367
+ 3 LBE-1421 drone          0.122    -0.063  |    1.595   +11.851
+ 5 LBE-1421 cart           0.205    +0.086  |    2.452   -40.415
+ 2 PLL-GPSDO tape          0.129    +0.048  |   25.654  +249.555
+
+worst chunk join without GPS, ns (past 50 a cycle, 100 ns, could be miscounted): 1 1.3, 2 44.1, 3 6.5, 4 5.8, 5 9.9, 6 0.6, 7 0.5, 8 0.1, 9 0.5, 11 0.1, 12 0.1

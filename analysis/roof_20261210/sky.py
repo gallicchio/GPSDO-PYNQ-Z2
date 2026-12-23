@@ -24,7 +24,9 @@ import multiprocessing
 import os
 import re
 import sys
+import time
 
+import devplot
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -50,7 +52,7 @@ UNITS = [("tm4313", 1, "TM4313", SLOT[0]),
          ("tm4", 8, "TM-4", SLOT[4]),
          ("tf_gnssdo", 11, "TF-GNSSDO-10", SLOT[5]),
          ("zyt_samsung_bnc", 12, "ZYT-Samsung (its fixed survey)", INK),
-         ("lbmini", 0, "LB Mini (no channel; from 07:37Z)", "#5b5a55")]
+         ("lbmini", 0, "LB Mini (no channel; from 23:37 PST Dec 10)", "#5b5a55")]
 SKY_UNITS = ["zyt_samsung_bnc", "tm4313", "bg7tbl_green_silver", "lbe1421_drone", "lbe1421_cart", "lbmini"]
 SKY_COL = [INK, SLOT[0], SLOT[3], SLOT[1], SLOT[2], "#5b5a55"]
 UBX_SYS = {0: "GP", 1: "SB", 2: "GA", 3: "BD", 5: "QZ", 6: "GL"}
@@ -105,6 +107,14 @@ def mini_files(run):
         if m and (m.group(1) not in by or f.endswith(".bz2")):
             by[m.group(1)] = f
     return [by[k] for k in sorted(by)]
+
+
+def run_end():
+    """UTC seconds at which the undisturbed run ends (roof.RUN_END), for the roof run; else None.  The
+    antennas' boxes came off and the antennas moved in the takedown after it."""
+    import roof
+    return (calendar.timegm(time.strptime(roof.RUN_END, "%Y-%m-%dT%H:%MZ"))
+            if os.path.abspath(RUN) == os.path.abspath(roof.RUN) else None)
 
 
 def parse_mini():
@@ -395,12 +405,12 @@ def chlab(ch, lab):
 
 def label_of(name):
     return next(chlab(ch, lab) for n, ch, lab, _ in UNITS if n == name).replace(" (its fixed survey)", "").replace(
-        " (no channel; from 07:37Z)", "")
+        " (no channel; from 23:37 PST Dec 10)", "")
 
 
 def fig_sky(D):
     fig, axs = plt.subplots(2, 4, figsize=(17, 9.4), subplot_kw=dict(projection="polar"),
-                            gridspec_kw=dict(wspace=0.45, hspace=0.5))
+                            gridspec_kw=dict(wspace=0.45, hspace=0.42))
     axs = axs.ravel()
     sc = None
     for ax, name in zip(axs, SKY_UNITS):
@@ -435,7 +445,7 @@ def fig_sky(D):
     ax.set_xlabel("elevation (°)")
     ax.set_ylabel("median C/N0 (dB-Hz)")
     ax.set_xlim(0, 90)
-    ax.legend(loc="lower right", fontsize=7)
+    devplot.ordered_legend(ax, 20, loc="lower right", fontsize=7)
     ax.set_title("C/N0 against elevation, each receiver\n(antennas differ, and each receiver reports C/N0 its own way)")
     if sc is not None:
         cax = fig.add_axes([0.14, 0.045, 0.36, 0.013])
@@ -478,7 +488,7 @@ def fig_residual(D):
         np.add.at(cnt, (ie, ia), 1)
         per[name] = (a, r)
     mean = np.where(cnt >= 15, tot / np.maximum(cnt, 1), np.nan)
-    fig = plt.figure(figsize=(11, 5.4))
+    fig = plt.figure(figsize=(12.4, 5.4))
     ax = fig.add_subplot(1, 2, 1, projection="polar")
     polar(ax)
     th = np.radians(np.arange(0, 361, AZ))
@@ -505,9 +515,9 @@ def fig_residual(D):
     ax2.set_xticklabels(["N", "NE", "E", "SE", "S", "SW", "W", "NW", "N"])
     ax2.set_xlabel("azimuth")
     ax2.set_ylabel("mean C/N0 against its curve (dB)")
-    ax2.set_title("Below 30° elevation, by azimuth, each receiver: an obstruction\nshows in every "
+    ax2.set_title("Below 30° elevation, by azimuth, each receiver: an obstruction shows in every\n"
                   "receiver at the same azimuth; one receiver alone points at its own antenna")
-    ax2.legend(fontsize=7, loc="lower left")
+    ax2.legend(fontsize=7.5, loc="center left", bbox_to_anchor=(1.01, 0.5))
     fig.tight_layout()
     fig.savefig(os.path.join(HERE, "fig8_sky_residual.png"), dpi=130, bbox_inches="tight")
     plt.close(fig)
@@ -542,12 +552,12 @@ def fig_time(D):
         shade_nights(ax, *span)
         ax.axvline(when(TM4_CHANGE)[0], color=MUTED, lw=0.8, ls="--")
     axs[2].xaxis.set_major_formatter(mdates.DateFormatter("%b %d %H:%M", tz=PST))
-    axs[2].set_xlabel("PST.  Dashed: the TM-4 set to Auto Survey (06:52:57Z Dec 11).  Its trace ends at 01:39 PST Dec 11 "
-                      "(09:39:39Z):\nsurvey done, Static by itself, its fix rows frozen from then.  Ten-minute means; "
+    axs[2].set_xlabel("PST.  Dashed: the TM-4 set to Auto Survey (22:53 PST Dec 10).  Its trace ends at 01:39 PST Dec 11:\n"
+                      "survey done, Static by itself, its fix rows frozen from then.  Ten-minute means; "
                       "grey: night (16:45-06:50 PST).")
     fig.suptitle("What each receiver reports over the run (the TM-4: Dynamic mode until the dashed line)",
-                 x=0.02, ha="left", fontsize=9.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.96))
+                 x=0.02, y=0.985, ha="left", fontsize=10.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.985))
     fig.savefig(os.path.join(HERE, "fig9_gnss_time.png"), dpi=130, bbox_inches="tight")
     plt.close(fig)
 
@@ -559,8 +569,12 @@ def main():
     names = [u[0] for u in UNITS]
     with multiprocessing.get_context("fork").Pool(len(names)) as pool:
         D = dict(zip(names, pool.map(parse, names)))
+    te = run_end()
     for n in names:
         d = D[n]
+        if te is not None:
+            for k in ("pos", "sky", "nsat", "hdop", "top4"):
+                d[k] = [r for r in d[k] if r[0] < te]
         print("%-22s positions %6d  sky samples %6d  nsat %6d  top4 %6d" % (
             n, len(d["pos"]), len(d["sky"]), len(d["nsat"]), len(d["top4"])))
     rows, origin = fig_positions(D)

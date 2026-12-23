@@ -73,7 +73,7 @@ times the logic needed, and even the 12F would do.
 | Need | PYNQ-Z2 today | ECP5 on the board, PC or Pi as host |
 |---|---|---|
 | Registers from Python | pynq MMIO. `mmio.read` took 18 µs and lost transitions, so `week_record.py` indexes `mmio.array` directly | LiteX's UARTBone or Etherbone `RemoteClient` from host Python. The ECP5 board's `bringup.bit` already has a register bus over the FT2232H's serial port |
-| Draining the events | a Python loop on the ARM. 2-10 ms stalls lost 2-5 % of timestamps until the v1.2 FIFO; the FIFO still overflowed in 4 roof chunks, cause unknown | the FPGA streams the FIFO over USB or Ethernet with no CPU in the path. The host has large buffers, and the ECP5 board's 32 MB SDRAM would hold ~3.5 min at 13 units |
+| Draining the events | a Python loop on the ARM. 2-10 ms stalls lost 2-5 % of timestamps until the v1.2 FIFO; the FIFO still overflowed in 26 of 14,793 roof chunks, most likely when the SD card stalled ([`GPSDO_QUIRKS.md`](GPSDO_QUIRKS.md)) | the FPGA streams the FIFO over USB or Ethernet with no CPU in the path. The host has large buffers, and the ECP5 board's 32 MB SDRAM would hold ~3.5 min at 13 units |
 | Storage | SD card, then rsync to bell | written straight to bell's disk; no sync step |
 | Loading a bitstream remotely | SSH, then load an overlay. `boot.py` loads base.bit at every boot, and loading during that hung the bus | `openFPGALoader` over the FT2232H's JTAG from the host; or SPI flash with a golden fallback image (ECP5 multiboot), written over the register bridge; or a Pi loading it over slave SPI at each boot |
 | Slow control (Si5351C, heater DAC, thermometers) | Python drivers over the PS's I2C | the same drivers, through the bridge to an I2C master in the FPGA |

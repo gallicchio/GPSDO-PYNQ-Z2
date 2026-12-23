@@ -3,16 +3,16 @@
 All 13 channels carry a real 10 MHz, cabled as in `gateware/driver/cabling.py` and
 `DroneSDR/GPSDO-comparison/GPSDO-PCB-Test-Setup.md`. There is no GPS in the basement, so
 every unit is **free-running or in holdover**. These numbers are holdover numbers, not
-locked ones. The drone question (phase wander from 1 min to 1 h with GPS lock) needs the
-outdoor run, and these scripts are ready for it.
+locked ones. The drone question (phase wander from 1 min to 1 h with GPS lock) is
+answered by the roof run that followed: [`analysis/README.md`](../README.md).
 
 ```
 python3 night.py         # -> night.json, and a summary (night_summary.txt); ~2 min
 python3 plot_night.py    # -> freq_wander.png, stability.png, psd.png
 ```
 
-`night.py` reads `gateware/board/gpsdo_units_20261209/`. `gpsdo_sync.sh` moves the
-recordings there every 20 min, so re-running both scripts brings the figures up to date.
+`night.py` reads `gateware/board/gpsdo_units_20261209/`. The night is complete, so the
+figures are final.
 
 - `freq_wander.png`: each unit's frequency against the Rb over the night. Each panel is
   about the unit's own mean, with the mean, span and drift in its title. The Rb gets a
