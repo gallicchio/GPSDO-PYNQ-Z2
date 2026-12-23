@@ -215,6 +215,13 @@ Jason Gallicchio, with Claude (Anthropic's Opus 5, Fable 5.1 and Opus 5.5, in Cl
 The board grew up in a private repository of the research group. Its commits are here; vendor datasheets are
 not. Commit hashes quoted in the documents are the old ones: [`docs/COMMIT_MAP.tsv`](docs/COMMIT_MAP.tsv).
 
+## Design rules
+
+The documents and code here cite `CLAUDE_PCB.md` by section number. That file is now
+[ai-pcb-design](https://github.com/gallicchio/ai-pcb-design), a public guide to the lessons of
+these boards; its [LEGACY.md](https://github.com/gallicchio/ai-pcb-design/blob/main/LEGACY.md)
+says where each old section went.
+
 ## Licence
 
 Hardware under CERN-OHL-P-2.0, software under MIT: [`LICENSE`](LICENSE).
